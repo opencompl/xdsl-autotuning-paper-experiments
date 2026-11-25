@@ -1,6 +1,8 @@
 import os
 import platform
 import shutil
+import subprocess
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -205,6 +207,75 @@ def test_a_kernel_builds_and_then_stays_built(tmp_path: Path) -> None:
     assert binary.stat().st_mtime_ns == stamped
 
 
+@pytest.mark.skipif(
+    (platform.system(), platform.machine()) != ("Darwin", "arm64"),
+    reason="native M4 toolchain needs the Apple SDK",
+)
+@pytest.mark.parametrize("dtype", ["f32", "f64"])
+def test_m4_native_correctness_driver(tmp_path: Path, dtype: str) -> None:
+    sample = Sample(5, 6, 7, "naive_c", dtype)
+    build.build([sample], "m4", root=tmp_path, driver="test", jobs=1, quiet=True)
+    binary = tmp_path / Path(sample.path("m4", "test.o")).relative_to("build")
+    done = subprocess.run([binary], capture_output=True, text=True, check=True)
+    assert "Test Passed" in done.stdout
+
+
+@pytest.mark.parametrize("host", [("Linux", "aarch64"), ("Darwin", "x86_64")])
+def test_m4_requires_native_apple_silicon(
+    monkeypatch: pytest.MonkeyPatch, host: tuple[str, str]
+) -> None:
+    monkeypatch.setattr(platform, "system", lambda: host[0])
+    monkeypatch.setattr(platform, "machine", lambda: host[1])
+    with pytest.raises(build.BuildFailed, match="native Apple Silicon"):
+        build.toolchain("m4")
+
+
+def test_m4_does_not_use_the_legacy_cycle_estimate(tool: build.Toolchain) -> None:
+    with pytest.raises(build.BuildFailed, match="timing is not enabled"):
+        build.plan_shape(replace(tool, machine="m4"), [SAMPLE], "time")
+
+
+@pytest.mark.skipif(shutil.which("clang") is None, reason="needs a C compiler")
+def test_a_libxsmm_upgrade_through_a_symlink_rebuilds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    machine = {
+        ("Darwin", "arm64"): "neon",
+        ("Linux", "x86_64"): "ci",
+    }.get((platform.system(), platform.machine()))
+    if machine is None:
+        pytest.skip("no machine configuration for this host")
+
+    # Docker keeps /opt/toolchain/bin fixed across image upgrades, but its
+    # symlinks point into a different, immutable Nix package each time.
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    generator = bin_dir / "libxsmm_gemm_generator"
+    monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+    sample = Sample(1, 1, 1, "libxsmm", "f32")
+    root = tmp_path / "build"
+    binary = tmp_path / sample.path(machine, "test.o")
+    generated = binary.with_name("libxsmm.f32.c")
+    executables: list[bytes] = []
+
+    for increment in (1, 2):
+        implementation = tmp_path / f"generator-{increment}"
+        source = f"void matmul(float *A, float *B, float *C) {{ C[0] += {increment}; }}"
+        implementation.write_text(f"#!/bin/sh\nprintf '%s\\n' '{source}' > \"$2\"\n")
+        implementation.chmod(0o755)
+        generator.unlink(missing_ok=True)
+        generator.symlink_to(implementation)
+
+        build.build([sample], machine, root=root, driver="test", jobs=1, quiet=True)
+        assert generated.read_text().strip() == source
+        executables.append(binary.read_bytes())
+        stamped = binary.stat().st_mtime_ns
+        build.build([sample], machine, root=root, driver="test", jobs=1, quiet=True)
+        assert binary.stat().st_mtime_ns == stamped
+
+    assert executables[0] != executables[1]
+
+
 def test_only_the_manual_compxsmm_keeps_the_generators_registers(
     tool: build.Toolchain,
 ) -> None:
@@ -227,6 +298,7 @@ def test_compxsmm_schedules_use_the_same_generated_mlir(tool: build.Toolchain) -
     variants = (
         "compxsmm",
         "compxsmm_plusnarrow",
+        "compxsmm_llvm",
         "libxsmm-skx-fsdbcst",
         "libxsmm-skx-nofsdbcst",
     )

@@ -11,10 +11,12 @@
 #include "../../headers/print_matrix.h"
 #include "../../headers/ref_matmul.h"
 
-// C += A * B, with A: M * K, B: K * N and C: M * N all column-major.
-extern void matmul(DTYPE A[M * K], DTYPE B[K * N], DTYPE C[M * N]);
+// Called once before any kernel invocation; per-call work belongs in matmul.
+extern void matmul_init(void);
+extern void matmul(DTYPE *A, DTYPE *B, DTYPE *C);
 
 int main() {
+  matmul_init();
   set_random_seed(42);
 
   DTYPE *A, *B, *C, *A_asm, *B_asm, *C_asm;
@@ -49,6 +51,11 @@ int main() {
   print_matrix_colmaj(C_asm, M, N);
 
   int passed = isclose(C, C_asm, M * N);
+  if (memcmp(A, A_asm, M * K * sizeof(DTYPE)) != 0 ||
+      memcmp(B, B_asm, K * N * sizeof(DTYPE)) != 0) {
+    printf("Test Failed: The kernel modified an input matrix.\n");
+    passed = 0;
+  }
 
   free(A);
   free(B);

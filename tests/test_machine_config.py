@@ -15,7 +15,7 @@ from autotuner.machines import (
 def test_machine_vocabulary_is_explicit() -> None:
     # The machines the paper reports are written out by hand and stay that way;
     # a detected profile adds to this, it never edits it.
-    assert set(STATIC_MACHINES) == {"neon", "ci", "tower", "pinocchio", "rapper"}
+    assert set(STATIC_MACHINES) == {"m4", "neon", "ci", "tower", "pinocchio", "rapper"}
     assert set(STATIC_MACHINES) <= set(MACHINES)
     for machine in MACHINES.values():
         assert machine.family

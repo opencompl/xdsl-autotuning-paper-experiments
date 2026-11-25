@@ -4,6 +4,7 @@ import glob
 import os
 import shutil
 
+from autotuner.x86_mir import LLC_FLAGS, SPILL_ANNOTATION
 from autotuner.datasets import (
     NANOKERNEL_VARIANTS,
     machine_base,
@@ -129,6 +130,7 @@ BUILD_VARIANTS = (
     "compxsmm",
     "compxsmm_plusnarrow",
     "compxsmm_manual",
+    "compxsmm_llvm",
     "libxtcmm",
     *NANOKERNEL_VARIANTS,
 )
@@ -379,6 +381,32 @@ rule compxsmm_plusnarrow_s:
         xdsl-opt {input.mlir} -p '{params.passes}' -t x86-asm -o {output}
         """
 
+# The same kernel with its registers allocated by llc instead of xDSL: the IR
+# just before `x86-allocate-registers`, printed as LLVM Machine IR.
+
+rule compxsmm_llvm_s:
+    input:
+        mlir=machine_file(variant='compxsmm',ext='compxsmm.mlir'),
+        sources=["pyproject.toml", "src/autotuner/x86_mir.py"] + COMPXSMM_GEMM_SOURCES,
+    output:
+        mir=machine_file(variant='compxsmm_llvm',ext='mir'),
+        asm=machine_file(variant='compxsmm_llvm',ext='S'),
+    params:
+        passes=lambda wc: ",".join(config["compxsmm-llvm-gemm-passes"][machine_isa(wc)]),
+        llc_flags=" ".join(LLC_FLAGS),
+        spill=SPILL_ANNOTATION,
+        target_triple=target_triple,
+        compiler_march=compiler_march,
+    shell:
+        """
+        xdsl-opt {input.mlir} -p '{params.passes}' -t x86-mir -o {output.mir}
+        llc {params.llc_flags} -mtriple={params.target_triple} -mcpu={params.compiler_march} {output.mir} -o {output.asm}
+        if grep -Eq '{params.spill}' {output.asm}; then
+            echo "llc spilled registers in {output.asm}" >&2
+            exit 1
+        fi
+        """
+
 # The same kernel with the registers assigned by the generator and the schedule
 # rather than by xDSL, so a figure can put the two side by side.
 
@@ -478,6 +506,7 @@ rule libxtcmm_s:
         """
 
 rule mkl_s:
+    input: "kernels/matmul_colmaj/mkl.c"
     output: machine_file(kernel='matmul_colmaj',variant='mkl',ext='S')
     params:
         target_triple=target_triple,
@@ -488,6 +517,7 @@ rule mkl_s:
         "{params.cc} -O3 kernels/matmul_colmaj/mkl.c {MKL_CFLAGS} -DMKL_M={wildcards.m} -DMKL_N={wildcards.n} -DMKL_K={wildcards.k} {params.dtype_flag} -S -target {params.target_triple} -march={params.compiler_march} -o {output}"
 
 rule aocl_s:
+    input: "kernels/matmul_colmaj/aocl.c"
     output: machine_file(kernel='matmul_colmaj',variant='aocl',ext='S')
     params:
         target_triple=target_triple,
@@ -498,6 +528,7 @@ rule aocl_s:
         "{params.cc} -O3 kernels/matmul_colmaj/aocl.c {AOCL_CFLAGS} -DAOCL_M={wildcards.m} -DAOCL_N={wildcards.n} -DAOCL_K={wildcards.k} {params.dtype_flag} -S -target {params.target_triple} -march={params.compiler_march} -o {output}"
 
 rule llvm_intrinsics_s:
+    input: "kernels/matmul_colmaj/llvm_intrinsics.c"
     output: machine_file(kernel='matmul_colmaj',variant='llvm_intrinsics',ext='S')
     params:
         target_triple=target_triple,
@@ -509,6 +540,7 @@ rule llvm_intrinsics_s:
         "{params.cc} -O3 -c kernels/matmul_colmaj/llvm_intrinsics.c -DM={wildcards.m} -DN={wildcards.n} -DK={wildcards.k} -DDTYPE={params.dtype} -S -fenable-matrix -target {params.target_triple} -march={params.compiler_march} -mtune={params.compiler_mtune} -o {output} -ffp-contract=fast -ffast-math -mprefer-vector-width=512"
 
 rule tvm_c:
+    input: "kernels/matmul_colmaj/tvm_matmul_wrapper.c"
     output: machine_file(kernel='matmul_colmaj',variant='tvm',ext='c')
     params:
         compiler_march=compiler_march,
@@ -545,7 +577,10 @@ rule libxsmm_s:
         "{params.cc} -O3 -DNDEBUG {input} -S -target {params.target_triple} -march={params.compiler_march} -o {output}"
 
 rule executable:
-    input: machine_file(ext='S')
+    input:
+        asm=machine_file(ext='S'),
+        # C implementations define their own init; generated kernels link a no-op.
+        init=lambda wc: [] if wc.variant in ("naive_c", "llvm_intrinsics", "mkl", "aocl", "tvm") else [f"kernels/{wc.kernel}/init.c"],
     output: machine_file(ext='{executable}.o')
     params:
         target_triple=target_triple,
@@ -761,6 +796,7 @@ TESTSET_AVX512 = [
             "compxsmm",
             "compxsmm_manual",
             "compxsmm_plusnarrow",
+            "compxsmm_llvm",
         ],
     ),
     # Where plusnarrow parts company with the heuristic: an M tile of three f64

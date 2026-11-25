@@ -149,6 +149,21 @@ RAPPER = Machine(
     env={},
 )
 
+M4 = Machine(
+    family="apple-m4",
+    isa="neon-sme",
+    display_name="Apple M4 MacBook Air",
+    target_triple="arm64-apple-darwin",
+    march="armv8.7-a",
+    mtune="apple-m4",
+    libxsmm_arch=None,  # The standalone generator does not support ARM.
+    freq=1.0,  # Legacy schema placeholder, never a measured/assumed M4 clock.
+    peak_f32=0,  # NEON and SME do not share a peak.
+    libs=(),
+    linker_flag="",
+    env={},
+)
+
 # The machines the paper reports. Hand-written and frozen: a detected profile is
 # never allowed to shadow one of these, or a stray file in a working tree would
 # silently redefine a published measurement.
@@ -158,6 +173,7 @@ STATIC_MACHINES: Mapping[str, Machine] = {
     "tower": TOWER,
     "pinocchio": PINOCCHIO,
     "rapper": RAPPER,
+    "m4": M4,
 }
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
