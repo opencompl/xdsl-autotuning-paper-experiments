@@ -38,11 +38,14 @@ import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
+from matplotlib.patches import FancyBboxPatch
+from matplotlib.transforms import Bbox
 
 from autotuner.machines import MACHINES
 from autotuner.plot_data import best_of_repeats
 from autotuner.plot_style import (
     GRID,
+    INK_MUTED,
     PAGE_WIDTH,
     save,
     use_paper_style,
@@ -61,9 +64,24 @@ VARIANTS = (
     "compxsmm_manual",
     "compxsmm_plusnarrow",
     "libxtcmm",
+    "compxsmm_llvm",
     "mkl",
     "aocl",
 )
+
+# The variants the legend gathers as ours: everything xDSL generates from
+# LIBXSMM's schedule with its own register allocator.
+OURS = (
+    "xdsl_libxsmm",
+    "compxsmm",
+    "compxsmm_manual",
+    "compxsmm_plusnarrow",
+    "compxsmm_llvm",
+)
+
+# The patch behind them: just darker than the page, so it groups without
+# boxing.
+OURS_PATCH = "#efeeea"
 
 # Width of a panel's axes, in inches.  Two panels side by side, with their
 # labels and the gap between them, take up the page width.
@@ -331,38 +349,115 @@ def plot_legend(
     *,
     variants: Sequence[str] = VARIANTS,
     width: float = PAGE_WIDTH,
-    ncol: int = 4,
     output_path: Path | None = None,
 ) -> None:
-    """The legend on its own, to be set underneath the grid of panels.
+    """The legend on its own, two rows, to be set underneath the grid of panels.
 
     The keys are built from the palette rather than harvested from a panel, so
     the order is the caller's and the strip does not depend on which panel it
-    is placed under.  There is no frame: the strip sits on the page rather than
-    inside an axes, and a box around it would read as a figure of its own.
+    is placed under.  Our implementations come first, gathered on a grey
+    rounded patch with "ours" set quietly up its side; the rest follow
+    ungrouped, with no frame, so the patch is the only grouping the strip has.
     """
     use_paper_style()
 
-    handles: list[Line2D] = []
-    labels: list[str] = []
-    for index, variant in enumerate(variants):
-        style = variant_style(variant)
-        handles.append(
-            Line2D(
-                [],
-                [],
-                color=str(style["color"]),
-                linestyle=style["linestyle"],
-                # A touch heavier than the panels: a hairline dash pattern is
-                # not readable in a legend key this short.
-                linewidth=max(line_width(index), 1.0),
+    def keys(group: Sequence[str]) -> tuple[list[Line2D], list[str]]:
+        handles: list[Line2D] = []
+        labels: list[str] = []
+        for variant in group:
+            style = variant_style(variant)
+            handles.append(
+                Line2D(
+                    [],
+                    [],
+                    color=str(style["color"]),
+                    linestyle=style["linestyle"],
+                    # One width for every key rather than the panels' narrowing:
+                    # a dash pattern grows with the stroke, and a thick one
+                    # would not fit a single period in a key this short.
+                    linewidth=1.0,
+                )
             )
-        )
-        labels.append(str(style["label"]))
+            labels.append(str(style["label"]))
+        return handles, labels
 
-    rows = -(-len(variants) // ncol)
-    fig = plt.figure(figsize=(width, 0.22 * rows))
-    fig.legend(handles, labels, loc="center", ncol=ncol, frameon=False)
+    ours = [v for v in variants if v in OURS]
+    others = [v for v in variants if v not in OURS]
+
+    # Two rows, so each group takes half as many columns as it has keys.
+    fig = plt.figure(figsize=(width, 0.45))
+    font = float(plt.rcParams["legend.fontsize"])
+    spacing = float(plt.rcParams["legend.labelspacing"])
+
+    # Our group is one legend per row rather than one legend of two rows, so
+    # that a shorter second row is centred under the first instead of starting
+    # at its left.  Each row keeps half the style's row spacing as its border,
+    # so together they sit as far apart as the rows of one legend.
+    split = -(-len(ours) // 2)
+    rows = [
+        fig.legend(
+            *keys(group),
+            ncol=len(group),
+            loc=loc,
+            bbox_to_anchor=(0.3, 0.5),
+            borderaxespad=0.0,
+            borderpad=spacing / 2,
+            frameon=False,
+        )
+        for group, loc in (
+            (ours[:split], "lower center"),
+            (ours[split:], "upper center"),
+        )
+        if group
+    ]
+
+    # The patch goes behind both rows, and the rest is laid out from where it
+    # ends, which is only known once the rows have been drawn.  It is placed in
+    # figure coordinates like the rows, so the crop on saving moves it with
+    # them.  Those stretch differently across and up, so the box style's
+    # padding and rounding are given across and scaled up by the aspect; both
+    # are in font sizes, like the rest of the legend's spacing.
+    fig.canvas.draw()
+    union = Bbox.union([row.get_window_extent() for row in rows])
+    patch = union.transformed(fig.transFigure.inverted())
+    fig_width, fig_height = fig.get_size_inches()
+    pad_x = 0.4 * font / 72 / fig_width
+    fig.patches.append(
+        FancyBboxPatch(
+            (patch.x0, patch.y0),
+            patch.width,
+            patch.height,
+            boxstyle=f"round,pad={pad_x},rounding_size={1.5 * pad_x}",
+            mutation_aspect=fig_width / fig_height,
+            facecolor=OURS_PATCH,
+            edgecolor="none",
+            transform=fig.transFigure,
+            figure=fig,
+            zorder=-1,
+        )
+    )
+
+    # The group's name runs up the patch's left edge, beside it.
+    fig.text(
+        patch.x0 - pad_x - 0.004,
+        (patch.y0 + patch.y1) / 2,
+        "ours",
+        ha="right",
+        va="center",
+        rotation=90,
+        style="italic",
+        fontsize="small",
+        color=INK_MUTED,
+    )
+    if others:
+        fig.legend(
+            *keys(others),
+            ncol=-(-len(others) // 2),
+            loc="center left",
+            bbox_to_anchor=(patch.x1 + pad_x + 0.02, 0.5),
+            borderaxespad=0.0,
+            frameon=False,
+        )
 
     # A tight crop here, unlike the panels: the strip should be exactly as wide
     # as its keys so it can be centred under the grid.
@@ -423,12 +518,6 @@ def main():
         help="Draw the legend alone, page wide, instead of a panel",
     )
     parser.add_argument(
-        "--legend-columns",
-        type=int,
-        default=4,
-        help="Keys per row in the legend (default: 4)",
-    )
-    parser.add_argument(
         "--output",
         type=Path,
         default=None,
@@ -442,7 +531,6 @@ def main():
         plot_legend(
             variants=variants,
             width=args.width if args.width is not None else PAGE_WIDTH,
-            ncol=args.legend_columns,
             output_path=args.output,
         )
         return
