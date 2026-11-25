@@ -187,10 +187,10 @@ SQUARES_BASELINES_SRC = src/autotuner/plot_squares_baselines.py src/autotuner/pl
 # per (machine, data type), each half the page wide, plus the legend they share
 # as a fifth file to be set underneath them.  The grid puts the machines across
 # and the data types down -- $(PAPER_GRID_LEFT) left of $(PAPER_GRID_RIGHT),
-# f32 above f64 -- so only the left column names the y axis and only the bottom
-# row names the x axis.  Panels are drawn at a fixed size rather than cropped
-# to their ink, so dropping a label does not move the axes: include all four at
-# the same width and they line up.
+# f32 above f64 -- so only the left column labels the y axis and only the
+# bottom row the x axis.  A panel without a label is smaller by the room the
+# label took, around axes of the same size: include all four at their natural
+# size and they line up.
 PAPER_GRID_LEFT  = rapper
 PAPER_GRID_RIGHT = larochette
 
@@ -199,7 +199,7 @@ PLOTS += $(foreach m,$(PAPER_GRID_LEFT) $(PAPER_GRID_RIGHT),\
 PLOTS += plots/squares_baselines.legend.pdf
 
 # The right column of the grid inherits the left column's y axis, and the top
-# row the bottom row's x axis, so those panels are drawn without the label.
+# row the bottom row's x axis, so those panels are drawn without its labels.
 $(foreach m,$(PAPER_GRID_RIGHT),plots/f32.squares_baselines.$(m).pdf plots/f64.squares_baselines.$(m).pdf): YLABEL_FLAG = --no-ylabel
 
 plots/f32.squares_baselines.%.pdf: data/%/f32.squares.jsonl $(SQUARES_BASELINES_SRC)

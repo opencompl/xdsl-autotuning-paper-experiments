@@ -9,19 +9,19 @@ register allocator costs against LIBXSMM, and where all of that lands against
 the vendor libraries.
 
 The paper puts four of these -- f32 and f64 of two machines -- in a 2x2 grid
-spanning the page width, so a panel is half the page wide and the four carry
-axes of exactly the same size: the margins are fixed in inches and do not
-depend on which labels the panel was asked for, so the four tile without
-drifting out of alignment.  Which labels a panel carries is the caller's to say
-(``--no-ylabel`` for the right column, ``--no-xlabel`` for the top row), and the
-legend is a figure of its own (``--legend-only``) to be set underneath all four.
+spanning the page width, and the four carry axes of exactly the same size.
+Which axes a panel labels is the caller's to say (``--no-ylabel`` for the right
+column, ``--no-xlabel`` for the top row): an unlabelled axis drops both its
+name and its tick labels, since its neighbour in the grid already carries them.
+The legend is a figure of its own (``--legend-only``) to be set underneath all
+four.
 
-What the margins do not do is survive into the file: a panel is cropped to its
-ink on the way out, so a dropped label leaves no band of white behind and the
-grid is four panels of ink rather than four panels of padding.  The crop takes
-the same amount off each side of panels that carry the same labels, so a row
-still lines up along its top edge and a column along its left one -- but the
-four files are no longer the same size, so the paper has to set them at their
+The room a dropped label leaves is given back rather than kept as white: the
+margins are fixed in inches, but which margins depends on the labels, so a
+panel without them is a smaller file around the same axes.  Panels that share
+a row share their x labels and so their height, and panels that share a column
+share their y labels and so their width, which keeps the grid aligned -- but
+the four files are not the same size, so the paper has to set them at their
 natural size rather than scale each to half the text width.
 
 The panel names the machine it measured, since four of them share a caption:
@@ -65,8 +65,9 @@ VARIANTS = (
     "aocl",
 )
 
-# Half of the page width: two of these sit side by side in the paper's grid.
-PANEL_WIDTH = PAGE_WIDTH / 2
+# Width of a panel's axes, in inches.  Two panels side by side, with their
+# labels and the gap between them, take up the page width.
+AXES_WIDTH = 2.96
 
 # Top of the % of peak axis: 100 is the top gridline, with just enough room
 # above it that the curves touching peak are not clipped by the frame.
@@ -84,16 +85,20 @@ PANEL_ASPECT = 0.34
 
 # Margins in inches: the y label and its ticks on the left, the size label and
 # its ticks underneath, and on the other two sides the overhang of the end tick
-# labels -- the panel's name is inside the axes, not over them.  The margins do
-# not depend on which labels the panel was asked for: a panel without a y label
-# keeps the room for one, because the four panels of the grid have to carry
-# axes of the same size or the curves stop being comparable.  What a panel does
-# not draw in that room is cropped away on the way out rather than shipped as
-# white.
-MARGIN_LEFT = 0.44
-MARGIN_RIGHT = 0.10
-MARGIN_TOP = 0.07
-MARGIN_BOTTOM = 0.34
+# labels -- the panel's name is inside the axes, not over them.  An axis the
+# panel does not label keeps only ``MARGIN_BARE`` on its side: room for the tick
+# marks and for half of the other axis's end tick label ("0" below the frame,
+# "1" left of it).  Each is fitted to its ink plus a hundredth of an inch.  The
+# margins are fixed rather than cropped to the ink, so a panel's size depends
+# only on which axes it labels, never on its data.
+MARGIN_LEFT = 0.355
+MARGIN_RIGHT = 0.065
+MARGIN_TOP = 0.01
+MARGIN_BOTTOM = 0.28
+MARGIN_BARE = 0.065
+
+# The width of a panel that labels its y axis.
+PANEL_WIDTH = AXES_WIDTH + MARGIN_LEFT + MARGIN_RIGHT
 
 # Stroke widths, from the first variant to the last.  LIBXSMM and the kernels
 # generated from its schedule agree almost everywhere, so each of those curves
@@ -208,24 +213,29 @@ def label_panel(ax: Axes, text: str) -> None:
     )
 
 
-def panel_figure(*, width: float = PANEL_WIDTH) -> tuple[Figure, Any]:
+def panel_figure(
+    *, width: float = PANEL_WIDTH, xlabel: bool = True, ylabel: bool = True
+) -> tuple[Figure, Any]:
     """One panel, with its margins sized in inches.
 
     ``tight_layout`` is deliberately not used: sizing the margins here is what
     gives every panel of the grid an axes of the same size, whichever labels it
-    was asked for.  The crop on the way out moves the axes within the page but
-    not its size, so that invariant survives it.
+    was asked for.  ``width`` is that of a panel labelling its y axis; one that
+    does not is narrower by the margin it gives back, around the same axes.
     """
     use_paper_style()
 
     axes_width = width - MARGIN_LEFT - MARGIN_RIGHT
-    height = axes_width * PANEL_ASPECT + MARGIN_TOP + MARGIN_BOTTOM
+    left = MARGIN_LEFT if ylabel else MARGIN_BARE
+    bottom = MARGIN_BOTTOM if xlabel else MARGIN_BARE
+    width = axes_width + left + MARGIN_RIGHT
+    height = axes_width * PANEL_ASPECT + MARGIN_TOP + bottom
 
     fig, ax = plt.subplots(figsize=(width, height))
     fig.subplots_adjust(
-        left=MARGIN_LEFT / width,
+        left=left / width,
         right=1 - MARGIN_RIGHT / width,
-        bottom=MARGIN_BOTTOM / height,
+        bottom=bottom / height,
         top=1 - MARGIN_TOP / height,
     )
     return fig, ax
@@ -270,12 +280,17 @@ def draw(
 
     ax.set_xticks(list(X_TICKS))
     ax.set_yticks(list(Y_TICKS))
-    # The ticks stay on every panel; only the axis names are the caller's to
-    # drop, since in the grid one name per row and per column is enough.
+    # In the grid one labelled axis per row and per column is enough, so a
+    # panel asked to drop an axis's name drops its tick labels with it.  The
+    # ticks and gridlines stay, so the panels still read against each other.
     if xlabel:
         ax.set_xlabel("problem size (M = N = K)")
+    else:
+        ax.tick_params(axis="x", labelbottom=False)
     if ylabel:
         ax.set_ylabel("% of peak")
+    else:
+        ax.tick_params(axis="y", labelleft=False)
 
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -301,14 +316,15 @@ def plot_squares_baselines(
     if missing:
         raise ValueError(f"the dataset has no samples for {missing}")
 
-    fig, ax = panel_figure(width=width)
+    fig, ax = panel_figure(width=width, xlabel=xlabel, ylabel=ylabel)
     draw(ax, df, variants, xlabel=xlabel, ylabel=ylabel)
     if title:
         label_panel(ax, panel_name(df))
 
-    # A tight crop: the margins above sized the axes, and whatever room a
-    # dropped label left over is whitespace the file should not carry.
-    save(fig, output_path)
+    # No crop: the margins already fit the labels the panel carries, and a
+    # crop to the ink would make the size depend on where the tick labels
+    # overhang, knocking a row of panels out of line.
+    save(fig, output_path, tight=False)
 
 
 def plot_legend(
@@ -387,13 +403,13 @@ def main():
         "--xlabel",
         action=argparse.BooleanOptionalAction,
         default=True,
-        help="Name the size axis (drop it on the top row of the grid)",
+        help="Label the size axis and its ticks (drop them on the top row of the grid)",
     )
     parser.add_argument(
         "--ylabel",
         action=argparse.BooleanOptionalAction,
         default=True,
-        help="Name the % of peak axis (drop it on the right column of the grid)",
+        help="Label the %% of peak axis and its ticks (drop them on the right column)",
     )
     parser.add_argument(
         "--title",
