@@ -63,9 +63,10 @@ M_MAX = 12
 
 # Top of the % of peak axis, and the ticks drawn below it.  The axis stops at
 # peak, so the top of every panel *is* the 100% line and no headroom is spent
-# on a ceiling no sample reaches.
+# on a ceiling no sample reaches.  There is no middle tick: the key panel's
+# row index sits halfway up, between the two.
 Y_TOP = 100.0
-Y_TICKS = (0, 50, 100)
+Y_TICKS = (0, 100)
 
 # Panel height as a fraction of its width.  The panels are butted together, so
 # a panel is as tall as it is wide minus the headroom the old ceiling wanted:
@@ -73,21 +74,34 @@ Y_TICKS = (0, 50, 100)
 PANEL_ASPECT = 0.7
 PANEL_GAP = 0.0
 
-# Margins in inches: the M header and the ticked panel's labels on the left,
-# the N header on top, the K label and the legend underneath.
-MARGIN_LEFT = 0.50
+# Margins in inches: the row indices on the left, the column indices on top,
+# the K label and the legend underneath.  The top-left corner where the two
+# meet holds the M and N names either side of a diagonal, so neither name
+# needs a strip of its own.  The key panel's y tick labels share the left
+# margin with the row indices, so it is as wide as "100%".
+MARGIN_LEFT = 0.22
 MARGIN_RIGHT = 0.04
-MARGIN_TOP = 0.34
+MARGIN_TOP = 0.24
 MARGIN_BOTTOM = 0.52
 
-# The index headers are smaller than the body text: there is one per row and
-# per column, and they are furniture rather than data.
+# The key panel's tick labels are smaller than the body text: they are
+# furniture rather than data.  The row and column sizes are larger, since they
+# are what every panel is read off, and the M and N names larger again.
 HEADER_SIZE = 5.0
+SIZE_LABEL_SIZE = 6.5
 INDEX_SIZE = 8.0
 
 # Curves are thinner than in a single-panel figure, where a panel is ten times
 # this wide, but not so thin that two of them stop being separable.
 LINE_WIDTH = 0.65
+
+# The key panel's tick length and label pad, in points.  The row indices are
+# set flush with the y tick labels, so they use the same offset from the grid.
+TICK_LENGTH = 1.2
+TICK_PAD = 1.0
+
+# Length of the corner's diagonal along each axis, in inches.
+CORNER_DIAGONAL = 0.21
 
 
 def percent_of_peak(df: pd.DataFrame) -> pd.DataFrame:
@@ -171,9 +185,9 @@ def draw_panel(
         return
 
     # The one key panel: a percent sign on the top tick names the y unit, so
-    # no axis label has to compete with the M header for the left margin.
+    # no axis label is needed.
     ax.set_yticklabels([f"{t}%" if t == max(Y_TICKS) else str(t) for t in Y_TICKS])
-    ax.tick_params(labelsize=HEADER_SIZE, length=1.2, width=0.3, pad=1.0)
+    ax.tick_params(labelsize=HEADER_SIZE, length=TICK_LENGTH, width=0.3, pad=TICK_PAD)
     ax.set_xlabel("K", fontsize=HEADER_SIZE, labelpad=1.0)
 
 
@@ -195,21 +209,14 @@ def label_grid(fig: Figure, axs: Any, ms: Sequence[int], ns: Sequence[int]) -> N
             str(n),
             ha="center",
             va="bottom",
-            fontsize=HEADER_SIZE,
+            fontsize=SIZE_LABEL_SIZE,
             color=INK_MUTED,
         )
-    fig.text(
-        (axs[0, 0].get_position().x0 + axs[0, -1].get_position().x1) / 2,
-        1 - 0.03 / height,
-        "N",
-        ha="center",
-        va="top",
-        fontsize=INDEX_SIZE,
-        color=INK,
-    )
 
-    # Row labels, just left of the column of y tick labels on the key panel.
-    row_label_x = (MARGIN_LEFT - 0.20) / width
+    # Row labels, right-aligned with the key panel's y tick labels: the last
+    # row's index sits between its 0 and 100%.
+    left = axs[0, 0].get_position().x0
+    row_label_x = left - (TICK_LENGTH + TICK_PAD) / 72 / width
     for row, m in enumerate(ms):
         box = axs[row, 0].get_position()
         fig.text(
@@ -218,16 +225,39 @@ def label_grid(fig: Figure, axs: Any, ms: Sequence[int], ns: Sequence[int]) -> N
             str(m),
             ha="right",
             va="center",
-            fontsize=HEADER_SIZE,
+            fontsize=SIZE_LABEL_SIZE,
             color=INK_MUTED,
         )
+
+    # The corner above the row indices and left of the column indices, split
+    # by a short diagonal running into the grid's corner: M names the rows
+    # below it, N the columns to its right.  Both sit tight against the
+    # corner, so the corner is no wider than the row indices need.
+    def corner(dx: float, dy: float) -> tuple[float, float]:
+        """A point ``dx`` inches left of and ``dy`` inches above the corner."""
+        return left - dx / width, top + dy / height
+
+    fig.add_artist(
+        Line2D(
+            *zip(corner(CORNER_DIAGONAL, CORNER_DIAGONAL), corner(0, 0)),
+            color=GRID,
+            linewidth=0.3,
+            transform=fig.transFigure,
+        )
+    )
     fig.text(
-        0.04 / width,
-        (axs[-1, 0].get_position().y0 + axs[0, 0].get_position().y1) / 2,
+        *corner(0.15, 0.045),
         "M",
-        ha="left",
+        ha="center",
         va="center",
-        rotation=90,
+        fontsize=INDEX_SIZE,
+        color=INK,
+    )
+    fig.text(
+        *corner(0.05, 0.155),
+        "N",
+        ha="center",
+        va="center",
         fontsize=INDEX_SIZE,
         color=INK,
     )
