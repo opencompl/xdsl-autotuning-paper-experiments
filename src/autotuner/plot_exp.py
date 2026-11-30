@@ -24,11 +24,13 @@ def exp_metrics(
     """Keep the fastest of three sweeps at one fixed, matched code placement."""
     if df.empty or df["machine"].nunique() != 1:
         raise ValueError("exp needs measurements from exactly one machine")
+    degree_column = df["degree"]
+    assert isinstance(degree_column, pd.Series)
     if not (
         df["kernel"].eq("exp")
         & df["dtype"].eq("f32")
         & df["approximation"].eq(
-            df["degree"].map({3: "libxsmm-cubic", 5: "libxsmm-quintic"})
+            degree_column.map({3: "libxsmm-cubic", 5: "libxsmm-quintic"})
         )
     ).all():
         raise ValueError("exp needs FP32 with matching degree-3 or degree-5 metadata")

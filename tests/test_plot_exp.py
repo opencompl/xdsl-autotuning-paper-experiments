@@ -60,13 +60,21 @@ def test_exp_uses_the_minimum_of_three_independently_for_each_variant() -> None:
 def test_exp_rejects_incomplete_or_invalid_measurements() -> None:
     df = measurements()
     with pytest.raises(ValueError, match="seven exp lengths"):
-        exp_metrics(df[df["elements"] != 32])
+        subset = df[df["elements"] != 32]
+        assert isinstance(subset, pd.DataFrame)
+        exp_metrics(subset)
     with pytest.raises(ValueError, match="both degrees"):
-        exp_metrics(df[df["degree"] == 3])
+        subset = df[df["degree"] == 3]
+        assert isinstance(subset, pd.DataFrame)
+        exp_metrics(subset)
     with pytest.raises(ValueError, match="paired variants"):
-        exp_metrics(df[(df["variant"] != "libxsmm") | (df["degree"] == 3)])
+        subset = df[(df["variant"] != "libxsmm") | (df["degree"] == 3)]
+        assert isinstance(subset, pd.DataFrame)
+        exp_metrics(subset)
     with pytest.raises(ValueError, match="LIBXSMM baseline"):
-        exp_metrics(df[df["variant"] == "compxsmm"])
+        subset = df[df["variant"] == "compxsmm"]
+        assert isinstance(subset, pd.DataFrame)
+        exp_metrics(subset)
     with pytest.raises(ValueError, match="matching degree"):
         exp_metrics(df.assign(approximation="libxsmm-cubic"))
     with pytest.raises(ValueError, match="paired-fixed-v2"):
@@ -99,8 +107,9 @@ def test_shared_axes_include_both_degrees(monkeypatch: pytest.MonkeyPatch) -> No
         for ax in fig.axes:
             lower, upper = ax.get_ylim()
             for line in ax.lines:
-                assert lower <= min(line.get_ydata())
-                assert max(line.get_ydata()) < upper
+                values = np.asarray(line.get_ydata())
+                assert lower <= values.min()
+                assert values.max() < upper
     finally:
         plt.close(fig)
 
@@ -128,7 +137,9 @@ def test_schedule_plot_requires_and_compares_the_three_quintic_curves(
     fig = plt.gcf()
     try:
         assert len(fig.axes) == 1
-        assert [list(line.get_ydata()) for line in fig.axes[0].lines] == [
+        assert [
+            np.asarray(line.get_ydata()).tolist() for line in fig.axes[0].lines
+        ] == [
             [8] * 7,
             [4] * 7,
             [3] * 7,
