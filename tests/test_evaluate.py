@@ -74,7 +74,7 @@ def test_an_unknown_dataset_is_rejected() -> None:
         evaluate.evaluate("rapper", ["not.a.dataset"], build=False)
 
 
-def test_exp_preserves_paired_placements_orders_and_passes(
+def test_exp_preserves_fixed_placement_and_alternates_three_sweeps(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.chdir(tmp_path)
@@ -89,19 +89,19 @@ def test_exp_preserves_paired_placements_orders_and_passes(
     binary.touch()
     passes = iter((1, 2, 3))
 
-    def paired_run(*_args):
+    def paired_run(_binary, _machine, *args):
         repeat = next(passes)
+        order = int(args == ("--reverse",))
         return json.dumps(
             [
                 {
                     "variant": variant,
-                    "placement_offset": offset,
+                    "measurement": "paired-fixed-v2",
+                    "placement_offset": 0,
                     "order": order,
-                    "code_address": hex(4096 * repeat + offset),
-                    "time": 100 * repeat + offset + order + variant_cost,
+                    "code_address": hex(4096 * repeat),
+                    "time": 100 * repeat + order + variant_cost,
                 }
-                for offset in (0, 16, 32, 48)
-                for order in (0, 1)
                 for variant, variant_cost in (("libxsmm", 0), ("xdsl_libxsmm", 7))
             ]
         )
@@ -111,18 +111,16 @@ def test_exp_preserves_paired_placements_orders_and_passes(
     path = Path("data/tower/f32.exp.jsonl")
     written = path.read_text()
     rows = [json.loads(line) for line in written.splitlines()]
-    assert len(rows) == 48
+    assert len(rows) == 6
     assert {
         (r["variant"], r["repeat"], r["placement_offset"], r["order"], r["time"])
         for r in rows
     } == {
-        (v, repeat, offset, order, 100 * repeat + offset + order + cost)
+        (v, repeat, 0, order, 100 * repeat + order + cost)
         for v, cost in (("libxsmm", 0), ("xdsl_libxsmm", 7))
-        for repeat in (1, 2, 3)
-        for offset in (0, 16, 32, 48)
-        for order in (0, 1)
+        for repeat, order in ((1, 0), (2, 1), (3, 0))
     }
-    assert all(r["measurement"] == "paired-placement-v1" for r in rows)
+    assert all(r["measurement"] == "paired-fixed-v2" for r in rows)
     assert all(
         int(r["code_address"], 16) == 4096 * r["repeat"] + r["placement_offset"]
         for r in rows

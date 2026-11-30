@@ -16,46 +16,45 @@ def measurements() -> pd.DataFrame:
             "approximation": "libxsmm-cubic" if degree == 3 else "libxsmm-quintic",
             "elements": length,
             "variant": variant,
-            "time": length * (cost + noise),
-            "measurement": "paired-placement-v1",
-            "placement_offset": offset,
+            "time": length * cost,
+            "measurement": "paired-fixed-v2",
+            "placement_offset": 0,
             "repeat": repeat,
-            "order": order,
-            "code_address": hex(0x1000 * repeat + offset),
+            "order": (repeat - 1) % 2,
+            "code_address": hex(0x1000 * repeat),
         }
         for degree, variants in (
             (
                 3,
                 (
-                    ("libxsmm", (1, 3, 5, 7), (0, 1, 40)),
-                    ("compxsmm", (4, 8, 2, 10), (0, 2, 90)),
+                    ("libxsmm", (42, 1, 8)),
+                    ("compxsmm", (3, 9, 2)),
                 ),
             ),
             (
                 5,
                 (
-                    ("libxsmm", (8, 12, 10, 14), (0, 2, 70)),
-                    ("compxsmm", (2, 4, 6, 8), (0, 1, 120)),
+                    ("libxsmm", (8, 12, 10)),
+                    ("compxsmm", (6, 4, 9)),
                 ),
             ),
         )
         for length in (16, 32, 64, 128, 256, 512, 1024)
-        for variant, costs, noises in variants
-        for offset, cost in zip((0, 16, 32, 48), costs, strict=True)
-        for repeat, noise in enumerate(noises, 1)
-        for order in (0, 1)
+        for variant, costs in variants
+        for repeat, cost in enumerate(costs, 1)
     )
 
 
-def test_exp_uses_medians_then_equal_weight_for_every_placement() -> None:
+def test_exp_uses_the_minimum_of_three_independently_for_each_variant() -> None:
     result = exp_metrics(measurements())
     assert len(result) == 28
     baseline = result[result["variant"] == "libxsmm"]
     ours = result[result["variant"] == "compxsmm"]
-    assert baseline["cycles_per_element"].tolist() == [5] * 7 + [13] * 7
+    assert baseline["cycles_per_element"].tolist() == [1] * 7 + [8] * 7
     assert baseline["speedup"].tolist() == [1] * 14
-    assert ours["cycles_per_element"].tolist() == [8] * 7 + [6] * 7
-    assert ours["speedup"].tolist() == [5 / 8] * 7 + [13 / 6] * 7
+    assert ours["cycles_per_element"].tolist() == [2] * 7 + [4] * 7
+    assert ours["speedup"].tolist() == [1 / 2] * 7 + [2] * 7
+    assert ours["repeat"].tolist() == [3] * 7 + [2] * 7
 
 
 def test_exp_rejects_incomplete_or_invalid_measurements() -> None:
@@ -70,12 +69,18 @@ def test_exp_rejects_incomplete_or_invalid_measurements() -> None:
         exp_metrics(df[df["variant"] == "compxsmm"])
     with pytest.raises(ValueError, match="matching degree"):
         exp_metrics(df.assign(approximation="libxsmm-cubic"))
-    with pytest.raises(ValueError, match="paired-placement"):
+    with pytest.raises(ValueError, match="paired-fixed-v2"):
         exp_metrics(df.drop(columns="measurement"))
-    with pytest.raises(ValueError, match="four matched placements"):
-        exp_metrics(df.query("placement_offset != 16"))
-    with pytest.raises(ValueError, match="both orders"):
-        exp_metrics(df.query("order == 0"))
+    with pytest.raises(ValueError, match="paired-fixed-v2"):
+        exp_metrics(df.assign(measurement="paired-placement-v1"))
+    with pytest.raises(ValueError, match="fixed placement"):
+        exp_metrics(df.assign(placement_offset=16))
+    with pytest.raises(ValueError, match="three sweeps"):
+        exp_metrics(df.query("repeat != 2"))
+    with pytest.raises(ValueError, match="alternating order"):
+        exp_metrics(df.assign(order=0))
+    with pytest.raises(ValueError, match="paired variants"):
+        exp_metrics(pd.concat([df, df.iloc[:1]]))
     bad_address = df.copy()
     bad_address.loc[0, "code_address"] = "0xdeadbeef"
     with pytest.raises(ValueError, match="same address"):
@@ -117,16 +122,16 @@ def test_schedule_plot_requires_and_compares_the_three_quintic_curves(
     result = exp_metrics(df, degrees=(5,))
     assert (
         result.query("variant == 'compxsmm_estrin'")["cycles_per_element"].tolist()
-        == [4.5] * 7
+        == [3] * 7
     )
     plot_exp(df, schedules=True)
     fig = plt.gcf()
     try:
         assert len(fig.axes) == 1
         assert [list(line.get_ydata()) for line in fig.axes[0].lines] == [
-            [13] * 7,
-            [6] * 7,
-            [4.5] * 7,
+            [8] * 7,
+            [4] * 7,
+            [3] * 7,
         ]
         for ax in fig.axes:
             assert [line.get_label() for line in ax.lines] == [

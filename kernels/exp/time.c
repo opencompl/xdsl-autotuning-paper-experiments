@@ -21,7 +21,7 @@ extern void compxsmm_estrin_exp_kernel(const libxsmm_meltw_unary_param *param);
 extern const unsigned char compxsmm_estrin_exp_kernel_end[];
 #endif
 
-// One call site for all variants, placements, and both execution orders.
+// One call site and page-aligned code buffer shared by all variants.
 __attribute__((noinline)) static TIMETY measure(
     libxsmm_meltwfunction_unary kernel, const libxsmm_meltw_unary_param *param) {
   for (int i = 0; i < 1000; ++i) kernel(param);
@@ -30,7 +30,12 @@ __attribute__((noinline)) static TIMETY measure(
   return time_end(FREQ) / ITERATIONS;
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+  const int reverse = argc == 2 && strcmp(argv[1], "--reverse") == 0;
+  if (argc != 1 && !reverse) {
+    fputs("usage: paired.f32.time.o [--reverse]\n", stderr);
+    return 2;
+  }
   libxsmm_meltwfunction_unary native = exp_init();
   if (!native) return 1;
   libxsmm_kernel_info info = {0};
@@ -53,13 +58,11 @@ int main(void) {
 #endif
   };
   enum { VARIANTS = sizeof(variants) / sizeof(*variants) };
-  const size_t offsets[] = {EXP_PLACEMENTS};
   const size_t page = (size_t)sysconf(_SC_PAGESIZE);
   size_t capacity = 0;
   for (int v = 0; v < VARIANTS; ++v)
     if (variants[v].size > capacity) capacity = variants[v].size;
-  capacity = (capacity + offsets[sizeof(offsets) / sizeof(*offsets) - 1]
-              + page - 1) / page * page;
+  capacity = (capacity + page - 1) / page * page;
   unsigned char *buffer = mmap(NULL, capacity, PROT_READ | PROT_WRITE,
                                MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
   if (buffer == MAP_FAILED) {
@@ -81,44 +84,41 @@ int main(void) {
   param.out.primary = output + 16;
   time_init();
 
-  // Keep every placement and forward/reverse orders. No alignment search.
+  // One batch per variant per sweep, always at the page-aligned base. The
+  // evaluator reverses variant order on the second of its three sweeps.
   printf("[");
   const char *separator = "";
-  for (size_t p = 0; p < sizeof(offsets) / sizeof(*offsets); ++p) {
-    unsigned char *code = buffer + offsets[p];
-    for (int order = 0; order < 2; ++order) {
-      for (int position = 0; position < VARIANTS; ++position) {
-        int variant = order ? VARIANTS - 1 - position : position;
-        // The kernels contain only local branches and inline RIP-relative
-        // constants, so copying preserves their references. Never map RWX.
-        if (mprotect(buffer, capacity, PROT_READ | PROT_WRITE)) goto protection_error;
-        memset(buffer, 0xcc, capacity);
-        memcpy(code, (const void *)variants[variant].kernel, variants[variant].size);
-        __builtin___clear_cache((char *)code, (char *)code + variants[variant].size);
-        if (mprotect(buffer, capacity, PROT_READ | PROT_EXEC)) goto protection_error;
-        for (int i = 0; i < LENGTH + 32; ++i) output[i] = -12345.0f;
-        TIMETY elapsed = measure((libxsmm_meltwfunction_unary)code, &param);
+  for (int position = 0; position < VARIANTS; ++position) {
+    int variant = reverse ? VARIANTS - 1 - position : position;
+    // The kernels contain only local branches and inline RIP-relative
+    // constants, so copying preserves their references. Never map RWX.
+    if (mprotect(buffer, capacity, PROT_READ | PROT_WRITE)) goto protection_error;
+    memset(buffer, 0xcc, capacity);
+    memcpy(buffer, (const void *)variants[variant].kernel, variants[variant].size);
+    __builtin___clear_cache((char *)buffer, (char *)buffer + variants[variant].size);
+    if (mprotect(buffer, capacity, PROT_READ | PROT_EXEC)) goto protection_error;
+    for (int i = 0; i < LENGTH + 32; ++i) output[i] = -12345.0f;
+    TIMETY elapsed = measure((libxsmm_meltwfunction_unary)buffer, &param);
 
-        // Check the relocated code against its original, outside timing.
-        if (memcmp(output + 16, expected[variant], sizeof(expected[variant])) ||
-            memcmp(input, saved, sizeof(input))) {
-          fputs("Relocated exp changed its output or input.\n", stderr);
-          munmap(buffer, capacity);
-          return 1;
-        }
-        for (int i = 0; i < 16; ++i) {
-          if (output[i] != -12345.0f || output[LENGTH + 16 + i] != -12345.0f) {
-            fputs("Relocated exp overwrote an output guard.\n", stderr);
-            munmap(buffer, capacity);
-            return 1;
-          }
-        }
-        printf("%s{\"variant\":\"%s\",\"placement_offset\":%zu,"
-               "\"order\":%d,\"code_address\":\"0x%" PRIxPTR "\",\"time\":%Lf}",
-               separator, variants[variant].name, offsets[p], order, (uintptr_t)code, elapsed);
-        separator = ",";
+    // Check the relocated code against its original, outside timing.
+    if (memcmp(output + 16, expected[variant], sizeof(expected[variant])) ||
+        memcmp(input, saved, sizeof(input))) {
+      fputs("Relocated exp changed its output or input.\n", stderr);
+      munmap(buffer, capacity);
+      return 1;
+    }
+    for (int i = 0; i < 16; ++i) {
+      if (output[i] != -12345.0f || output[LENGTH + 16 + i] != -12345.0f) {
+        fputs("Relocated exp overwrote an output guard.\n", stderr);
+        munmap(buffer, capacity);
+        return 1;
       }
     }
+    printf("%s{\"variant\":\"%s\",\"measurement\":\"paired-fixed-v2\","
+           "\"placement_offset\":0,\"order\":%d,"
+           "\"code_address\":\"0x%" PRIxPTR "\",\"time\":%Lf}",
+           separator, variants[variant].name, reverse, (uintptr_t)buffer, elapsed);
+    separator = ",";
   }
   puts("]");
   return munmap(buffer, capacity) != 0;

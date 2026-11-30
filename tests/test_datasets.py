@@ -106,7 +106,7 @@ def test_initial_exp_sweep_compares_libxsmm_and_compxsmm() -> None:
     ]
     assert len({s.path("tower", "time.o") for s in samples}) == 56
     assert all((s.kernel, s.n, s.k, s.dtype) == ("exp", 1, 1, "f32") for s in samples)
-    assert dataset_repeats("f32.exp") == 9
+    assert dataset_repeats("f32.exp") == 3
     assert dataset_samples("ci")["f32.exp"] == []
 
 
@@ -123,7 +123,7 @@ def test_exp_schedule_sweep_adds_only_quintic_estrin() -> None:
             "compxsmm_estrin",
         )
     ]
-    assert dataset_repeats("f32.exp_schedules") == 9
+    assert dataset_repeats("f32.exp_schedules") == 3
     assert dataset_samples("ci")["f32.exp_schedules"] == []
 
 

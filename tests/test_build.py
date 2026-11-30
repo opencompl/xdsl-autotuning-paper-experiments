@@ -331,7 +331,7 @@ def test_exp_builds_validates_and_matches_native_libxsmm(
             ) in result.stdout
 
     # Exercise the real paired timer too: relocation must preserve outputs and
-    # guards for both a straight-line kernel and a looped kernel, at every offset.
+    # guards for both a straight-line kernel and a looped kernel, in either order.
     timed = [s for s in samples if s.m in (16, 1024)]
     build.build(timed, "ci", root=tmp_path, jobs=1, quiet=True)
     for sample in timed:
@@ -340,27 +340,21 @@ def test_exp_builds_validates_and_matches_native_libxsmm(
         binary = (
             tmp_path / Path(sample.path("ci", "time.o")).relative_to("build")
         ).with_name("paired.f32.time.o")
-        done = subprocess.run([binary], capture_output=True, text=True, check=True)
-        rows = json.loads(done.stdout)
         variants = ("libxsmm", "xdsl_libxsmm", "compxsmm_manual", "compxsmm")
         if sample.exp_degree == 5:
             variants += ("compxsmm_estrin",)
-        assert len(rows) == len(variants) * 8
-        assert {(r["variant"], r["placement_offset"], r["order"]) for r in rows} == {
-            (variant, offset, order)
-            for variant in variants
-            for offset in (0, 16, 32, 48)
-            for order in (0, 1)
-        }
-        # All variants and both orders use the very same address, not just
-        # addresses with coincidentally equal cache-line alignment.
-        assert (
-            len({int(r["code_address"], 16) - r["placement_offset"] for r in rows}) == 1
-        )
-        assert all(
-            int(r["code_address"], 16) % 4096 == r["placement_offset"] for r in rows
-        )
-        assert all(math.isfinite(r["time"]) and r["time"] > 0 for r in rows)
+        for order, args in ((0, ()), (1, ("--reverse",))):
+            done = subprocess.run(
+                [binary, *args], capture_output=True, text=True, check=True
+            )
+            rows = json.loads(done.stdout)
+            assert [r["variant"] for r in rows] == list(variants[:: -1 if order else 1])
+            assert all(r["measurement"] == "paired-fixed-v2" for r in rows)
+            assert all(r["placement_offset"] == 0 and r["order"] == order for r in rows)
+            # Exactly the same page-aligned entry address for every variant.
+            assert len({r["code_address"] for r in rows}) == 1
+            assert all(int(r["code_address"], 16) % 4096 == 0 for r in rows)
+            assert all(math.isfinite(r["time"]) and r["time"] > 0 for r in rows)
 
 
 @pytest.mark.parametrize("host", [("Linux", "aarch64"), ("Darwin", "x86_64")])

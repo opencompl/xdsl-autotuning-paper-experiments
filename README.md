@@ -130,17 +130,19 @@ make plots/f32.exp.tower.pdf plots/tower/f32.exp.png
 ```
 
 The same Python builder and evaluator used for matmul write artifacts under
-`build/tower/exp/degree<3|5>/<length>/` and nine measurement passes to
-`data/tower/f32.exp.jsonl` (4,032 rows). Each shape/degree has one
-`paired.f32.time.o` containing all four implementations. In each pass it measures
-all kernels at offsets 0, 16, 32, and 48 within one page-aligned executable
-buffer, in forward and reverse variant order. All sides of a comparison
-therefore use exactly the same code address, caller, input, and output buffers.
-The JSONL retains every timing, placement, order, pass, and executable address.
-The plot takes the median of the eighteen readings at each placement (nine passes
-times two orders), then averages the four placements with equal weight. Speedup
-is the ratio of those averages at the **same degree**, never against a
-lower-accuracy approximation or an independently chosen best placement.
+`build/tower/exp/degree<3|5>/<length>/` and three measurement passes to
+`data/tower/f32.exp.jsonl` (168 rows). Each shape/degree has one
+`paired.f32.time.o` containing all implementations. Each pass measures one batch
+per implementation at offset zero in a page-aligned executable buffer. Variant
+order is forward, reverse, then forward across the three whole-dataset sweeps.
+All sides of each comparison therefore use exactly the same code address,
+caller, input, and output buffers; the absolute address can vary between runs.
+The JSONL retains every timing, placement, order, pass, and executable address,
+tagged `paired-fixed-v2` to distinguish this protocol from older measurements.
+Like matmul, the plot takes each implementation's minimum of the three runs,
+using the shared `best_of_repeats` helper. Speedup is the ratio of those minima
+at the **same degree**, never against a lower-accuracy approximation. Placement
+is predetermined, not selected independently for each implementation.
 Matched placement removes the JIT-versus-static address difference, not all
 microarchitectural state or measurement variation. Identical-code controls still
 vary in the smallest cases; these results establish approximate agreement, not
@@ -148,7 +150,16 @@ reliable sub-percent speed differences.
 `make plots` includes exp wherever its data exists; it never launches
 measurements. To remeasure this experiment, remove only
 `build/tower/exp/degree*/*/paired.f32.time*.txt` before rerunning `evaluate`.
-Old, separate-executable measurements are rejected by the exp plotter.
+Old separate-executable and multi-placement measurements are rejected by the
+exp plotter; they must be rerun, not relabelled.
+
+Current matmul builds and exp builds share the `flake.nix` LIBXSMM pin
+`3057b239c16994d307589e40e45f40857ad5f5b8`: matmul uses its standalone GEMM
+generator, while exp uses its unary JIT API. The committed tower square-matmul
+measurements predate that upgrade, when the pin was
+`10b7dc82b3c46157e76eb40e4e959555f895b24d`. Their JSONL does not record the
+library revision, so it cannot independently establish binary provenance.
+Rerun those datasets before claiming a uniform-version matmul/exp comparison.
 
 LIBXSMM dispatch runs once before warmup, with the machine's explicit `skx`
 target. `LIBXSMM_X86_HINT_USE_HIGH_PREC_ELTWISE_APPROX` is forced to `0` for
@@ -224,8 +235,9 @@ lengths. Its plot shows native LIBXSMM, allocated CompXSMM/Horner and allocated
 CompXSMM/Estrin; the literal port and manual Horner remain measured controls.
 The quintic paired executable always includes all five implementations, so it
 has one timing cache even when a dataset selects fewer curves. Degree three
-retains four implementations. Both datasets retain nine passes, both execution
-orders, and all four placements, with the same median/mean aggregation.
+retains four implementations. Both datasets use three passes at offset zero,
+alternating execution order, with the same minimum-of-three aggregation.
+`data/tower/f32.exp_schedules.jsonl` retains all 105 readings.
 
 ```sh
 uv run validate-dataset --machine tower f32.exp_schedules

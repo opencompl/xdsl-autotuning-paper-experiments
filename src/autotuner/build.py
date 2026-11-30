@@ -52,7 +52,6 @@ from rich.progress import (
 )
 
 from autotuner.datasets import (
-    EXP_PLACEMENTS,
     EXP_SCHEDULE_VARIANTS,
     EXP_VARIANTS,
     NANOKERNEL_VARIANTS,
@@ -773,7 +772,6 @@ def driver_artifact(
             "-O3",
             f"-DLENGTH={m}",
             f"-DEXP_DEGREE={exp_degree}",
-            f"-DEXP_PLACEMENTS={','.join(map(str, EXP_PLACEMENTS))}",
             *tool.libxsmm[0],
         )
         extra_headers = (kernel_source(kernel, "exp.h"),)

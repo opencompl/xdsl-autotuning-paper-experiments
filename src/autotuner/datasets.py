@@ -14,7 +14,6 @@ KERNEL = "matmul_colmaj"
 # length and N = K = 1 internally; K is not part of their paths or result schema.
 EXP_LENGTHS = (16, 32, 64, 128, 256, 512, 1024)
 EXP_DEGREES = (3, 5)
-EXP_PLACEMENTS = (0, 16, 32, 48)
 EXP_VARIANTS = ("libxsmm", "xdsl_libxsmm", "compxsmm_manual", "compxsmm")
 EXP_SCHEDULE_VARIANTS = (*EXP_VARIANTS, "compxsmm_estrin")
 
@@ -53,17 +52,15 @@ NANOKERNEL_VARIANTS = (
 )
 
 # How many times a dataset's samples are measured; anything unlisted once.
-# These sweeps run for tens of cycles a point, short enough that whatever else
-# the machine is doing lands in the number.  That noise only ever makes a
-# kernel look slower, so they are swept several times and the plots keep the
-# fastest pass of each sample -- see `plot_data.best_of_repeats`.
-# Exp instead takes medians at each controlled placement, then averages them.
+# Sweep repeatedly to reduce the influence of occasional slowdowns, retaining
+# the fastest pass of each sample -- see `plot_data.best_of_repeats`.
+# Exp uses one fixed, matched code placement for all three passes.
 DATASET_REPEATS = {
     "f64.nanokernel_grid": 3,
     "f32.squares": 3,
     "f64.squares": 3,
-    "f32.exp": 9,
-    "f32.exp_schedules": 9,
+    "f32.exp": 3,
+    "f32.exp_schedules": 3,
 }
 
 

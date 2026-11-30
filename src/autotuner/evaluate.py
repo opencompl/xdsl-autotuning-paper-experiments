@@ -59,7 +59,7 @@ def generate(samples: Sequence[Sample], machine: str, jobs: int | None = None) -
 # --- phase 2: measure, one kernel at a time --------------------------------
 
 
-def run_kernel(binary: Path, machine: Machine) -> str:
+def run_kernel(binary: Path, machine: Machine, *args: str) -> str:
     """Run one timing binary and return the line of cycles it prints."""
     env = (
         os.environ
@@ -68,7 +68,7 @@ def run_kernel(binary: Path, machine: Machine) -> str:
     )
     try:
         done = subprocess.run(
-            [str(binary)], env=env, capture_output=True, text=True, check=True
+            [str(binary), *args], env=env, capture_output=True, text=True, check=True
         )
     except subprocess.CalledProcessError as error:
         raise RuntimeError(
@@ -91,7 +91,7 @@ def measurement_path(binary: Path, index: int = 0) -> Path:
     return binary.with_suffix(".txt" if index == 0 else f".{index + 1}.txt")
 
 
-def cycles(binary: Path, machine: Machine, index: int = 0) -> str:
+def cycles(binary: Path, machine: Machine, index: int = 0, *args: str) -> str:
     """Pass ``index``'s measurement, running it only if it is out of date."""
     measured = measurement_path(binary, index)
     if measured.exists() and measured.stat().st_mtime >= binary.stat().st_mtime:
@@ -100,7 +100,7 @@ def cycles(binary: Path, machine: Machine, index: int = 0) -> str:
         if cached:
             return cached
 
-    line = run_kernel(binary, machine)
+    line = run_kernel(binary, machine, *args)
     measured.write_text(line + "\n")
     return line
 
@@ -136,9 +136,12 @@ def measure(needed: Mapping[Sample, int], machine_name: str) -> dict[Sample, lis
                     task, shape=shape + (f" pass {index + 1}" if passes > 1 else "")
                 )
                 binary = Path(one.path(machine_name, "time.o"))
+                args: tuple[str, ...] = ()
                 if one.kernel == "exp":
                     binary = binary.with_name(f"paired.{one.dtype}.time.o")
-                measured[one].append(cycles(binary, machine, index))
+                    if index % 2:
+                        args = ("--reverse",)
+                measured[one].append(cycles(binary, machine, index, *args))
                 progress.advance(task)
     return measured
 
@@ -226,7 +229,7 @@ def write(
                             continue
                         fields = row(s, machine, str(reading["time"]), repeat)
                         fields.update(
-                            measurement="paired-placement-v1",
+                            measurement=reading["measurement"],
                             placement_offset=reading["placement_offset"],
                             order=reading["order"],
                             code_address=reading["code_address"],

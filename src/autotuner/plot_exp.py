@@ -6,7 +6,8 @@ from typing import cast
 import numpy as np
 import pandas as pd
 
-from autotuner.datasets import EXP_DEGREES, EXP_LENGTHS, EXP_PLACEMENTS
+from autotuner.datasets import EXP_DEGREES, EXP_LENGTHS
+from autotuner.plot_data import best_of_repeats
 from autotuner.plot_style import (
     COLUMN_WIDTH,
     PAGE_WIDTH,
@@ -20,7 +21,7 @@ from autotuner.plot_style import (
 def exp_metrics(
     df: pd.DataFrame, *, degrees: tuple[int, ...] = EXP_DEGREES
 ) -> pd.DataFrame:
-    """Compare medians at matched placements, giving every placement equal weight."""
+    """Keep the fastest of three sweeps at one fixed, matched code placement."""
     if df.empty or df["machine"].nunique() != 1:
         raise ValueError("exp needs measurements from exactly one machine")
     if not (
@@ -34,34 +35,27 @@ def exp_metrics(
     if not (np.isfinite(df["time"]) & df["time"].gt(0)).all():
         raise ValueError("exp timings must be finite and positive")
 
-    if "measurement" not in df or not all(df["measurement"].eq("paired-placement-v1")):
-        raise ValueError("exp needs paired-placement measurements; rerun the dataset")
+    if "measurement" not in df or not all(df["measurement"].eq("paired-fixed-v2")):
+        raise ValueError("exp needs paired-fixed-v2 measurements; rerun the dataset")
     key = ["variant", "degree", "elements"]
+    if not all(df["placement_offset"].eq(0)):
+        raise ValueError("exp needs one fixed placement at offset zero")
     for _, group in df.groupby(key):
-        if set(group["placement_offset"]) != set(EXP_PLACEMENTS):
-            raise ValueError("exp needs all four matched placements")
-    pairs = ["degree", "elements", "repeat", "placement_offset", "order"]
+        if set(group["repeat"]) != {1, 2, 3}:
+            raise ValueError("exp needs exactly three sweeps")
+    pairs = ["degree", "elements", "repeat"]
     grouped = df.groupby(pairs)
     if (
         df.duplicated([*pairs, "variant"]).any()
         or not all(grouped["variant"].nunique().eq(df["variant"].nunique()))
         or not all(grouped["code_address"].nunique().eq(1))
-        or not all(
-            df.groupby([*key, "repeat", "placement_offset"])["order"].agg(
-                lambda values: set(values) == {0, 1}
-            )
-        )
+        or not all(df["order"].eq((df["repeat"] - 1) % 2))
     ):
-        raise ValueError("exp needs paired variants at the same address in both orders")
+        raise ValueError(
+            "exp needs paired variants at the same address with alternating order"
+        )
 
-    # Median across passes and forward/reverse orders at EACH placement, then an equal
-    # average across placements. Never pick a different best alignment per variant.
-    placed = df.groupby([*key, "placement_offset"], as_index=False).agg(
-        time=("time", "median")
-    )
-    measured = cast(
-        pd.DataFrame, placed.groupby(key, as_index=False).agg(time=("time", "mean"))
-    )
+    measured = best_of_repeats(df, key)
     expected = {(degree, length) for degree in degrees for length in EXP_LENGTHS}
     for variant, group in measured.groupby("variant"):
         if set(zip(group["degree"], group["elements"], strict=True)) != expected:
@@ -147,7 +141,7 @@ def plot_exp(
         # Nearly coincident curves still need room for their markers above 1x.
         axes[1, 0].set_ylim(top=cast(float, measured["speedup"].max()) * 1.05)
         axes[1, 0].set_ylabel("speedup vs LIBXSMM\n(same degree)")
-    axes[0, 0].set_ylabel("cycles / element\n(mean over placements)")
+    axes[0, 0].set_ylabel("cycles / element\n(minimum of three runs)")
     fig.tight_layout(pad=0.4)
     save(fig, output_path)
 
