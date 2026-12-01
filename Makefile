@@ -182,7 +182,7 @@ SQUARES_BASELINES_SRC = src/autotuner/plot_squares_baselines.py src/autotuner/pl
 # label took, around axes of the same size: include all four at their natural
 # size and they line up.
 PAPER_GRID_LEFT  = rapper
-PAPER_GRID_RIGHT = larochette
+PAPER_GRID_RIGHT = chartreuse7
 
 PLOTS += $(foreach m,$(PAPER_GRID_LEFT) $(PAPER_GRID_RIGHT),\
     plots/f32.squares_baselines.$(m).pdf plots/f64.squares_baselines.$(m).pdf)

@@ -1,0 +1,41 @@
+{
+  "detected": {
+    "avx512_flags_present": [
+      "avx512bw",
+      "avx512dq",
+      "avx512f",
+      "avx512vl"
+    ],
+    "base_frequency_ghz": 2.7,
+    "clang_target_cpu": "sapphirerapids",
+    "cpu_model": "Intel(R) Xeon(R) Platinum 8458P",
+    "cpu_vendor": "GenuineIntel",
+    "cpufreq": {
+      "no_turbo": "1",
+      "scaling_cur_freq": "800000",
+      "scaling_governor": "performance"
+    },
+    "hostname": "5e262bdfd242",
+    "papi_error": null,
+    "papi_usable": true,
+    "peak_note": "given as --peak-f32 64",
+    "perf_event_paranoid": "-1",
+    "uname": "Linux 5e262bdfd242 6.12.117+deb13-amd64 #1+g5k1 SMP PREEMPT_DYNAMIC Mon Nov 16 11:10:10 CET 2026 x86_64 x86_64"
+  },
+  "machine": {
+    "display_name": "Intel Xeon Platinum 8458P (chartreuse7)",
+    "env": {},
+    "family": "sapphirerapids",
+    "freq": 2.7,
+    "isa": "avx512",
+    "libs": [
+      "papi"
+    ],
+    "libxsmm_arch": "skx",
+    "linker_flag": "-fuse-ld=lld",
+    "march": "sapphirerapids",
+    "mtune": "sapphirerapids",
+    "peak_f32": 64,
+    "target_triple": "x86_64-unknown-linux-gnu"
+  }
+}

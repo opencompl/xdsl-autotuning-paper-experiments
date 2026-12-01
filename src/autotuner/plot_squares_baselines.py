@@ -147,6 +147,7 @@ MICROARCHITECTURES = {
     "zen5": "Zen 5",
     "cascadelake": "Cascade Lake",
     "emeraldrapids": "Emerald Rapids",
+    "sapphirerapids": "Sapphire Rapids",
     "icelake-server": "Ice Lake",
     "skylake-avx512": "Skylake-SP",
     "apple-m2-max": "Apple M2 Max",
