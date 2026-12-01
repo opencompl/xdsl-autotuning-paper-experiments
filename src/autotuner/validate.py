@@ -40,7 +40,7 @@ from rich.table import Table
 
 from autotuner import build as builder
 from autotuner.build import BuildFailed, selected_samples, workers
-from autotuner.datasets import Sample
+from autotuner.datasets import ExpSample, Sample
 from autotuner.machines import MACHINES, Machine
 
 # How many failing kernels are named before the rest are counted.
@@ -64,8 +64,8 @@ def binary(sample: Sample, machine: str) -> Path:
 
 
 def label(sample: Sample) -> str:
-    if sample.kernel == "exp":
-        return f"{sample.m} elements degree {sample.exp_degree} {sample.variant}"
+    if isinstance(sample, ExpSample):
+        return f"{sample.length} elements degree {sample.degree} {sample.variant}"
     return f"{sample.m}x{sample.n}x{sample.k} {sample.variant}"
 
 
@@ -145,7 +145,12 @@ def report(failures: Sequence[Result], total: int) -> None:
     table.add_column("why", overflow="fold")
     for failed in failures[:FAILURES_SHOWN]:
         one = failed.sample
-        table.add_row(f"{one.m}x{one.n}x{one.k}", one.variant, one.dtype, failed.reason)
+        shape = (
+            f"{one.length} elements degree {one.degree}"
+            if isinstance(one, ExpSample)
+            else f"{one.m}x{one.n}x{one.k}"
+        )
+        table.add_row(shape, one.variant, one.dtype, failed.reason)
 
     console.print(f"[bold red]{len(failures)} of {total} kernels failed[/bold red]")
     console.print(table)

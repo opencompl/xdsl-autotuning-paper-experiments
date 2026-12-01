@@ -174,8 +174,7 @@ checked bit-for-bit against the original kernel, with input and output guards.
 Code pages alternate between writable and executable, never both at once.
 
 Inputs are deterministic fractional FP32 values in `[-10,10)` with seed 42.
-Validation also uses seed 43 and adjacent FP32 inputs at range-reduction
-boundaries, compares against double-precision `exp` with a
+Validation uses that same input vector and compares against double-precision `exp` with a
 maximum relative error of `1e-3` for degree three and `1e-6` for degree five,
 and rejects nonfinite outputs, input writes, and writes to output guards.
 These are finite-domain contracts, not claims of correctly rounded `expf` or

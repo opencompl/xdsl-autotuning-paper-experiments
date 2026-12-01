@@ -39,7 +39,7 @@ from rich.progress import (
 
 from autotuner import build as builder
 from autotuner.build import BuildFailed
-from autotuner.datasets import Sample, dataset_repeats, dataset_samples
+from autotuner.datasets import ExpSample, Sample, dataset_repeats, dataset_samples
 from autotuner.machines import MACHINES, Machine
 
 # Peak FLOP/cycle is quoted for f32; f64 halves the lanes.
@@ -129,15 +129,17 @@ def measure(needed: Mapping[Sample, int], machine_name: str) -> dict[Sample, lis
             for one, repeats in needed.items():
                 if index >= repeats:
                     continue
-                shape = f"{one.m}x{one.n}x{one.k} {one.variant}"
-                if one.kernel == "exp":
-                    shape += f" degree {one.exp_degree}"
+                shape = (
+                    f"{one.length} elements degree {one.degree} {one.variant}"
+                    if isinstance(one, ExpSample)
+                    else f"{one.m}x{one.n}x{one.k} {one.variant}"
+                )
                 progress.update(
                     task, shape=shape + (f" pass {index + 1}" if passes > 1 else "")
                 )
                 binary = Path(one.path(machine_name, "time.o"))
                 args: tuple[str, ...] = ()
-                if one.kernel == "exp":
+                if isinstance(one, ExpSample):
                     binary = binary.with_name(f"paired.{one.dtype}.time.o")
                     if index % 2:
                         args = ("--reverse",)
@@ -154,12 +156,12 @@ def row(
 ) -> dict:
     """One dataset row: the shape from the sample, the rest from the machine."""
     machine = MACHINES[machine_name]
-    if one.kernel == "exp":
+    if isinstance(one, ExpSample):
         work = {
             "kernel": "exp",
-            "elements": one.m,
-            "degree": one.exp_degree,
-            "approximation": {3: "libxsmm-cubic", 5: "libxsmm-quintic"}[one.exp_degree],
+            "elements": one.length,
+            "degree": one.degree,
+            "approximation": {3: "libxsmm-cubic", 5: "libxsmm-quintic"}[one.degree],
             "input_range": [-10, 10],
             "seed": 42,
         }
@@ -223,7 +225,7 @@ def write(
         for index in range(repeats):
             for s in samples:
                 repeat = index + 1 if repeats > 1 else None
-                if s.kernel == "exp":
+                if isinstance(s, ExpSample):
                     for reading in json.loads(measured[s][index]):
                         if reading["variant"] != s.variant:
                             continue
