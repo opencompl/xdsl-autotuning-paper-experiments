@@ -50,9 +50,85 @@ def test_f64_peak_is_half_the_f32_peak() -> None:
     assert double == single / 2
 
 
+@pytest.mark.parametrize(
+    ("degree", "approximation"), [(3, "libxsmm-cubic"), (5, "libxsmm-quintic")]
+)
+def test_exp_records_elements_without_gemm_work_or_peak(
+    degree: int, approximation: str
+) -> None:
+    sample = Sample(128, 1, 1, "libxsmm", "f32", kernel="exp", exp_degree=degree)
+    row = evaluate.row(sample, "tower", "64.0", repeat=2)
+    assert row["kernel"] == "exp"
+    assert row["elements"] == 128
+    assert row["degree"] == degree
+    assert row["approximation"] == approximation
+    assert row["input_range"] == [-10, 10]
+    assert row["seed"] == 42
+    assert row["time"] == 64.0
+    assert row["repeat"] == 2
+    assert not {"M", "N", "K", "flops", "peak"} & row.keys()
+
+
 def test_an_unknown_dataset_is_rejected() -> None:
     with pytest.raises(ValueError, match="unknown dataset"):
         evaluate.evaluate("rapper", ["not.a.dataset"], build=False)
+
+
+def test_exp_preserves_fixed_placement_and_alternates_three_sweeps(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    samples = [
+        Sample(16, 1, 1, v, "f32", kernel="exp", exp_degree=5)
+        for v in ("xdsl_libxsmm", "libxsmm")
+    ]
+    monkeypatch.setattr(evaluate, "dataset_samples", lambda _: {"f32.exp": samples})
+    monkeypatch.setattr(evaluate, "dataset_repeats", lambda _: 3)
+    binary = Path("build/tower/exp/degree5/16/paired.f32.time.o")
+    binary.parent.mkdir(parents=True)
+    binary.touch()
+    passes = iter((1, 2, 3))
+
+    def paired_run(_binary, _machine, *args):
+        repeat = next(passes)
+        order = int(args == ("--reverse",))
+        return json.dumps(
+            [
+                {
+                    "variant": variant,
+                    "measurement": "paired-fixed-v2",
+                    "placement_offset": 0,
+                    "order": order,
+                    "code_address": hex(4096 * repeat),
+                    "time": 100 * repeat + order + variant_cost,
+                }
+                for variant, variant_cost in (("libxsmm", 0), ("xdsl_libxsmm", 7))
+            ]
+        )
+
+    monkeypatch.setattr(evaluate, "run_kernel", paired_run)
+    evaluate.evaluate("tower", ["f32.exp"], build=False)
+    path = Path("data/tower/f32.exp.jsonl")
+    written = path.read_text()
+    rows = [json.loads(line) for line in written.splitlines()]
+    assert len(rows) == 6
+    assert {
+        (r["variant"], r["repeat"], r["placement_offset"], r["order"], r["time"])
+        for r in rows
+    } == {
+        (v, repeat, 0, order, 100 * repeat + order + cost)
+        for v, cost in (("libxsmm", 0), ("xdsl_libxsmm", 7))
+        for repeat, order in ((1, 0), (2, 1), (3, 0))
+    }
+    assert all(r["measurement"] == "paired-fixed-v2" for r in rows)
+    assert all(
+        int(r["code_address"], 16) == 4096 * r["repeat"] + r["placement_offset"]
+        for r in rows
+    )
+    # The one shared cache contains both sides of each comparison, and a
+    # resumed evaluation must not mix old and newly measured halves of a pair.
+    evaluate.evaluate("tower", ["f32.exp"], build=False)
+    assert path.read_text() == written
 
 
 def measured_pair(tmp_path: Path) -> tuple[Path, Path]:
