@@ -9,6 +9,7 @@ from autotuner.datasets import (
     NANOKERNEL_GRID_M,
     NANOKERNEL_GRID_N,
     NANOKERNEL_VARIANTS,
+    ExpSample,
     MatmulSample,
     dataset_repeats,
     dataset_samples,
@@ -42,9 +43,10 @@ def test_sample_order_matches_the_committed_dataset(machine: str, dataset: str) 
         (row["M"], row["N"], row["K"], row["variant"], row["dtype"])
         for row in map(json.loads, path.read_text().splitlines())
     ]
-    generated = [
-        (s.m, s.n, s.k, s.variant, s.dtype) for s in dataset_samples(machine)[dataset]
-    ]
+    generated = []
+    for s in dataset_samples(machine)[dataset]:
+        assert isinstance(s, MatmulSample)
+        generated.append((s.m, s.n, s.k, s.variant, s.dtype))
 
     # A dataset only has to hold samples the generator still asks for, in the
     # order it asks for them: then re-deriving the file leaves every committed
@@ -69,6 +71,11 @@ def test_a_sample_knows_where_its_files_live() -> None:
     assert sample.path("rapper", "time.o") == (
         "build/rapper/matmul_colmaj/3x5x7/libxsmm.f64.time.o"
     )
+    for degree in (3, 5):
+        exp = ExpSample(128, degree, "libxsmm", "f32")
+        assert exp.path("tower", "time.o") == (
+            f"build/tower/exp/degree{degree}/128/libxsmm.f32.time.o"
+        )
 
 
 def test_the_path_helper_still_spells_out_wildcards() -> None:
@@ -91,6 +98,18 @@ def test_a_machine_without_a_variant_list_yields_no_samples() -> None:
     assert dataset_samples("neon")["f64.nanokernel_grid"] == []
 
 
+def test_initial_exp_sweep_is_seven_full_vectors_with_native_libxsmm() -> None:
+    samples = dataset_samples("tower")["f32.exp"]
+    assert samples == [
+        ExpSample(length, degree, "libxsmm", "f32")
+        for degree in (3, 5)
+        for length in (16, 32, 64, 128, 256, 512, 1024)
+    ]
+    assert len({s.path("tower", "time.o") for s in samples}) == 14
+    assert dataset_repeats("f32.exp") == 3
+    assert dataset_samples("ci")["f32.exp"] == []
+
+
 @pytest.mark.parametrize(
     ("dataset", "variants"), [("f32.squares", 9), ("f64.squares", 9)]
 )
@@ -100,8 +119,12 @@ def test_the_square_sweep_keeps_every_dimension_equal(
     samples = dataset_samples("rapper")[dataset]
 
     assert len(samples) == 64 * variants
-    assert all(s.m == s.n == s.k for s in samples)
-    assert {s.m for s in samples} == set(range(1, 65))
+    sizes: set[int] = set()
+    for s in samples:
+        assert isinstance(s, MatmulSample)
+        assert s.m == s.n == s.k
+        sizes.add(s.m)
+    assert sizes == set(range(1, 65))
 
 
 def test_the_nanokernel_grid_only_measures_supported_tiles() -> None:
@@ -109,6 +132,7 @@ def test_the_nanokernel_grid_only_measures_supported_tiles() -> None:
     swept = {(m, n) for m in NANOKERNEL_GRID_M for n in NANOKERNEL_GRID_N}
     k_by_tile: defaultdict[tuple[str, int, int], set[int]] = defaultdict(set)
     for s in samples:
+        assert isinstance(s, MatmulSample)
         k_by_tile[s.variant, s.m, s.n].add(s.k)
     tiles = {
         variant: {(m, n) for v, m, n in k_by_tile if v == variant}

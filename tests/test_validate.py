@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from autotuner import validate
-from autotuner.datasets import MatmulSample
+from autotuner.datasets import ExpSample, MatmulSample, Sample
 
 SAMPLE = MatmulSample(3, 5, 7, "libxsmm", "f64")
 
@@ -133,11 +133,11 @@ def test_an_unknown_dataset_is_rejected() -> None:
 
 
 def test_every_sample_is_run_once(monkeypatch: pytest.MonkeyPatch) -> None:
-    samples = [SAMPLE, MatmulSample(1, 1, 1, "aocl", "f64")]
+    samples = [SAMPLE, ExpSample(128, 5, "libxsmm", "f32")]
     monkeypatch.setattr(validate, "selected_samples", lambda *_: samples)
-    ran: list[MatmulSample] = []
+    ran: list[Sample] = []
 
-    def record(sample: MatmulSample, machine_name: str) -> validate.Result:
+    def record(sample: Sample, machine_name: str) -> validate.Result:
         ran.append(sample)
         return validate.Result(sample, True)
 
@@ -147,16 +147,23 @@ def test_every_sample_is_run_once(monkeypatch: pytest.MonkeyPatch) -> None:
     assert ran == samples
 
 
+@pytest.mark.parametrize(
+    ("sample", "shape"),
+    [(SAMPLE, "3x5x7"), (ExpSample(128, 5, "libxsmm", "f32"), "128 elements degree 5")],
+)
 def test_a_failing_kernel_makes_the_run_fail(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture,
+    sample: Sample,
+    shape: str,
 ) -> None:
     monkeypatch.setattr(sys, "argv", ["validate-dataset", "--machine", "rapper"])
-    monkeypatch.setattr(validate, "selected_samples", lambda *_: [SAMPLE])
+    monkeypatch.setattr(validate, "selected_samples", lambda *_: [sample])
     monkeypatch.setattr(validate.builder, "build", lambda *_a, **_k: None)
     monkeypatch.setattr(
         validate,
         "run",
-        lambda *_a, **_k: [validate.Result(SAMPLE, False, "Test Failed: nope")],
+        lambda *_a, **_k: [validate.Result(sample, False, "Test Failed: nope")],
     )
 
     with pytest.raises(SystemExit) as exit:
@@ -166,7 +173,7 @@ def test_a_failing_kernel_makes_the_run_fail(
     printed = capsys.readouterr().out
     assert "1 of 1 kernels failed" in printed
     # The shape and the variant say which kernel to go and look at.
-    assert "3x5x7" in printed
+    assert shape in printed
     assert "libxsmm" in printed
 
 

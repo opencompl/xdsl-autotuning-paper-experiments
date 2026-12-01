@@ -8,9 +8,12 @@ from dataclasses import dataclass
 from functools import cache
 from typing import ClassVar
 
-# Every dataset measures the column-major matmul, so M is the contiguous
-# dimension -- the one a kernel vectorizes -- and N is the one it blocks.
+# Matmul is column-major: M is contiguous and N is the blocked dimension.
 KERNEL = "matmul_colmaj"
+
+# A deliberately small, full-vector FP32 exp sweep.
+EXP_LENGTHS = (16, 32, 64, 128, 256, 512, 1024)
+EXP_DEGREES = (3, 5)
 
 # Sizes swept by the two square sweeps, one per data type, which set
 # M = N = K to each of them.
@@ -55,6 +58,7 @@ DATASET_REPEATS = {
     "f64.nanokernel_grid": 3,
     "f32.squares": 3,
     "f64.squares": 3,
+    "f32.exp": 3,
 }
 
 
@@ -80,6 +84,7 @@ VARIANTS = {
         "f64.nanokernel_grid": [],
     },
     "tower": {
+        "f32.exp": ["libxsmm"],
         "ttile": [
             "libxsmm",
             "mkl",
@@ -198,7 +203,7 @@ VARIANTS = {
 }
 
 
-# Path management.  The defaults are Snakemake wildcards, so the Snakefile can
+# Matmul paths. The defaults are Snakemake wildcards, so the Snakefile can
 # use these to spell out a rule's inputs and outputs as well as a real path.
 
 
@@ -260,6 +265,31 @@ class MatmulSample:
         )
 
 
+@dataclass(frozen=True)
+class ExpSample:
+    """One vector length and polynomial degree measured with one implementation."""
+
+    length: int
+    degree: int
+    variant: str
+    dtype: str
+    kernel: ClassVar[str] = "exp"
+
+    def base_path(self, machine: str) -> str:
+        """The directory shared by implementations of this length and degree."""
+        return f"build/{machine}/{self.kernel}/degree{self.degree}/{self.length}"
+
+    def path(self, machine: str, ext: str) -> str:
+        """Where this sample's ``ext`` file lives, e.g. ``time.o``."""
+        return (
+            f"{self.base_path(machine)}/"
+            f"{variant_filename(ext, self.variant, self.dtype)}"
+        )
+
+
+Sample = MatmulSample | ExpSample
+
+
 @cache
 def nanokernel_grid_shapes(variant: str) -> tuple[tuple[int, int, int], ...]:
     """The (M, N, K) the nano-kernel grid measures ``variant`` at.
@@ -286,7 +316,7 @@ def nanokernel_grid_shapes(variant: str) -> tuple[tuple[int, int, int], ...]:
     )
 
 
-def dataset_samples(machine: str) -> dict[str, list[MatmulSample]]:
+def dataset_samples(machine: str) -> dict[str, list[Sample]]:
     """The samples each dataset measures, in the order its jsonl records them.
 
     Whether variant or shape varies fastest is not a style choice: it is the
@@ -295,14 +325,14 @@ def dataset_samples(machine: str) -> dict[str, list[MatmulSample]]:
     """
     variants = VARIANTS[machine]
 
-    def by_variant(dtype, shapes, key):
+    def by_variant(dtype, shapes, key) -> list[Sample]:
         return [
             MatmulSample(m, n, k, variant, dtype)
             for variant in variants[key]
             for m, n, k in shapes
         ]
 
-    def by_shape(dtype, shapes, key):
+    def by_shape(dtype, shapes, key) -> list[Sample]:
         return [
             MatmulSample(m, n, k, variant, dtype)
             for m, n, k in shapes
@@ -314,6 +344,12 @@ def dataset_samples(machine: str) -> dict[str, list[MatmulSample]]:
     # block size rather than the trip count those figures are about.  The
     # square sweeps vary all three dimensions together.
     return {
+        "f32.exp": [
+            ExpSample(length, degree, variant, "f32")
+            for degree in EXP_DEGREES
+            for length in EXP_LENGTHS
+            for variant in variants.get("f32.exp", [])
+        ],
         "f32.ttile": by_variant(
             "f32", [(128, n, 128) for n in TTILE_F32_RANGE], "ttile"
         ),

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from autotuner import build
-from autotuner.datasets import MatmulSample, machine_file
+from autotuner.datasets import ExpSample, MatmulSample, machine_file
 
 SAMPLE = MatmulSample(3, 5, 7, "compxsmm", "f64")
 
@@ -156,15 +156,23 @@ def test_a_changed_rebuild_replaces_the_binary(tmp_path: Path) -> None:
 
 
 def test_samples_of_one_shape_share_a_task() -> None:
-    grouped = build.by_shape(
-        [
-            MatmulSample(1, 2, 3, "libxsmm", "f64"),
-            MatmulSample(1, 2, 3, "aocl", "f64"),
-            MatmulSample(1, 2, 3, "aocl", "f32"),
-        ]
-    )
+    samples = [
+        MatmulSample(1, 2, 3, "libxsmm", "f64"),
+        MatmulSample(1, 2, 3, "aocl", "f64"),
+        MatmulSample(1, 2, 3, "aocl", "f32"),
+        ExpSample(128, 3, "libxsmm", "f32"),
+        ExpSample(128, 3, "other", "f32"),
+        ExpSample(128, 5, "libxsmm", "f32"),
+        ExpSample(256, 3, "libxsmm", "f32"),
+    ]
 
-    assert [len(v) for v in grouped.values()] == [2, 1]
+    assert list(build.by_shape(samples).values()) == [
+        samples[:2],
+        samples[2:3],
+        samples[3:5],
+        samples[5:6],
+        samples[6:7],
+    ]
 
 
 def test_a_generated_file_is_cleared_before_it_is_written(
@@ -255,6 +263,48 @@ def test_m4_native_correctness_driver(tmp_path: Path, dtype: str) -> None:
     binary = tmp_path / Path(sample.path("m4", "test.o")).relative_to("build")
     done = subprocess.run([binary], capture_output=True, text=True, check=True)
     assert "Test Passed" in done.stdout
+
+
+def test_native_exp_builds_validates_and_pins_its_approximation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    if (
+        platform.system() != "Linux"
+        or platform.machine() != "x86_64"
+        or "avx512f" not in Path("/proc/cpuinfo").read_text()
+        or not shutil.which("clang")
+        or not build.pkg_config("libxsmm")[0]
+    ):
+        pytest.skip("requires AVX-512 and the LIBXSMM development package")
+    # Correctness does not need tower's PAPI timer or its Zen 5 compiler target.
+    monkeypatch.setitem(
+        build.MACHINES, "ci", replace(build.MACHINES["ci"], libxsmm_arch="skx")
+    )
+    samples = [ExpSample(128, degree, "libxsmm", "f32") for degree in (3, 5)]
+    # Build together to catch shared paths or a driver compiled for the wrong
+    # degree, as well as an ambient hint overriding the requested polynomial.
+    build.build(samples, "ci", root=tmp_path, driver="test", jobs=1, quiet=True)
+    for sample in samples:
+        binary = tmp_path / Path(sample.path("ci", "test.o")).relative_to("build")
+        outputs = []
+        for hint in ("0", "1"):
+            done = subprocess.run(
+                [binary],
+                env=os.environ
+                | {"LIBXSMM_X86_HINT_USE_HIGH_PREC_ELTWISE_APPROX": hint},
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            assert f"Test Passed: degree-{sample.degree} exp" in done.stdout
+            outputs.append(done.stdout)
+        assert outputs[0] == outputs[1]
+        relative_error = float(outputs[0].splitlines()[0].split(": ")[1])
+        if sample.degree == 3:
+            # The loose cubic tolerance alone would also accept degree five.
+            assert 1e-5 < relative_error < 1e-3
+        else:
+            assert relative_error < 1e-6
 
 
 @pytest.mark.parametrize("host", [("Linux", "aarch64"), ("Darwin", "x86_64")])
