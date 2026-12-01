@@ -59,6 +59,41 @@ def test_one_shape_compiles_the_harness_once(tool: build.Toolchain) -> None:
     assert all(drivers[0].path in b.needs for b in binaries)
 
 
+@pytest.mark.parametrize("machine", ["tower", "ci", "neon"])
+@pytest.mark.parametrize("package_available", [True, False])
+def test_papi_headers_and_libraries_follow_the_machine_profile(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    machine: str,
+    package_available: bool,
+) -> None:
+    # A non-default installation needs both flags; bare -lpapi can pick up a
+    # different system version. Its presence must not enable PAPI on CI/macOS.
+    include = f"-I{tmp_path}/papi/include"
+    library = f"-L{tmp_path}/papi/lib"
+    monkeypatch.setattr(
+        build,
+        "pkg_config",
+        lambda module: ((include,), (library, "-lpapi"))
+        if module == "papi" and package_available
+        else ((), ()),
+    )
+    tool = build.toolchain(machine, root=tmp_path)
+    driver, _, binary = build.plan_shape(
+        tool, [Sample(3, 5, 7, "naive_c", "f64")], "time"
+    )
+    compile_args = driver.steps[0].args
+    link_args = binary.steps[0].args
+
+    enabled = machine == "tower"
+    assert (include in compile_args) == (enabled and package_available)
+    assert (library in link_args) == (enabled and package_available)
+    # Without a .pc file, PAPI-enabled profiles still use the default search
+    # paths rather than silently switching to a different timer.
+    assert ("-DUSE_PAPI" in compile_args) == enabled
+    assert ("-lpapi" in link_args) == enabled
+
+
 def test_a_binary_is_stale_when_its_assembly_recipe_changes(
     tool: build.Toolchain,
 ) -> None:

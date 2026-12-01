@@ -199,6 +199,7 @@ class Toolchain:
     root: Path = Path("build")
     digests: Mapping[str, str] = field(default_factory=dict)
     native_flags: tuple[str, ...] = ()
+    papi: tuple[tuple[str, ...], tuple[str, ...]] = ((), ())
 
     @property
     def target_flags(self) -> tuple[str, ...]:
@@ -337,6 +338,10 @@ def toolchain(
         root=root,
         digests=source_digests(repo),
         native_flags=native_flags,
+        # Resolve PAPI headers and libraries together to avoid mixing Nix and
+        # host versions. Only PAPI-enabled profiles need them: Apple Silicon
+        # and CI do not use PAPI, even if it happens to be installed.
+        papi=pkg_config("papi") if "papi" in spec.libs else ((), ()),
     )
 
 
@@ -649,6 +654,7 @@ def driver_artifact(
             "run",
             (
                 tool.cc,
+                *tool.papi[0],
                 f"-DCROWS={m}",
                 f"-DCCOLS={n}",
                 f"-DINNER={k}",
@@ -689,6 +695,12 @@ def binary_artifact(
         if sample.variant in ("naive_c", "llvm_intrinsics", "mkl", "aocl")
         else (kernel_source(sample.kernel, "init.c"),)
     )
+    # Match the PAPI library to the headers used by driver_artifact.
+    machine_libs: list[str] = []
+    for lib in tool.libs:
+        machine_libs.extend(
+            tool.papi[1] if lib == "papi" and tool.papi[1] else (f"-l{lib}",)
+        )
 
     link = (
         tool.cc,
@@ -698,7 +710,7 @@ def binary_artifact(
         str(obj.path),
         str(asm.path),
         *(str(path) for path in init),
-        *(f"-l{lib}" for lib in tool.libs),
+        *machine_libs,
         *vendor_libs,
         *((tool.linker_flag,) if tool.linker_flag else ()),
     )
