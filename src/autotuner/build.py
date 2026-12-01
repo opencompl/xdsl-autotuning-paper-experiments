@@ -368,7 +368,30 @@ def asm_artifact(tool: Toolchain, sample: Sample) -> Artifact:
     target = tool.target_flags
 
     if isinstance(sample, ExpSample):
-        raise BuildFailed(f"no recipe for exp variant '{sample.variant}'")
+        if sample.variant != "libxsmm":
+            raise BuildFailed(f"no recipe for exp variant '{sample.variant}'")
+        if tool.libxsmm_arch is None:
+            raise BuildFailed("LIBXSMM exp needs a machine with libxsmm_arch")
+        source = kernel_source("exp", "libxsmm.c")
+        steps = (
+            Step(
+                "run",
+                (
+                    tool.cc,
+                    "-O3",
+                    *tool.libxsmm[0],
+                    f"-DLENGTH={sample.length}",
+                    f"-DEXP_DEGREE={sample.degree}",
+                    f'-DEXP_LIBXSMM_ARCH="{tool.libxsmm_arch}"',
+                    *target,
+                    "-S",
+                    str(source),
+                    "-o",
+                    str(out),
+                ),
+            ),
+        )
+        return Artifact(out, steps, (digest([source, kernel_source("exp", "exp.h")]),))
 
     m, n, k = sample.m, sample.n, sample.k
     match sample.variant:
@@ -710,7 +733,9 @@ def binary_artifact(
     """The linked benchmark: the shared driver object plus this variant's asm."""
     out = tool.shape_dir(sample) / f"{sample.variant}.{sample.dtype}.{driver}.o"
     vendor_libs: tuple[str, ...] = ()
-    if sample.variant == "mkl":
+    if isinstance(sample, ExpSample) and sample.variant == "libxsmm":
+        vendor_libs = tool.libxsmm[1]
+    elif sample.variant == "mkl":
         vendor_libs = tool.mkl[1]
     elif sample.variant == "aocl":
         vendor_libs = tool.aocl[1]
