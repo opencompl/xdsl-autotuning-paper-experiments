@@ -39,7 +39,7 @@ from rich.progress import (
 
 from autotuner import build as builder
 from autotuner.build import BuildFailed
-from autotuner.datasets import Sample, dataset_repeats, dataset_samples
+from autotuner.datasets import MatmulSample, dataset_repeats, dataset_samples
 from autotuner.machines import MACHINES, Machine
 
 # Peak FLOP/cycle is quoted for f32; f64 halves the lanes.
@@ -51,7 +51,9 @@ console = Console()
 # --- phase 1: generate and compile -----------------------------------------
 
 
-def generate(samples: Sequence[Sample], machine: str, jobs: int | None = None) -> None:
+def generate(
+    samples: Sequence[MatmulSample], machine: str, jobs: int | None = None
+) -> None:
     """Build every kernel these samples need, across every core."""
     builder.build(samples, machine, jobs=jobs)
 
@@ -105,7 +107,9 @@ def cycles(binary: Path, machine: Machine, index: int = 0) -> str:
     return line
 
 
-def measure(needed: Mapping[Sample, int], machine_name: str) -> dict[Sample, list[str]]:
+def measure(
+    needed: Mapping[MatmulSample, int], machine_name: str
+) -> dict[MatmulSample, list[str]]:
     """Time every sample as often as it is asked for, showing the progress.
 
     Whole passes over the samples rather than each sample's repeats back to
@@ -113,7 +117,7 @@ def measure(needed: Mapping[Sample, int], machine_name: str) -> dict[Sample, lis
     enough apart that one disturbance cannot land in all of them.
     """
     machine = MACHINES[machine_name]
-    measured: dict[Sample, list[str]] = {one: [] for one in needed}
+    measured: dict[MatmulSample, list[str]] = {one: [] for one in needed}
     passes = max(needed.values(), default=0)
     progress = Progress(
         TextColumn("[bold]measuring[/bold] {task.fields[shape]}"),
@@ -144,7 +148,7 @@ def measure(needed: Mapping[Sample, int], machine_name: str) -> dict[Sample, lis
 
 
 def row(
-    one: Sample, machine_name: str, measured: str, repeat: int | None = None
+    one: MatmulSample, machine_name: str, measured: str, repeat: int | None = None
 ) -> dict:
     """One dataset row: the shape from the sample, the rest from the machine."""
     machine = MACHINES[machine_name]
@@ -186,9 +190,9 @@ def as_json_line(fields: Mapping) -> str:
 
 
 def write(
-    datasets: Mapping[str, Sequence[Sample]],
+    datasets: Mapping[str, Sequence[MatmulSample]],
     machine: str,
-    measured: Mapping[Sample, list[str]],
+    measured: Mapping[MatmulSample, list[str]],
     data_dir: Path,
 ) -> None:
     """Write each dataset's jsonl from the shared pool of measurements.
@@ -251,7 +255,7 @@ def evaluate(
     # dict, not set: one entry per distinct sample, in first-requested order, so
     # a shape two datasets share is built and measured once -- and, when the two
     # disagree on how many passes they want, as often as the greedier asks.
-    needed: dict[Sample, int] = {}
+    needed: dict[MatmulSample, int] = {}
     for name, samples in datasets.items():
         repeats = dataset_repeats(name)
         for one in samples:

@@ -6,6 +6,7 @@ samples, and `autotuner.evaluate`, which times them, so the two cannot drift.
 
 from dataclasses import dataclass
 from functools import cache
+from typing import ClassVar
 
 # Every dataset measures the column-major matmul, so M is the contiguous
 # dimension -- the one a kernel vectorizes -- and N is the one it blocks.
@@ -237,27 +238,25 @@ def machine_file(
 
 
 @dataclass(frozen=True)
-class Sample:
-    """One shape measured with one implementation."""
+class MatmulSample:
+    """One matrix shape measured with one implementation."""
 
     m: int
     n: int
     k: int
     variant: str
     dtype: str
-    kernel: str = KERNEL
+    kernel: ClassVar[str] = KERNEL
+
+    def base_path(self, machine: str) -> str:
+        """The directory shared by implementations of this shape."""
+        return machine_base(machine, self.kernel, self.m, self.n, self.k)
 
     def path(self, machine: str, ext: str) -> str:
         """Where this sample's ``ext`` file lives, e.g. ``time.o``."""
-        return machine_file(
-            ext,
-            machine=machine,
-            kernel=self.kernel,
-            m=self.m,
-            n=self.n,
-            k=self.k,
-            variant=self.variant,
-            dtype=self.dtype,
+        return (
+            f"{self.base_path(machine)}/"
+            f"{variant_filename(ext, self.variant, self.dtype)}"
         )
 
 
@@ -287,7 +286,7 @@ def nanokernel_grid_shapes(variant: str) -> tuple[tuple[int, int, int], ...]:
     )
 
 
-def dataset_samples(machine: str) -> dict[str, list[Sample]]:
+def dataset_samples(machine: str) -> dict[str, list[MatmulSample]]:
     """The samples each dataset measures, in the order its jsonl records them.
 
     Whether variant or shape varies fastest is not a style choice: it is the
@@ -298,14 +297,14 @@ def dataset_samples(machine: str) -> dict[str, list[Sample]]:
 
     def by_variant(dtype, shapes, key):
         return [
-            Sample(m, n, k, variant, dtype)
+            MatmulSample(m, n, k, variant, dtype)
             for variant in variants[key]
             for m, n, k in shapes
         ]
 
     def by_shape(dtype, shapes, key):
         return [
-            Sample(m, n, k, variant, dtype)
+            MatmulSample(m, n, k, variant, dtype)
             for m, n, k in shapes
             for variant in variants[key]
         ]
@@ -333,7 +332,7 @@ def dataset_samples(machine: str) -> dict[str, list[Sample]]:
         # Not `by_shape`: which shapes are measured depends on the variant, so
         # the variants cannot share one shape list.
         "f64.nanokernel_grid": [
-            Sample(m, n, k, variant, "f64")
+            MatmulSample(m, n, k, variant, "f64")
             for variant in variants["f64.nanokernel_grid"]
             for m, n, k in nanokernel_grid_shapes(variant)
         ],

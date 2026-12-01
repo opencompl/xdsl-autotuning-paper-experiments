@@ -9,7 +9,7 @@ from autotuner.datasets import (
     NANOKERNEL_GRID_M,
     NANOKERNEL_GRID_N,
     NANOKERNEL_VARIANTS,
-    Sample,
+    MatmulSample,
     dataset_repeats,
     dataset_samples,
     machine_file,
@@ -64,7 +64,7 @@ def test_sample_order_matches_the_committed_dataset(machine: str, dataset: str) 
 
 
 def test_a_sample_knows_where_its_files_live() -> None:
-    sample = Sample(3, 5, 7, "libxsmm", "f64")
+    sample = MatmulSample(3, 5, 7, "libxsmm", "f64")
 
     assert sample.path("rapper", "time.o") == (
         "build/rapper/matmul_colmaj/3x5x7/libxsmm.f64.time.o"

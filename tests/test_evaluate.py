@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from autotuner import evaluate
-from autotuner.datasets import Sample
+from autotuner.datasets import MatmulSample
 from autotuner.machines import MACHINES
 
 # A row exactly as the shell rule this replaced used to write it.
@@ -27,13 +27,13 @@ def test_cycles_keep_the_harness_six_decimals() -> None:
 
 
 def test_a_row_is_built_from_the_sample_and_the_machine() -> None:
-    row = evaluate.row(Sample(1, 1, 64, "aocl", "f64"), "rapper", "457.750560")
+    row = evaluate.row(MatmulSample(1, 1, 64, "aocl", "f64"), "rapper", "457.750560")
 
     assert evaluate.as_json_line(row) == LINE
 
 
 def test_only_a_repeated_sample_records_which_pass_it_came_from() -> None:
-    sample = Sample(1, 1, 64, "aocl", "f64")
+    sample = MatmulSample(1, 1, 64, "aocl", "f64")
 
     # A single-pass dataset keeps the schema it was committed with...
     assert "repeat" not in evaluate.row(sample, "rapper", "457.750560")
@@ -44,8 +44,12 @@ def test_only_a_repeated_sample_records_which_pass_it_came_from() -> None:
 
 
 def test_f64_peak_is_half_the_f32_peak() -> None:
-    single = evaluate.row(Sample(1, 1, 1, "libxsmm", "f32"), "rapper", "1.0")["peak"]
-    double = evaluate.row(Sample(1, 1, 1, "libxsmm", "f64"), "rapper", "1.0")["peak"]
+    single = evaluate.row(MatmulSample(1, 1, 1, "libxsmm", "f32"), "rapper", "1.0")[
+        "peak"
+    ]
+    double = evaluate.row(MatmulSample(1, 1, 1, "libxsmm", "f64"), "rapper", "1.0")[
+        "peak"
+    ]
 
     assert double == single / 2
 
@@ -125,8 +129,8 @@ def test_an_empty_measurement_file_is_not_reused(
 def test_datasets_sharing_a_sample_measure_it_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    shared = Sample(2, 2, 2, "libxsmm", "f64")
-    extra = Sample(3, 3, 3, "libxsmm", "f64")
+    shared = MatmulSample(2, 2, 2, "libxsmm", "f64")
+    extra = MatmulSample(3, 3, 3, "libxsmm", "f64")
     monkeypatch.setattr(
         evaluate, "dataset_samples", lambda _: {"a": [shared], "b": [shared, extra]}
     )
@@ -156,8 +160,8 @@ def test_datasets_sharing_a_sample_measure_it_once(
 def test_a_repeated_dataset_is_swept_pass_by_pass(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    small = Sample(2, 2, 2, "libxsmm", "f64")
-    large = Sample(3, 3, 3, "libxsmm", "f64")
+    small = MatmulSample(2, 2, 2, "libxsmm", "f64")
+    large = MatmulSample(3, 3, 3, "libxsmm", "f64")
     monkeypatch.setattr(
         evaluate, "dataset_samples", lambda _machine: {"grid": [small, large]}
     )
@@ -199,7 +203,7 @@ def test_a_repeated_dataset_is_swept_pass_by_pass(
 def test_a_shared_sample_is_measured_as_often_as_the_greedier_dataset_asks(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    shared = Sample(2, 2, 2, "libxsmm", "f64")
+    shared = MatmulSample(2, 2, 2, "libxsmm", "f64")
     monkeypatch.setattr(
         evaluate,
         "dataset_samples",
@@ -227,22 +231,25 @@ def test_a_shared_sample_is_measured_as_often_as_the_greedier_dataset_asks(
 def test_the_build_only_sees_each_shared_sample_once(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    shared = Sample(1, 1, 1, "libxsmm", "f64")
+    shared = MatmulSample(1, 1, 1, "libxsmm", "f64")
     monkeypatch.setattr(
         evaluate,
         "dataset_samples",
-        lambda _machine: {"a": [shared], "b": [shared, Sample(2, 2, 2, "aocl", "f64")]},
+        lambda _machine: {
+            "a": [shared],
+            "b": [shared, MatmulSample(2, 2, 2, "aocl", "f64")],
+        },
     )
     monkeypatch.setattr(evaluate, "cycles", lambda *_: "1.0")
 
-    asked: list[list[Sample]] = []
+    asked: list[list[MatmulSample]] = []
     monkeypatch.setattr(
         evaluate.builder, "build", lambda samples, *_a, **_k: asked.append(samples)
     )
 
     evaluate.evaluate("rapper", data_dir=tmp_path)
 
-    assert asked == [[shared, Sample(2, 2, 2, "aocl", "f64")]]
+    assert asked == [[shared, MatmulSample(2, 2, 2, "aocl", "f64")]]
 
 
 def test_a_build_failure_exits_without_a_traceback(
