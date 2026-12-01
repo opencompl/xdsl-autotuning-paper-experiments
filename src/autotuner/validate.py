@@ -40,7 +40,7 @@ from rich.table import Table
 
 from autotuner import build as builder
 from autotuner.build import BuildFailed, selected_samples, workers
-from autotuner.datasets import MatmulSample
+from autotuner.datasets import ExpSample, Sample
 from autotuner.machines import MACHINES, Machine
 
 # How many failing kernels are named before the rest are counted.
@@ -53,17 +53,19 @@ console = Console()
 class Result:
     """What one test binary did."""
 
-    sample: MatmulSample
+    sample: Sample
     passed: bool
     # Why it counts as a failure, in one line; empty when it passed.
     reason: str = ""
 
 
-def binary(sample: MatmulSample, machine: str) -> Path:
+def binary(sample: Sample, machine: str) -> Path:
     return Path(sample.path(machine, "test.o"))
 
 
-def label(sample: MatmulSample) -> str:
+def label(sample: Sample) -> str:
+    if isinstance(sample, ExpSample):
+        return f"{sample.length} elements degree {sample.degree} {sample.variant}"
     return f"{sample.m}x{sample.n}x{sample.k} {sample.variant}"
 
 
@@ -82,7 +84,7 @@ def why(done: subprocess.CompletedProcess) -> str:
     return f"{status}: {errors[-1]}" if errors else status
 
 
-def check(sample: MatmulSample, machine_name: str) -> Result:
+def check(sample: Sample, machine_name: str) -> Result:
     """Run one test binary, keeping its output in the log beside it."""
     machine: Machine = MACHINES[machine_name]
     # The same single-threaded environment the measurements run under, so a
@@ -107,7 +109,7 @@ def check(sample: MatmulSample, machine_name: str) -> Result:
 
 
 def run(
-    samples: Sequence[MatmulSample], machine: str, jobs: int | None = None
+    samples: Sequence[Sample], machine: str, jobs: int | None = None
 ) -> list[Result]:
     """Run every sample's test, showing how far along the run is."""
     failures: list[Result] = []
@@ -143,7 +145,12 @@ def report(failures: Sequence[Result], total: int) -> None:
     table.add_column("why", overflow="fold")
     for failed in failures[:FAILURES_SHOWN]:
         one = failed.sample
-        table.add_row(f"{one.m}x{one.n}x{one.k}", one.variant, one.dtype, failed.reason)
+        shape = (
+            f"{one.length} elements degree {one.degree}"
+            if isinstance(one, ExpSample)
+            else f"{one.m}x{one.n}x{one.k}"
+        )
+        table.add_row(shape, one.variant, one.dtype, failed.reason)
 
     console.print(f"[bold red]{len(failures)} of {total} kernels failed[/bold red]")
     console.print(table)

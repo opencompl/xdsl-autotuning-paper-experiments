@@ -39,7 +39,7 @@ from rich.progress import (
 
 from autotuner import build as builder
 from autotuner.build import BuildFailed
-from autotuner.datasets import MatmulSample, dataset_repeats, dataset_samples
+from autotuner.datasets import ExpSample, Sample, dataset_repeats, dataset_samples
 from autotuner.machines import MACHINES, Machine
 
 # Peak FLOP/cycle is quoted for f32; f64 halves the lanes.
@@ -51,9 +51,7 @@ console = Console()
 # --- phase 1: generate and compile -----------------------------------------
 
 
-def generate(
-    samples: Sequence[MatmulSample], machine: str, jobs: int | None = None
-) -> None:
+def generate(samples: Sequence[Sample], machine: str, jobs: int | None = None) -> None:
     """Build every kernel these samples need, across every core."""
     builder.build(samples, machine, jobs=jobs)
 
@@ -107,9 +105,7 @@ def cycles(binary: Path, machine: Machine, index: int = 0) -> str:
     return line
 
 
-def measure(
-    needed: Mapping[MatmulSample, int], machine_name: str
-) -> dict[MatmulSample, list[str]]:
+def measure(needed: Mapping[Sample, int], machine_name: str) -> dict[Sample, list[str]]:
     """Time every sample as often as it is asked for, showing the progress.
 
     Whole passes over the samples rather than each sample's repeats back to
@@ -117,7 +113,7 @@ def measure(
     enough apart that one disturbance cannot land in all of them.
     """
     machine = MACHINES[machine_name]
-    measured: dict[MatmulSample, list[str]] = {one: [] for one in needed}
+    measured: dict[Sample, list[str]] = {one: [] for one in needed}
     passes = max(needed.values(), default=0)
     progress = Progress(
         TextColumn("[bold]measuring[/bold] {task.fields[shape]}"),
@@ -133,7 +129,11 @@ def measure(
             for one, repeats in needed.items():
                 if index >= repeats:
                     continue
-                shape = f"{one.m}x{one.n}x{one.k} {one.variant}"
+                shape = (
+                    f"{one.length} elements degree {one.degree} {one.variant}"
+                    if isinstance(one, ExpSample)
+                    else f"{one.m}x{one.n}x{one.k} {one.variant}"
+                )
                 progress.update(
                     task, shape=shape + (f" pass {index + 1}" if passes > 1 else "")
                 )
@@ -148,17 +148,30 @@ def measure(
 
 
 def row(
-    one: MatmulSample, machine_name: str, measured: str, repeat: int | None = None
+    one: Sample, machine_name: str, measured: str, repeat: int | None = None
 ) -> dict:
     """One dataset row: the shape from the sample, the rest from the machine."""
     machine = MACHINES[machine_name]
+    if isinstance(one, ExpSample):
+        work = {
+            "kernel": "exp",
+            "elements": one.length,
+            "degree": one.degree,
+            "approximation": {3: "libxsmm-cubic", 5: "libxsmm-quintic"}[one.degree],
+            "input_range": [-10, 10],
+            "seed": 42,
+        }
+    else:
+        work = {
+            "M": one.m,
+            "N": one.n,
+            "K": one.k,
+            "peak": machine.peak_f32 / DTYPE_PEAK_DIVISOR[one.dtype],
+            # An FMA counts as two floating-point operations.
+            "flops": 2 * one.m * one.n * one.k,
+        }
     fields = {
-        "M": one.m,
-        "N": one.n,
-        "K": one.k,
-        "peak": machine.peak_f32 / DTYPE_PEAK_DIVISOR[one.dtype],
-        # An FMA counts as two floating-point operations.
-        "flops": 2 * one.m * one.n * one.k,
+        **work,
         "time": float(measured),
         "variant": one.variant,
         "machine": machine_name,
@@ -190,9 +203,9 @@ def as_json_line(fields: Mapping) -> str:
 
 
 def write(
-    datasets: Mapping[str, Sequence[MatmulSample]],
+    datasets: Mapping[str, Sequence[Sample]],
     machine: str,
-    measured: Mapping[MatmulSample, list[str]],
+    measured: Mapping[Sample, list[str]],
     data_dir: Path,
 ) -> None:
     """Write each dataset's jsonl from the shared pool of measurements.
@@ -255,7 +268,7 @@ def evaluate(
     # dict, not set: one entry per distinct sample, in first-requested order, so
     # a shape two datasets share is built and measured once -- and, when the two
     # disagree on how many passes they want, as often as the greedier asks.
-    needed: dict[MatmulSample, int] = {}
+    needed: dict[Sample, int] = {}
     for name, samples in datasets.items():
         repeats = dataset_repeats(name)
         for one in samples:

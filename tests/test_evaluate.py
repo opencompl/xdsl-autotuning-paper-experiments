@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from autotuner import evaluate
-from autotuner.datasets import MatmulSample
+from autotuner.datasets import ExpSample, MatmulSample, Sample
 from autotuner.machines import MACHINES
 
 # A row exactly as the shell rule this replaced used to write it.
@@ -52,6 +52,25 @@ def test_f64_peak_is_half_the_f32_peak() -> None:
     ]
 
     assert double == single / 2
+
+
+@pytest.mark.parametrize(
+    ("degree", "approximation"), [(3, "libxsmm-cubic"), (5, "libxsmm-quintic")]
+)
+def test_exp_records_elements_without_gemm_work_or_peak(
+    degree: int, approximation: str
+) -> None:
+    sample = ExpSample(128, degree, "libxsmm", "f32")
+    row = evaluate.row(sample, "tower", "64.0", repeat=2)
+    assert row["kernel"] == "exp"
+    assert row["elements"] == 128
+    assert row["degree"] == degree
+    assert row["approximation"] == approximation
+    assert row["input_range"] == [-10, 10]
+    assert row["seed"] == 42
+    assert row["time"] == 64.0
+    assert row["repeat"] == 2
+    assert not {"M", "N", "K", "flops", "peak"} & row.keys()
 
 
 def test_an_unknown_dataset_is_rejected() -> None:
@@ -129,10 +148,13 @@ def test_an_empty_measurement_file_is_not_reused(
 def test_datasets_sharing_a_sample_measure_it_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    shared = MatmulSample(2, 2, 2, "libxsmm", "f64")
-    extra = MatmulSample(3, 3, 3, "libxsmm", "f64")
+    shared = ExpSample(128, 3, "libxsmm", "f32")
+    extra = ExpSample(128, 5, "libxsmm", "f32")
+    matmul = MatmulSample(128, 1, 1, "libxsmm", "f32")
     monkeypatch.setattr(
-        evaluate, "dataset_samples", lambda _: {"a": [shared], "b": [shared, extra]}
+        evaluate,
+        "dataset_samples",
+        lambda _: {"a": [shared], "b": [shared, extra, matmul]},
     )
     timed: list[Path] = []
 
@@ -144,15 +166,16 @@ def test_datasets_sharing_a_sample_measure_it_once(
 
     evaluate.evaluate("rapper", data_dir=tmp_path, build=False)
 
-    # Two distinct samples, so two runs -- not three.
-    assert len(timed) == 2
+    # Three distinct samples, so three runs -- not four. Neither the other
+    # degree nor a matmul with the same leading dimension is the shared sample.
+    assert len(timed) == len(set(timed)) == 3
     written = {
         p.name: p.read_text().splitlines()
         for p in (tmp_path / "rapper").glob("*.jsonl")
     }
     assert set(written) == {"a.jsonl", "b.jsonl"}
     assert len(written["a.jsonl"]) == 1
-    assert len(written["b.jsonl"]) == 2
+    assert len(written["b.jsonl"]) == 3
     # The shared sample is recorded in both datasets.
     assert written["a.jsonl"][0] == written["b.jsonl"][0]
 
@@ -242,7 +265,7 @@ def test_the_build_only_sees_each_shared_sample_once(
     )
     monkeypatch.setattr(evaluate, "cycles", lambda *_: "1.0")
 
-    asked: list[list[MatmulSample]] = []
+    asked: list[list[Sample]] = []
     monkeypatch.setattr(
         evaluate.builder, "build", lambda samples, *_a, **_k: asked.append(samples)
     )

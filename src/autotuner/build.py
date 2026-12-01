@@ -51,7 +51,12 @@ from rich.progress import (
     TimeRemainingColumn,
 )
 
-from autotuner.datasets import NANOKERNEL_VARIANTS, MatmulSample, dataset_samples
+from autotuner.datasets import (
+    NANOKERNEL_VARIANTS,
+    ExpSample,
+    Sample,
+    dataset_samples,
+)
 from autotuner.machines import MACHINES
 from autotuner.x86_mir import LLC_FLAGS, SPILL_ANNOTATION
 
@@ -199,6 +204,7 @@ class Toolchain:
     root: Path = Path("build")
     digests: Mapping[str, str] = field(default_factory=dict)
     native_flags: tuple[str, ...] = ()
+    libxsmm: tuple[tuple[str, ...], tuple[str, ...]] = ((), ())
     papi: tuple[tuple[str, ...], tuple[str, ...]] = ((), ())
 
     @property
@@ -209,7 +215,7 @@ class Toolchain:
             *(self.native_flags or (f"-march={self.march}",)),
         )
 
-    def shape_dir(self, sample: MatmulSample) -> Path:
+    def shape_dir(self, sample: Sample) -> Path:
         return self.root / Path(sample.base_path(self.machine)).relative_to("build")
 
     @property
@@ -338,6 +344,7 @@ def toolchain(
         root=root,
         digests=source_digests(repo),
         native_flags=native_flags,
+        libxsmm=pkg_config("libxsmm"),
         # Resolve PAPI headers and libraries together to avoid mixing Nix and
         # host versions. Only PAPI-enabled profiles need them: Apple Silicon
         # and CI do not use PAPI, even if it happens to be installed.
@@ -352,14 +359,18 @@ def kernel_source(kernel: str, name: str) -> Path:
     return Path("kernels") / kernel / name
 
 
-def asm_artifact(tool: Toolchain, sample: MatmulSample) -> Artifact:
+def asm_artifact(tool: Toolchain, sample: Sample) -> Artifact:
     """How this sample's assembly is produced."""
-    m, n, k, dtype = sample.m, sample.n, sample.k, sample.dtype
+    dtype = sample.dtype
     here = tool.shape_dir(sample)
     out = here / f"{sample.variant}.{dtype}.S"
     ctype = C_TYPE[dtype]
     target = tool.target_flags
 
+    if isinstance(sample, ExpSample):
+        raise BuildFailed(f"no recipe for exp variant '{sample.variant}'")
+
+    m, n, k = sample.m, sample.n, sample.k
     match sample.variant:
         case "naive_c":
             source = kernel_source(sample.kernel, "naive_c.c")
@@ -635,28 +646,46 @@ def asm_artifact(tool: Toolchain, sample: MatmulSample) -> Artifact:
     raise BuildFailed(f"no recipe for variant {sample.variant!r}")
 
 
-def driver_artifact(tool: Toolchain, sample: MatmulSample, driver: str) -> Artifact:
+def driver_artifact(tool: Toolchain, sample: Sample, driver: str) -> Artifact:
     """The harness object, compiled once per shape rather than per variant.
 
-    `time.c` reads the shape and the dtype off the command line and nothing
-    else, so the seven variants of one shape were compiling the same object
-    seven times under Snakemake -- 9,450 redundant compiles for the rapper
-    sweep.
+    Drivers share the shape and dtype, plus the polynomial degree for exp,
+    across implementations. The seven matmul variants used to compile the
+    same object seven times under Snakemake -- 9,450 redundant compiles for
+    the rapper sweep.
     """
     if tool.machine == "m4" and driver != "test":
         raise BuildFailed("M4 supports correctness builds only; timing is not enabled")
     source = kernel_source(sample.kernel, f"{driver}.c")
     out = tool.shape_dir(sample) / f"{driver}.{sample.dtype}.o"
+    extra_headers: tuple[Path, ...] = ()
+    if isinstance(sample, ExpSample):
+        if sample.dtype != "f32":
+            raise BuildFailed("exp requires f32 vectors")
+        if not tool.libxsmm[0]:
+            raise BuildFailed("exp requires LIBXSMM headers (pkg-config libxsmm)")
+        flags = (
+            "-O3",
+            f"-DLENGTH={sample.length}",
+            f"-DEXP_DEGREE={sample.degree}",
+            *tool.libxsmm[0],
+            *tool.papi[0],
+        )
+        extra_headers = (kernel_source(sample.kernel, "exp.h"),)
+    else:
+        flags = (
+            *tool.papi[0],
+            f"-DCROWS={sample.m}",
+            f"-DCCOLS={sample.n}",
+            f"-DINNER={sample.k}",
+            f"-DDTYPE={C_TYPE[sample.dtype]}",
+        )
     steps = (
         Step(
             "run",
             (
                 tool.cc,
-                *tool.papi[0],
-                f"-DCROWS={sample.m}",
-                f"-DCCOLS={sample.n}",
-                f"-DINNER={sample.k}",
-                f"-DDTYPE={C_TYPE[sample.dtype]}",
+                *flags,
                 f"-DFREQ={tool.freq}",
                 *tool.use_papi,
                 *tool.target_flags,
@@ -667,7 +696,7 @@ def driver_artifact(tool: Toolchain, sample: MatmulSample, driver: str) -> Artif
             ),
         ),
     )
-    return Artifact(out, steps, (digest([source, *headers()]),))
+    return Artifact(out, steps, (digest([source, *headers(), *extra_headers]),))
 
 
 def headers() -> list[Path]:
@@ -676,7 +705,7 @@ def headers() -> list[Path]:
 
 
 def binary_artifact(
-    tool: Toolchain, sample: MatmulSample, asm: Artifact, obj: Artifact, driver: str
+    tool: Toolchain, sample: Sample, asm: Artifact, obj: Artifact, driver: str
 ) -> Artifact:
     """The linked benchmark: the shared driver object plus this variant's asm."""
     out = tool.shape_dir(sample) / f"{sample.variant}.{sample.dtype}.{driver}.o"
@@ -688,7 +717,8 @@ def binary_artifact(
     # C implementations define their own init; generated kernels link a no-op.
     init = (
         ()
-        if sample.variant in ("naive_c", "llvm_intrinsics", "mkl", "aocl")
+        if isinstance(sample, ExpSample)
+        or sample.variant in ("naive_c", "llvm_intrinsics", "mkl", "aocl")
         else (kernel_source(sample.kernel, "init.c"),)
     )
     # Match the PAPI library to the headers used by driver_artifact.
@@ -708,6 +738,7 @@ def binary_artifact(
         *(str(path) for path in init),
         *machine_libs,
         *vendor_libs,
+        *(("-lm",) if isinstance(sample, ExpSample) else ()),
         *((tool.linker_flag,) if tool.linker_flag else ()),
     )
     return Artifact(
@@ -720,7 +751,7 @@ def binary_artifact(
 
 
 def plan_shape(
-    tool: Toolchain, samples: Sequence[MatmulSample], driver: str
+    tool: Toolchain, samples: Sequence[Sample], driver: str
 ) -> tuple[Artifact, ...]:
     """Every artifact for one shape, in the order a worker must build them."""
     obj = driver_artifact(tool, samples[0], driver)
@@ -876,13 +907,21 @@ def stale(artifact: Artifact, manifest: Mapping[str, str], force: bool) -> bool:
 # --- driver -----------------------------------------------------------------
 
 
-def by_shape(samples: Iterable[MatmulSample]) -> dict[tuple, list[MatmulSample]]:
+def by_shape(samples: Iterable[Sample]) -> dict[tuple, list[Sample]]:
     """Group samples so one task builds every variant of a shape."""
-    shapes: dict[tuple, list[MatmulSample]] = {}
+    shapes: dict[tuple, list[Sample]] = {}
     for sample in samples:
-        shapes.setdefault(
-            (sample.kernel, sample.m, sample.n, sample.k, sample.dtype), []
-        ).append(sample)
+        if isinstance(sample, ExpSample):
+            key = (sample.kernel, sample.length, sample.degree, sample.dtype)
+        else:
+            key = (
+                sample.kernel,
+                sample.m,
+                sample.n,
+                sample.k,
+                sample.dtype,
+            )
+        shapes.setdefault(key, []).append(sample)
     return shapes
 
 
@@ -895,7 +934,7 @@ def workers(requested: int | None) -> int:
 
 
 def build(
-    samples: Sequence[MatmulSample],
+    samples: Sequence[Sample],
     machine: str,
     *,
     root: Path = Path("build"),
@@ -911,7 +950,7 @@ def build(
     keys: dict[str, str] = {}
     pending: list[ShapeJob] = []
     total = 0
-    for (kernel, m, n, k, dtype), group in by_shape(samples).items():
+    for group in by_shape(samples).values():
         artifacts = plan_shape(tool, group, driver)
         total += len(artifacts)
         for artifact in artifacts:
@@ -920,7 +959,15 @@ def build(
         # sources are untouched costs nothing at all here.
         outstanding = tuple(a for a in artifacts if stale(a, manifest, force))
         if outstanding:
-            pending.append(ShapeJob(f"{m}x{n}x{k} {dtype} {kernel}", outstanding))
+            first = group[0]
+            shape = (
+                f"{first.length} elements degree {first.degree}"
+                if isinstance(first, ExpSample)
+                else f"{first.m}x{first.n}x{first.k}"
+            )
+            pending.append(
+                ShapeJob(f"{shape} {first.dtype} {first.kernel}", outstanding)
+            )
 
     if not pending:
         if not quiet:
@@ -968,7 +1015,7 @@ def build(
         )
 
 
-def selected_samples(machine: str, names: Sequence[str] | None) -> list[MatmulSample]:
+def selected_samples(machine: str, names: Sequence[str] | None) -> list[Sample]:
     """Every distinct sample the named datasets measure, in request order."""
     defined = dataset_samples(machine)
     unknown = set(names or ()) - set(defined)

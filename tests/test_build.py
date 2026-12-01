@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from autotuner import build
-from autotuner.datasets import MatmulSample, machine_file
+from autotuner.datasets import ExpSample, MatmulSample, machine_file
 
 SAMPLE = MatmulSample(3, 5, 7, "compxsmm", "f64")
 
@@ -156,15 +156,23 @@ def test_a_changed_rebuild_replaces_the_binary(tmp_path: Path) -> None:
 
 
 def test_samples_of_one_shape_share_a_task() -> None:
-    grouped = build.by_shape(
-        [
-            MatmulSample(1, 2, 3, "libxsmm", "f64"),
-            MatmulSample(1, 2, 3, "aocl", "f64"),
-            MatmulSample(1, 2, 3, "aocl", "f32"),
-        ]
-    )
+    samples = [
+        MatmulSample(1, 2, 3, "libxsmm", "f64"),
+        MatmulSample(1, 2, 3, "aocl", "f64"),
+        MatmulSample(1, 2, 3, "aocl", "f32"),
+        ExpSample(128, 3, "libxsmm", "f32"),
+        ExpSample(128, 3, "other", "f32"),
+        ExpSample(128, 5, "libxsmm", "f32"),
+        ExpSample(256, 3, "libxsmm", "f32"),
+    ]
 
-    assert [len(v) for v in grouped.values()] == [2, 1]
+    assert list(build.by_shape(samples).values()) == [
+        samples[:2],
+        samples[2:3],
+        samples[3:5],
+        samples[5:6],
+        samples[6:7],
+    ]
 
 
 def test_a_generated_file_is_cleared_before_it_is_written(
