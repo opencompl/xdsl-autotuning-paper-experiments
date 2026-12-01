@@ -196,8 +196,12 @@ The image is only the toolchain — the repository is bind-mounted into it, as i
 # once per site; .git is excluded, so leave the revision behind in a file
 git rev-parse HEAD > .g5k-revision
 rsync -az --delete --exclude .venv --exclude build --exclude .git \
-    ./ <login>@access.grid5000.fr:nancy/xdsl-autotuning-paper-experiments/
+    -e 'ssh -J <login>@access.grid5000.fr' \
+    ./ <login>@nancy.grid5000.fr:xdsl-autotuning-paper-experiments/
 ```
+
+access.grid5000.fr only forwards SSH: it refuses commands and prints a banner
+that breaks rsync, so transfers jump over it to the site's frontend.
 
 ```sh
 uv run g5k-run --keep --microarch "zen 4" --walltime 6:00:00 \

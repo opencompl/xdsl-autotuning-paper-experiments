@@ -50,7 +50,7 @@ def test_layout_lives_under_the_site_home():
     assert LAYOUT.rundir == "/home/alice/g5k-run/20260101-000000-gres-1"
     assert LAYOUT.log.endswith("/run.log")
     assert LAYOUT.results.endswith("/results")
-    # Home-relative, so the same path also addresses access.grid5000.fr.
+    # Home-relative, so the same path also addresses the site frontend.
     assert str(LAYOUT.relative) == "g5k-run/20260101-000000-gres-1"
 
 

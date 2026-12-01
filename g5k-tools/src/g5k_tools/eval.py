@@ -236,18 +236,6 @@ def node_hardware(
 # --------------------------------------------------------------------------- #
 
 
-def remote_path(site: str, remote_source: str) -> str:
-    """Where the source lives, addressed from access.grid5000.fr.
-
-    Home directories are per site, and access exports each site's home under
-    its own name, so a site-relative path is the one string that works both
-    from access and (as ``$HOME/...``) from the node.
-    """
-    if remote_source.startswith("/"):
-        return remote_source
-    return f"{site}/{remote_source}"
-
-
 def stage_source(
     root: Path, login: str, site: str, remote_source: str, dry_run: bool
 ) -> None:
@@ -259,22 +247,23 @@ def stage_source(
     far side rather than deleted, which is what keeps a `build/` tree there
     across runs.
     """
-    path = remote_path(site, remote_source)
+    path = remote_source
     (root / REVISION_FILE).write_text(revision(root) + "\n")
     command = [
         "rsync",
         "-az",
         "--delete",
+        *run_module.rsync_ssh(login),
         *run_module.progress_arguments(),
         *(f"--exclude={pattern}" for pattern in STAGE_EXCLUDES),
         f"{root}/",
-        f"{login}@{run_module.ACCESS}:{path}/",
+        f"{run_module.frontend(login, site)}:{path}/",
     ]
     if dry_run:
         print(f"would stage:  {shlex.join(command)}")
         return
     logger.info("staging %s on %s:%s", root, site, path)
-    run_module.ssh_access(login, f"mkdir -p {shlex.quote(path)}")
+    run_module.ssh_access(login, site, f"mkdir -p {shlex.quote(path)}")
     subprocess.run(command, check=True)
 
 
@@ -680,7 +669,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         logger.info(
             "not staging; the run uses whatever is in %s:%s",
             target.site,
-            remote_path(target.site, args.remote_source),
+            args.remote_source,
         )
     else:
         try:

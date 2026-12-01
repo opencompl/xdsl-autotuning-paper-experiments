@@ -16,7 +16,6 @@ from g5k_tools.eval import (
     node_setup,
     parse_args,
     peak_for,
-    remote_path,
     repository_root,
     revision,
     run_arguments,
@@ -180,8 +179,6 @@ def test_the_node_is_prepared_for_the_things_a_container_cannot_do():
 
 def test_an_absolute_remote_source_is_not_put_under_home():
     assert node_setup("/data/eval")[-1].endswith(f"/data/eval/ {NODE_SOURCE}/")
-    assert remote_path("lille", "/data/eval") == "/data/eval"
-    assert remote_path("lille", "eval") == "lille/eval"
 
 
 def test_forwarded_options_come_after_ours_so_they_win():

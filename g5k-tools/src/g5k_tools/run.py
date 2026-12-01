@@ -85,8 +85,25 @@ from .availability import (
 logger = logging.getLogger("g5k-run")
 
 # The one machine every Grid'5000 user can reach from the outside; both the
-# SSH jump enoslib sets up and our own file transfers go through it.
+# SSH jump enoslib sets up and our own file transfers go through it. It only
+# forwards: it refuses commands ("Local SSH sessions are not allowed on the
+# national access") and prints a banner on stdout that breaks rsync, so the
+# transfers jump over it to the site's frontend, whose home is the site's.
 ACCESS = "access.grid5000.fr"
+
+
+def frontend_ssh(login: str) -> list[str]:
+    """The ssh command that reaches a site frontend through access."""
+    return ["ssh", "-J", f"{login}@{ACCESS}"]
+
+
+def frontend(login: str, site: str) -> str:
+    return f"{login}@{site}.grid5000.fr"
+
+
+def rsync_ssh(login: str) -> list[str]:
+    return ["-e", shlex.join(frontend_ssh(login))]
+
 
 # Wrapping the polled output in markers keeps us immune to anything the login
 # shell might print around it, and base64 keeps the bytes exact so the offset
@@ -411,7 +428,7 @@ class Layout:
     """Where a run's files live on the site's NFS home."""
 
     home: str
-    # Home-relative, so the same path also works over access.grid5000.fr.
+    # Home-relative, so the same path also works on the site frontend.
     relative: PurePosixPath
     run_id: str
 
@@ -738,14 +755,14 @@ def stream(host: en.Host, layout: Layout, interval: float, provider) -> int:
 # --------------------------------------------------------------------------- #
 
 
-def ssh_access(login: str, command: str) -> subprocess.CompletedProcess:
-    """Run a one-liner on the access machine.
+def ssh_access(login: str, site: str, command: str) -> subprocess.CompletedProcess:
+    """Run a one-liner in the site's home, on its frontend.
 
     `BatchMode` keeps a probe from sitting on a passphrase prompt it cannot
     show; the transfers that follow use a normal SSH and can still ask.
     """
     return subprocess.run(
-        ["ssh", "-o", "BatchMode=yes", f"{login}@{ACCESS}", command],
+        [*frontend_ssh(login), "-o", "BatchMode=yes", frontend(login, site), command],
         capture_output=True,
         text=True,
         check=False,
@@ -763,19 +780,20 @@ def check_ssh_setup(login: str, site: str) -> None:
     connect as the user.
     """
     probe = ssh_access(
-        login, f"test -r {site}/.ssh/id_rsa.pub && test -r {site}/.ssh/authorized_keys"
+        login, site, "test -r .ssh/id_rsa.pub && test -r .ssh/authorized_keys"
     )
     if probe.returncode == 0:
         return
     if probe.returncode == 255:
         lines = (probe.stderr or "").strip().splitlines()
+        host = frontend(login, site)
         raise SystemExit(
-            f"error: cannot ssh to {login}@{ACCESS} non-interactively "
+            f"error: cannot ssh to {host} via {ACCESS} non-interactively "
             f"({lines[-1] if lines else 'no output'}).\n"
-            f"hint: everything here goes through that host, including enoslib's "
+            f"hint: everything here goes through {ACCESS}, including enoslib's "
             f"jump to the node, so nothing would work once the node is "
-            f"reserved. Run `ssh {login}@{ACCESS} hostname` once by hand to "
-            f"sort the host key or the agent out, then retry."
+            f"reserved. Run `ssh -J {login}@{ACCESS} {host} hostname` once by "
+            f"hand to sort the host keys or the agent out, then retry."
         )
     logger.warning(
         "no readable ~/.ssh/id_rsa.pub and ~/.ssh/authorized_keys in your %s "
@@ -797,8 +815,8 @@ def push_image(
     """
     if not local.is_file():
         raise SystemExit(f"error: {local} is not a file")
-    remote_path = f"{site}/{relative}"
-    probe = ssh_access(login, f"stat -c %s {shlex.quote(remote_path)}")
+    remote_path = str(relative)
+    probe = ssh_access(login, site, f"stat -c %s {shlex.quote(remote_path)}")
     remote_size = int(probe.stdout.strip()) if probe.returncode == 0 else None
     if remote_size == local.stat().st_size and not force:
         logger.info("%s is already on %s (%d bytes)", relative, site, remote_size)
@@ -812,14 +830,15 @@ def push_image(
         relative,
     )
     parent = str(PurePosixPath(remote_path).parent)
-    ssh_access(login, f"mkdir -p {shlex.quote(parent)}")
+    ssh_access(login, site, f"mkdir -p {shlex.quote(parent)}")
     subprocess.run(
         [
             "rsync",
             "-a",
+            *rsync_ssh(login),
             *progress_arguments(),
             str(local),
-            f"{login}@{ACCESS}:{remote_path}",
+            f"{frontend(login, site)}:{remote_path}",
         ],
         check=True,
     )
@@ -846,18 +865,17 @@ def fetch(login: str, site: str, layout: Layout, destination: Path) -> Path | No
     """Bring the run directory (results, log, script) back here."""
     destination.mkdir(parents=True, exist_ok=True)
     local = destination / layout.run_id
-    source = f"{login}@{ACCESS}:{site}/{layout.relative}/"
+    source = f"{frontend(login, site)}:{layout.relative}/"
     logger.info("fetching %s into %s", source, local)
     completed = subprocess.run(
-        ["rsync", "-az", source, f"{local}/"],
+        ["rsync", "-az", *rsync_ssh(login), source, f"{local}/"],
         check=False,
     )
     if completed.returncode != 0:
         logger.warning(
-            "rsync failed; the run is still on %s, fetch it with:\n  rsync -az %s %s/",
+            "rsync failed; the run is still on %s, fetch it with:\n  %s",
             site,
-            source,
-            local,
+            shlex.join(["rsync", "-az", *rsync_ssh(login), source, f"{local}/"]),
         )
         return None
     return local
@@ -1180,7 +1198,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     layout = make_layout(login, args.remote_dir, run_id)
 
     # A home-relative tarball path is what makes the same string usable from
-    # the node and from access.grid5000.fr.
+    # the node and from the site frontend.
     if args.image_tar:
         tar_relative = (
             PurePosixPath(args.remote_dir) / "images" / Path(args.image_tar).name
