@@ -147,6 +147,8 @@ VARIANTS = {
         "f64.nanokernel_grid": [],
     },
     "rapper": {
+        "f32.exp": list(EXP_VARIANTS),
+        "f32.exp_schedules": list(EXP_SCHEDULE_VARIANTS),
         "ttile": [
             "libxsmm",
             "mkl",
