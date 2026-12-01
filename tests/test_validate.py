@@ -5,9 +5,9 @@ from pathlib import Path
 import pytest
 
 from autotuner import validate
-from autotuner.datasets import Sample
+from autotuner.datasets import MatmulSample
 
-SAMPLE = Sample(3, 5, 7, "libxsmm", "f64")
+SAMPLE = MatmulSample(3, 5, 7, "libxsmm", "f64")
 
 
 def completed(returncode: int, stdout: str = "", stderr: str = ""):
@@ -108,7 +108,7 @@ def test_the_tests_are_built_against_the_test_harness(
     monkeypatch.setattr(
         validate,
         "selected_samples",
-        lambda *_: [SAMPLE, Sample(1, 1, 1, "aocl", "f64")],
+        lambda *_: [SAMPLE, MatmulSample(1, 1, 1, "aocl", "f64")],
     )
     monkeypatch.setattr(validate, "run", lambda *_a, **_k: [])
     asked: list[tuple] = []
@@ -123,7 +123,7 @@ def test_the_tests_are_built_against_the_test_harness(
     assert len(asked) == 1
     samples, machine, kwargs = asked[0]
     assert machine == "rapper"
-    assert samples == [SAMPLE, Sample(1, 1, 1, "aocl", "f64")]
+    assert samples == [SAMPLE, MatmulSample(1, 1, 1, "aocl", "f64")]
     assert kwargs["driver"] == "test"
 
 
@@ -133,11 +133,11 @@ def test_an_unknown_dataset_is_rejected() -> None:
 
 
 def test_every_sample_is_run_once(monkeypatch: pytest.MonkeyPatch) -> None:
-    samples = [SAMPLE, Sample(1, 1, 1, "aocl", "f64")]
+    samples = [SAMPLE, MatmulSample(1, 1, 1, "aocl", "f64")]
     monkeypatch.setattr(validate, "selected_samples", lambda *_: samples)
-    ran: list[Sample] = []
+    ran: list[MatmulSample] = []
 
-    def record(sample: Sample, machine_name: str) -> validate.Result:
+    def record(sample: MatmulSample, machine_name: str) -> validate.Result:
         ran.append(sample)
         return validate.Result(sample, True)
 

@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 
 from autotuner import build
-from autotuner.datasets import Sample, machine_file
+from autotuner.datasets import MatmulSample, machine_file
 
-SAMPLE = Sample(3, 5, 7, "compxsmm", "f64")
+SAMPLE = MatmulSample(3, 5, 7, "compxsmm", "f64")
 
 
 @pytest.fixture
@@ -27,7 +27,7 @@ def test_the_builder_writes_where_the_datasets_say_it_should() -> None:
         tool,
         SAMPLE,
         asm,
-        build.driver_artifact(tool, SAMPLE.kernel, 3, 5, 7, "f64", "time"),
+        build.driver_artifact(tool, SAMPLE, "time"),
         "time",
     )
 
@@ -48,7 +48,9 @@ def test_one_shape_compiles_the_harness_once(tool: build.Toolchain) -> None:
     # The harness object depends on the shape and the dtype, never the variant,
     # which is what made the per-variant compile redundant under Snakemake.
     variants = ("libxsmm", "aocl", "compxsmm")
-    plan = build.plan_shape(tool, [Sample(3, 5, 7, v, "f64") for v in variants], "time")
+    plan = build.plan_shape(
+        tool, [MatmulSample(3, 5, 7, v, "f64") for v in variants], "time"
+    )
 
     drivers = [a for a in plan if a.path.name == "time.f64.o"]
     binaries = [a for a in plan if a.path.name.endswith(".time.o") and a not in drivers]
@@ -80,7 +82,7 @@ def test_papi_headers_and_libraries_follow_the_machine_profile(
     )
     tool = build.toolchain(machine, root=tmp_path)
     driver, _, binary = build.plan_shape(
-        tool, [Sample(3, 5, 7, "naive_c", "f64")], "time"
+        tool, [MatmulSample(3, 5, 7, "naive_c", "f64")], "time"
     )
     compile_args = driver.steps[0].args
     link_args = binary.steps[0].args
@@ -97,7 +99,7 @@ def test_papi_headers_and_libraries_follow_the_machine_profile(
 def test_a_binary_is_stale_when_its_assembly_recipe_changes(
     tool: build.Toolchain,
 ) -> None:
-    obj = build.driver_artifact(tool, SAMPLE.kernel, 3, 5, 7, "f64", "time")
+    obj = build.driver_artifact(tool, SAMPLE, "time")
     asm = build.asm_artifact(tool, SAMPLE)
     other = build.Artifact(asm.path, asm.steps, inputs=("a different generator",))
 
@@ -156,9 +158,9 @@ def test_a_changed_rebuild_replaces_the_binary(tmp_path: Path) -> None:
 def test_samples_of_one_shape_share_a_task() -> None:
     grouped = build.by_shape(
         [
-            Sample(1, 2, 3, "libxsmm", "f64"),
-            Sample(1, 2, 3, "aocl", "f64"),
-            Sample(1, 2, 3, "aocl", "f32"),
+            MatmulSample(1, 2, 3, "libxsmm", "f64"),
+            MatmulSample(1, 2, 3, "aocl", "f64"),
+            MatmulSample(1, 2, 3, "aocl", "f32"),
         ]
     )
 
@@ -217,12 +219,12 @@ def test_a_failure_skips_what_depended_on_it(tmp_path: Path) -> None:
 
 def test_an_unknown_variant_has_no_recipe(tool: build.Toolchain) -> None:
     with pytest.raises(build.BuildFailed, match="no recipe"):
-        build.asm_artifact(tool, Sample(1, 1, 1, "tvm", "f64"))
+        build.asm_artifact(tool, MatmulSample(1, 1, 1, "tvm", "f64"))
 
 
 @pytest.mark.skipif(shutil.which("clang") is None, reason="needs a C compiler")
 def test_a_kernel_builds_and_then_stays_built(tmp_path: Path) -> None:
-    sample = Sample(4, 4, 4, "naive_c", "f32")
+    sample = MatmulSample(4, 4, 4, "naive_c", "f32")
     system_and_arch = (platform.system(), platform.machine())
     machine = {
         ("Darwin", "arm64"): "neon",
@@ -248,7 +250,7 @@ def test_a_kernel_builds_and_then_stays_built(tmp_path: Path) -> None:
 )
 @pytest.mark.parametrize("dtype", ["f32", "f64"])
 def test_m4_native_correctness_driver(tmp_path: Path, dtype: str) -> None:
-    sample = Sample(5, 6, 7, "naive_c", dtype)
+    sample = MatmulSample(5, 6, 7, "naive_c", dtype)
     build.build([sample], "m4", root=tmp_path, driver="test", jobs=1, quiet=True)
     binary = tmp_path / Path(sample.path("m4", "test.o")).relative_to("build")
     done = subprocess.run([binary], capture_output=True, text=True, check=True)
@@ -287,7 +289,7 @@ def test_a_libxsmm_upgrade_through_a_symlink_rebuilds(
     bin_dir.mkdir()
     generator = bin_dir / "libxsmm_gemm_generator"
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
-    sample = Sample(1, 1, 1, "libxsmm", "f32")
+    sample = MatmulSample(1, 1, 1, "libxsmm", "f32")
     root = tmp_path / "build"
     binary = tmp_path / sample.path(machine, "test.o")
     generated = binary.with_name("libxsmm.f32.c")
@@ -317,7 +319,7 @@ def test_only_the_manual_compxsmm_keeps_the_generators_registers(
     # The shared CompXSMM IR leaves registers for xDSL to allocate, while the
     # manual variant keeps the generator's assignment.
     def generate_args(variant: str) -> tuple[str, ...]:
-        sample = Sample(3, 5, 7, variant, "f64")
+        sample = MatmulSample(3, 5, 7, variant, "f64")
         (step,) = [
             s
             for s in build.asm_artifact(tool, sample).steps
@@ -340,7 +342,9 @@ def test_compxsmm_schedules_use_the_same_generated_mlir(tool: build.Toolchain) -
     mlirs = [
         next(
             step.args[1]
-            for step in build.asm_artifact(tool, Sample(3, 5, 7, variant, "f64")).steps
+            for step in build.asm_artifact(
+                tool, MatmulSample(3, 5, 7, variant, "f64")
+            ).steps
             if step.kind == "generate:compxsmm"
         )
         for variant in variants

@@ -40,7 +40,7 @@ from rich.table import Table
 
 from autotuner import build as builder
 from autotuner.build import BuildFailed, selected_samples, workers
-from autotuner.datasets import Sample
+from autotuner.datasets import MatmulSample
 from autotuner.machines import MACHINES, Machine
 
 # How many failing kernels are named before the rest are counted.
@@ -53,17 +53,17 @@ console = Console()
 class Result:
     """What one test binary did."""
 
-    sample: Sample
+    sample: MatmulSample
     passed: bool
     # Why it counts as a failure, in one line; empty when it passed.
     reason: str = ""
 
 
-def binary(sample: Sample, machine: str) -> Path:
+def binary(sample: MatmulSample, machine: str) -> Path:
     return Path(sample.path(machine, "test.o"))
 
 
-def label(sample: Sample) -> str:
+def label(sample: MatmulSample) -> str:
     return f"{sample.m}x{sample.n}x{sample.k} {sample.variant}"
 
 
@@ -82,7 +82,7 @@ def why(done: subprocess.CompletedProcess) -> str:
     return f"{status}: {errors[-1]}" if errors else status
 
 
-def check(sample: Sample, machine_name: str) -> Result:
+def check(sample: MatmulSample, machine_name: str) -> Result:
     """Run one test binary, keeping its output in the log beside it."""
     machine: Machine = MACHINES[machine_name]
     # The same single-threaded environment the measurements run under, so a
@@ -107,7 +107,7 @@ def check(sample: Sample, machine_name: str) -> Result:
 
 
 def run(
-    samples: Sequence[Sample], machine: str, jobs: int | None = None
+    samples: Sequence[MatmulSample], machine: str, jobs: int | None = None
 ) -> list[Result]:
     """Run every sample's test, showing how far along the run is."""
     failures: list[Result] = []
