@@ -108,7 +108,10 @@ PLOTS += $(foreach m,$(patsubst data/%/f64.nanokernel_grid.jsonl,%,$(wildcard da
 EXP_MACHINES = $(patsubst data/%/f32.exp.jsonl,%,$(wildcard data/*/f32.exp.jsonl))
 PLOTS += $(foreach m,$(EXP_MACHINES),plots/f32.exp.$(m).pdf plots/$(m)/f32.exp.png)
 EXP_SCHEDULE_MACHINES = $(patsubst data/%/f32.exp_schedules.jsonl,%,$(wildcard data/*/f32.exp_schedules.jsonl))
-PLOTS += $(foreach m,$(EXP_SCHEDULE_MACHINES),plots/f32.exp_schedules.$(m).pdf plots/$(m)/f32.exp_schedules.png)
+PLOTS += $(foreach m,$(EXP_SCHEDULE_MACHINES),plots/$(m)/f32.exp_schedules.png)
+# The paper's schedule figure: one panel per machine, side by side in a column.
+EXP_SCHEDULE_PAPER = rapper chartreuse7
+PLOTS += plots/f32.exp_schedules.pdf
 
 # The squares figure, both data types, for the machines whose sweep has
 # actually been run with every implementation it draws.
@@ -226,10 +229,10 @@ plots/f32.exp.%.pdf: data/%/f32.exp.jsonl $(EXP_SRC)
 plots/%/f32.exp.png: data/%/f32.exp.jsonl $(EXP_SRC)
 	uv run plot-exp $< --output $@
 
-plots/f32.exp_schedules.%.pdf: data/%/f32.exp_schedules.jsonl $(EXP_SRC)
-	uv run plot-exp $< --schedules --output $@
+plots/f32.exp_schedules.pdf: $(foreach m,$(EXP_SCHEDULE_PAPER),data/$(m)/f32.exp_schedules.jsonl) $(EXP_SRC) src/autotuner/plot_squares_baselines.py
+	uv run plot-exp --schedules $(filter %.jsonl,$^) --output $@
 
-plots/%/f32.exp_schedules.png: data/%/f32.exp_schedules.jsonl $(EXP_SRC)
+plots/%/f32.exp_schedules.png: data/%/f32.exp_schedules.jsonl $(EXP_SRC) src/autotuner/plot_squares_baselines.py
 	uv run plot-exp $< --schedules --output $@
 
 .PHONY: plots

@@ -3,7 +3,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from autotuner.plot_exp import exp_metrics, plot_exp
+from autotuner.plot_exp import SCHEDULE_YLIM, exp_metrics, plot_exp, plot_exp_schedules
+from autotuner.plot_style import COLUMN_WIDTH
 
 
 def measurements() -> pd.DataFrame:
@@ -118,42 +119,49 @@ def test_schedule_plot_requires_and_compares_the_three_quintic_curves(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(plt, "show", lambda: None)
-    df = measurements().query("degree == 5")
+    df = measurements().query("degree == 5 and variant == 'libxsmm'")
+    horner = df.assign(variant="compxsmm")
     with pytest.raises(ValueError, match="Horner and Estrin"):
-        plot_exp(df, schedules=True)
-    estrin = df.query("variant == 'compxsmm'").assign(variant="compxsmm_estrin")
-    estrin["time"] *= 0.75
+        plot_exp_schedules([pd.concat([df, horner], ignore_index=True)])
+    estrin = df.assign(variant="compxsmm_estrin", time=df["time"] * 1.25)
     # Retain a control in the data, but not in the three-curve figure.
-    control = df.query("variant == 'libxsmm'").assign(variant="xdsl_libxsmm")
-    df = pd.concat([df, estrin, control], ignore_index=True)
+    control = df.assign(variant="xdsl_libxsmm")
+    df = pd.concat([df, horner, estrin, control], ignore_index=True)
     with pytest.raises(ValueError, match="both degrees"):
         exp_metrics(df)
     result = exp_metrics(df, degrees=(5,))
     assert (
         result.query("variant == 'compxsmm_estrin'")["cycles_per_element"].tolist()
-        == [3] * 7
+        == [10] * 7
     )
-    plot_exp(df, schedules=True)
+    # The panels of the pair share one fixed y range, so a speedup outside it
+    # is refused rather than clipped.
+    slow = np.where(df["variant"] == "compxsmm_estrin", 2.5, 1.0)
+    with pytest.raises(ValueError, match="outside the fixed axis"):
+        plot_exp_schedules([df, df.assign(time=df["time"] * slow)])
+
+    other = df.assign(machine="chartreuse7")
+    plot_exp_schedules([df, other])
     fig = plt.gcf()
     try:
-        assert len(fig.axes) == 1
-        assert [
-            np.asarray(line.get_ydata()).tolist() for line in fig.axes[0].lines
-        ] == [
-            [8] * 7,
-            [4] * 7,
-            [3] * 7,
-        ]
-        for ax in fig.axes:
-            assert [line.get_label() for line in ax.lines] == [
-                "LIBXSMM",
-                "CompXSMM / Horner",
-                "CompXSMM / Estrin",
+        first, second = fig.axes
+        for ax in (first, second):
+            assert [np.asarray(line.get_ydata()).tolist() for line in ax.lines] == [
+                [1, 1],
+                [1] * 7,
+                [0.8] * 7,
             ]
-            lower, upper = ax.get_ylim()
-            for line in ax.lines:
-                values = np.asarray(line.get_ydata())
-                assert lower <= values.min()
-                assert values.max() < upper
+            assert [line.get_linestyle() for line in ax.lines] == ["--", "-", "-"]
+            assert ax.get_ylim() == SCHEDULE_YLIM
+        assert [line.get_label() for line in first.lines] == [
+            "LIBXSMM",
+            "Horner",
+            "Estrin",
+        ]
+        # The panels share one y axis, legend and x label, set on the first.
+        assert first.get_legend() is not None
+        assert second.get_legend() is None
+        assert not any(t.get_visible() for t in second.get_yticklabels())
+        assert fig.get_size_inches()[0] == pytest.approx(COLUMN_WIDTH, abs=1 / 300)
     finally:
         plt.close(fig)

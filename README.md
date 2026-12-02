@@ -269,7 +269,7 @@ alternating execution order, with the same minimum-of-three aggregation.
 ```sh
 uv run validate-dataset --machine tower f32.exp_schedules
 taskset -c 2 uv run evaluate --machine tower f32.exp_schedules
-make plots/f32.exp_schedules.tower.pdf plots/tower/f32.exp_schedules.png
+make plots/tower/f32.exp_schedules.png
 ```
 
 The local `x86-allocate-registers-with-masks` pass uses the unchanged xDSL
