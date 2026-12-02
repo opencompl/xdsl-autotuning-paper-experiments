@@ -130,7 +130,7 @@ def plot_exp(
         cycles.set_title(f"Degree {degree}")
         cycles.legend(loc="best" if schedules else "upper right")
         bottom = axes[-1, column]
-        bottom.set_xlabel("FP32 elements (N = 1)")
+        bottom.set_xlabel("FP32 elements")
         bottom.set_xscale("log", base=2)
         bottom.set_xticks(EXP_LENGTHS, [str(n) for n in EXP_LENGTHS])
         for ax in axes[:, column]:
