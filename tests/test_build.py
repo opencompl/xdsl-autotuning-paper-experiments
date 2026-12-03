@@ -2,7 +2,9 @@ import os
 import platform
 import shutil
 import subprocess
+import sys
 from dataclasses import replace
+from importlib import import_module
 from pathlib import Path
 
 import pytest
@@ -16,6 +18,115 @@ SAMPLE = MatmulSample(3, 5, 7, "compxsmm", "f64")
 @pytest.fixture
 def tool(tmp_path: Path) -> build.Toolchain:
     return build.toolchain("rapper", root=tmp_path)
+
+
+@pytest.fixture
+def build_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    # Mutate a disposable source tree, never the developer's checkout.
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    for directory in ("src", "kernels", "headers"):
+        shutil.copytree(
+            directory, repo / directory, ignore=shutil.ignore_patterns("__pycache__")
+        )
+    for name in ("Snakefile", "default.yaml", "pyproject.toml", "uv.lock"):
+        shutil.copy2(name, repo / name)
+    monkeypatch.chdir(repo)
+    return repo
+
+
+def test_generated_kernels_follow_transitive_sources(
+    tool: build.Toolchain, build_repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Editable dependency changes matter even when pyproject/uv.lock stay put.
+    for package in ("xdsl", "xtc"):
+        directory = build_repo / package
+        directory.mkdir()
+        (directory / "lowering.py").write_text("# initial implementation\n")
+        monkeypatch.setattr(import_module(package), "__path__", [str(directory)])
+
+    variants = (
+        "xdsl_libxsmm",
+        "compxsmm",
+        "compxsmm_manual",
+        "compxsmm_llvm",
+        "libxsmm-skx-fsdbcst",
+        "libxtcmm",
+    )
+    samples = [replace(SAMPLE, variant=variant) for variant in variants]
+    samples.append(replace(SAMPLE, variant="naive_c"))
+
+    def keys() -> dict[str, str]:
+        current = replace(tool, digests=build.source_digests())
+        return {
+            artifact.path.name: artifact.key
+            for artifact in build.plan_shape(current, samples, "time")
+        }
+
+    before = keys()
+    for source in (
+        "src/autotuner/tiling.py",
+        "src/autotuner/skx_fsdbcst_nano_kernel.py",
+        "src/autotuner/universe.py",
+        "src/autotuner/merge_transform.awk",
+        "src/eval/build.py",
+        "src/eval/datasets.py",
+        "src/eval/machines.py",
+        "uv.lock",
+        "xdsl/lowering.py",
+        "xtc/lowering.py",
+    ):
+        path = Path(source)
+        original = path.read_text()
+        path.write_text(original + "\n# changed implementation\n")
+        after = keys()
+        affected = ("libxtcmm",) if source.startswith("xtc/") else variants
+        expected = {
+            f"{variant}.f64.{extension}"
+            for variant in affected
+            for extension in ("S", "time.o")
+        }
+        assert {name for name in before if before[name] != after[name]} == expected
+        path.write_text(original)
+    assert keys() == before
+
+    # New files are dependencies without registering them in a source list.
+    expected = {
+        f"{variant}.f64.{extension}"
+        for variant in variants
+        for extension in ("S", "time.o")
+    }
+    for suffix in ("py", "awk"):
+        path = Path(f"src/autotuner/new_helpers/nested/helper.{suffix}")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("# newly added source\n")
+        after = keys()
+        assert {name for name in before if before[name] != after[name]} == expected
+        path.unlink()
+        assert keys() == before
+
+    # Plotting, measurement, import caches and unrelated packages do not rebuild.
+    for source in (
+        "src/plotting/plot_style.py",
+        "src/eval/evaluate.py",
+        "src/eval/validate.py",
+    ):
+        path = Path(source)
+        original = path.read_text()
+        path.write_text(original + "\n# changed implementation\n")
+        assert keys() == before
+        path.write_text(original)
+
+    for spelling in (
+        "src/autotuner/new_helpers/__pycache__/helper.py",
+        "src/autotuner/new_helpers/helper.pyc",
+        "src/plotting/new_plot.py",
+        "src/other_package/helper.py",
+    ):
+        path = Path(spelling)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("not a build dependency\n")
+    assert keys() == before
 
 
 def test_the_builder_writes_where_the_datasets_say_it_should() -> None:
@@ -250,6 +361,56 @@ def test_a_kernel_builds_and_then_stays_built(tmp_path: Path) -> None:
     # A second run has nothing to do, and above all does not disturb the binary.
     build.build([sample], machine, root=tmp_path, jobs=2, quiet=True)
     assert binary.stat().st_mtime_ns == stamped
+
+
+@pytest.mark.skipif(shutil.which("clang") is None, reason="needs a C compiler")
+@pytest.mark.parametrize("builder", ["python", "snakemake"])
+def test_header_and_driver_changes_rebuild_the_kernel(
+    build_repo: Path, builder: str
+) -> None:
+    machine = {
+        ("Darwin", "arm64"): "neon",
+        ("Linux", "x86_64"): "ci",
+    }.get((platform.system(), platform.machine()))
+    if machine is None:
+        pytest.skip("no machine configuration for this host")
+    sample = MatmulSample(3, 5, 7, "naive_c", "f32")
+    binary = Path(sample.path(machine, "test.o"))
+    asm = Path(sample.path(machine, "S"))
+
+    def rebuild() -> None:
+        if builder == "python":
+            build.build([sample], machine, driver="test", jobs=1, quiet=True)
+        else:
+            subprocess.run(
+                [sys.executable, "-m", "snakemake", "--cores", "1", str(binary)],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+
+    rebuild()
+    original_asm = asm.read_bytes()
+    original_mtime = binary.stat().st_mtime_ns
+    rebuild()
+    assert binary.stat().st_mtime_ns == original_mtime
+
+    # Both the harness and kernel include mnk.h. Rebuilding only the harness
+    # leaves assembly with the old dimensions and breaks correctness.
+    header = Path("headers/mnk.h")
+    header.write_text(header.read_text().replace("M = CROWS", "M = CROWS - 1"))
+    rebuild()
+    assert asm.read_bytes() != original_asm
+    done = subprocess.run([binary], capture_output=True, text=True, check=True)
+    assert "Test Passed" in done.stdout
+
+    driver = Path("kernels/matmul_colmaj/test.c")
+    driver.write_text(
+        driver.read_text().replace("Test Passed", "Updated driver passed")
+    )
+    rebuild()
+    done = subprocess.run([binary], capture_output=True, text=True, check=True)
+    assert "Updated driver passed" in done.stdout
 
 
 @pytest.mark.skipif(
