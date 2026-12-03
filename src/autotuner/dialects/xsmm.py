@@ -77,11 +77,14 @@ def _print_variadic_operands(
 class AccumulatorAddOp(
     DSS_Operation[X86VectorRegisterType, X86VectorRegisterType, X86VectorRegisterType]
 ):
-    """A vector add whose destination reuses the accumulator source register."""
+    """
+    A vector add whose destination reuses the accumulator, its first source,
+    as libxsmm's `vaddpd acc, acc, src` does.
+    """
 
     def get_register_constraints(self) -> RegisterConstraints:
         return RegisterConstraints(
-            (self.source1,), (), ((self.source2, self.destination),)
+            (self.source2,), (), ((self.source1, self.destination),)
         )
 
 

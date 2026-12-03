@@ -262,8 +262,8 @@ class SkxFsdbcstNanoKernel(NanoKernel):
                     rewriter,
                     insert_point,
                     op.datatype,
-                    source,
                     main,
+                    source,
                     vector_register(
                         main_index, vector_type, disable_regalloc=disable_regalloc
                     ),

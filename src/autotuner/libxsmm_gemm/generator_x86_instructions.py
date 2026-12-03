@@ -241,18 +241,20 @@ def libxsmm_x86_instruction_vec_compute_3reg_mask_sae_imm8(
             src1_val = generated_code.insert(x86.ops.GetAVXRegisterOp(src1_reg)).result
 
     # build vXYZpd/ps/sd/ss instruction pure register use
+    # libxsmm prints AT&T `src0, src1, dst`, so in Intel operand order src1 comes
+    # before src0.
     if generated_code.arch > Arch.LIBXSMM_X86_SSE42:
         # if ( ( ((i_vec_instr >> 16) & 0x08) == 0x08 ) and (i_imm8 != LIBXSMM_X86_IMM_UNDEF) ) {
         if imm8 is not None:
             raise NotImplementedError
         elif issubclass(vec_instr, x86.ops.DSS_Operation):
             res = generated_code.insert(
-                vec_instr(src0_val, src1_val, destination=dst_reg)
+                vec_instr(src1_val, src0_val, destination=dst_reg)
             ).destination
         elif issubclass(vec_instr, x86.ops.RSS_Operation):
             assert dst_val is not None
             res = generated_code.insert(
-                vec_instr(dst_val, src0_val, src1_val)
+                vec_instr(dst_val, src1_val, src0_val)
             ).register_out
         else:
             assert False, f"Unsupported vec compute op: {vec_instr}"

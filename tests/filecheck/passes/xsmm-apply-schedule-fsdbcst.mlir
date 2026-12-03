@@ -21,8 +21,8 @@
 // CHECK-NEXT:      %11 = x86.rsm.vfmadd231pd %3, %7, [%b + 8] {broadcast} : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm1>, !x86.reg64<rsi>) -> !x86.avx512reg<zmm28>
 // CHECK-NEXT:      %12 = x86.rsm.vfmadd231pd %5, %7, [%b + 24] {broadcast} : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm1>, !x86.reg64<rsi>) -> !x86.avx512reg<zmm29>
 // CHECK-NEXT:      %13 = x86.ri.add %b, 16 : (!x86.reg64<rsi>) -> !x86.reg64<rsi>
-// CHECK-NEXT:      %14 = x86.dss.vaddpd %11, %8 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm30>) -> !x86.avx512reg<zmm30>
-// CHECK-NEXT:      %15 = x86.dss.vaddpd %12, %9 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm31>) -> !x86.avx512reg<zmm31>
+// CHECK-NEXT:      %14 = x86.dss.vaddpd %8, %11 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm28>) -> !x86.avx512reg<zmm30>
+// CHECK-NEXT:      %15 = x86.dss.vaddpd %9, %12 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm29>) -> !x86.avx512reg<zmm31>
 // CHECK-NEXT:      x86.ms.vmovapd [%c], %14 : (!x86.reg64<rdx>, !x86.avx512reg<zmm30>) -> ()
 // CHECK-NEXT:      x86.ms.vmovapd [%c + 64], %15 : (!x86.reg64<rdx>, !x86.avx512reg<zmm31>) -> ()
 // CHECK-NEXT:      %16 = x86.ri.sub %10, 64 : (!x86.reg64<rdi>) -> !x86.reg64<rdi>
