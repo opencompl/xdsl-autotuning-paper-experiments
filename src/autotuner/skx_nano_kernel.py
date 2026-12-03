@@ -137,6 +137,17 @@ class SkxNanoKernel(NanoKernel):
         )
 
     @override
+    def unmasked_tail(
+        self,
+        m: int,
+        datatype: FloatingPointType,
+        isa_info: ISAInfo,
+    ) -> bool:
+        return self._select_nano_kernel(m, datatype, isa_info).unmasked_tail(
+            m, datatype, isa_info
+        )
+
+    @override
     def attach_mask(
         self,
         rewriter: PatternRewriter,
@@ -202,7 +213,8 @@ class SkxPlusNarrowNanoKernel(SkxNanoKernel):
 
     A leftover of more than half a vector, or none, needs a full-width register
     anyway, so those M keep LIBXSMM's kernels -- except that a one-vector tile
-    goes to ``libxsmm-skx-fsdbcst-zen4``, which duplicates fewer accumulators.
+    goes to ``libxsmm-skx-fsdbcst-zen4``, which duplicates fewer accumulators
+    and loads its tail lanes unmasked.
     """
 
     _fsdbcst = SkxZen4FsdbcstNanoKernel()
