@@ -1,8 +1,8 @@
 import pytest
 from xdsl.dialects.builtin import ModuleOp
 
-from autotuner import analyzers
-from autotuner.analyzers import LLVM_MCA
+from eval import analyzers
+from eval.analyzers import LLVM_MCA
 
 
 def test_llvm_mca_uses_arch_and_cpu_options(monkeypatch: pytest.MonkeyPatch) -> None:

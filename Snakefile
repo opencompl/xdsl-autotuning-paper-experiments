@@ -4,9 +4,9 @@ import glob
 import os
 import shutil
 
-from autotuner.build import tool_path
+from eval.build import tool_path
 from autotuner.x86_mir import LLC_FLAGS, SPILL_ANNOTATION
-from autotuner.datasets import (
+from eval.datasets import (
     NANOKERNEL_VARIANTS,
     machine_base,
     machine_file,
@@ -61,7 +61,7 @@ def xtc_mlir_bin(_wildcards):
 def xtc_llvm_bin(_wildcards):
     return get_llvm_prefix(None) / "bin"
 
-from autotuner.machines import MACHINES
+from eval.machines import MACHINES
 
 def machine_config(wildcards):
     return MACHINES[wildcards.machine]

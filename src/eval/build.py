@@ -18,7 +18,7 @@ see `Step` -- which keeps the recipe and the up-to-date check in one place.
 Staleness is content-keyed, not mtime-keyed.  Every artifact records the hash
 of the commands that made it plus the sources those commands read, in
 `build/<machine>/.build-manifest.json`.  A timing binary that comes out
-byte-identical is left alone rather than rewritten, because `autotuner.evaluate`
+byte-identical is left alone rather than rewritten, because `eval.evaluate`
 treats a binary newer than its `.txt` as needing a fresh measurement, and
 measuring is the slow, strictly serial half of `make dataset`.
 """
@@ -51,14 +51,14 @@ from rich.progress import (
     TimeRemainingColumn,
 )
 
-from autotuner.datasets import (
+from autotuner.x86_mir import LLC_FLAGS, SPILL_ANNOTATION
+from eval.datasets import (
     NANOKERNEL_VARIANTS,
     ExpSample,
     Sample,
     dataset_samples,
 )
-from autotuner.machines import MACHINES
-from autotuner.x86_mir import LLC_FLAGS, SPILL_ANNOTATION
+from eval.machines import MACHINES
 
 # The C spelling of each dtype, and how the XSMM generators name it.
 C_TYPE = {"f32": "float", "f64": "double"}

@@ -1,6 +1,6 @@
 import pandas as pd
 
-from autotuner.plot_data import best_of_repeats
+from plotting.plot_data import best_of_repeats
 
 VARIANT = "libxsmm-skx-fsdbcst"
 
