@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from autotuner import evaluate
-from autotuner.datasets import ExpSample, MatmulSample, Sample
-from autotuner.machines import MACHINES
+from eval import evaluate
+from eval.datasets import ExpSample, MatmulSample, Sample
+from eval.machines import MACHINES
 
 # A row exactly as the shell rule this replaced used to write it.
 LINE = (

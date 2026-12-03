@@ -4,9 +4,9 @@ import glob
 import os
 import shutil
 
-from autotuner.build import tool_path
+from eval.build import source_files, tool_path
 from autotuner.x86_mir import LLC_FLAGS, SPILL_ANNOTATION
-from autotuner.datasets import (
+from eval.datasets import (
     NANOKERNEL_VARIANTS,
     machine_base,
     machine_file,
@@ -61,7 +61,7 @@ def xtc_mlir_bin(_wildcards):
 def xtc_llvm_bin(_wildcards):
     return get_llvm_prefix(None) / "bin"
 
-from autotuner.machines import MACHINES
+from eval.machines import MACHINES
 
 def machine_config(wildcards):
     return MACHINES[wildcards.machine]
@@ -109,19 +109,10 @@ def libxsmm_arch(wildcards):
 def machine_libs_opts(wildcards):
     return " ".join(f"-l{x}" for x in machine_libs(wildcards))
 
-LIBXSMM_GEMM_SOURCES = sorted(
-    glob.glob("src/autotuner/libxsmm_gemm/**/*.py", recursive=True)
-)
-
-# CompXSMM currently reuses the generator modules from libxsmm_gemm, so depend on both
-COMPXSMM_GEMM_SOURCES = LIBXSMM_GEMM_SOURCES + sorted(
-    glob.glob("src/autotuner/compxsmm_gemm/**/*.py", recursive=True)
-)
-
-# libxtcmm reuses libxsmm_gemm's scheduling decisions plus its own emitter
-LIBXTCMM_GEMM_SOURCES = LIBXSMM_GEMM_SOURCES + sorted(
-    glob.glob("src/autotuner/libxtcmm_gemm/**/*.py", recursive=True)
-)
+# Use the same source closure as the content-keyed dataset builder, including
+# passes, scheduling helpers, nano-kernels and editable Python dependencies.
+XDSL_SOURCES = source_files("xdsl")
+LIBXTCMM_GEMM_SOURCES = source_files("libxtcmm")
 
 BUILD_VARIANTS = (
     "naive_c",
@@ -171,17 +162,20 @@ rule templated_vector_intrinsic:
 rule merge_transform:
     input:
         matmul=machine_file(variant='memref',ext='mlir'),
-        transform="kernels/{variant}.transform.mlir"
+        transform="kernels/{variant}.transform.mlir",
+        script="src/autotuner/merge_transform.awk",
     output: machine_file(ext='transform.mlir')
     shell:
-        './src/autotuner/merge_transform.awk {input.matmul} {input.transform} > {output}'
+        './{input.script} {input.matmul} {input.transform} > {output}'
 
 rule execute_transform:
-    input: machine_file(ext='transform.mlir')
+    input:
+        program=machine_file(ext='transform.mlir'),
+        sources=XDSL_SOURCES,
     output: machine_file(ext='transformed.mlir')
     params: mlir_opt=lambda _: tool_path("mlir-opt")
     shell:
-        """{params.mlir_opt} {input} \
+        """{params.mlir_opt} {input.program} \
             --transform-interpreter \
             --mlir-print-op-generic \
         | xdsl-opt \
@@ -203,8 +197,7 @@ rule vector_to_arith:
 
 rule transform_xdsl:
     input:
-        "pyproject.toml",
-        "src/autotuner/passes/vectorize_libxsmm.py",
+        sources=XDSL_SOURCES,
         program = machine_file(variant='transform_xdsl',ext='transformed.mlir'),
     output: machine_file(variant='transform_xdsl',ext='vector.mlir')
     shell:
@@ -212,7 +205,7 @@ rule transform_xdsl:
 
 rule backend_xdsl:
     input:
-        "pyproject.toml",
+        sources=XDSL_SOURCES,
         program=machine_file(variant='transform_xdsl',ext='vector.mlir'),
     output: machine_file(variant='transform_xdsl',ext='S')
     params:
@@ -281,7 +274,9 @@ rule asm_ll:
         "{params.cc} -O3 -S -fenable-matrix -Wno-override-module -target {params.target_triple} -march={params.compiler_march} -o {output} {input}"
 
 rule asm_c:
-    input: "kernels/{kernel}/naive_c.c"
+    input:
+        source="kernels/{kernel}/naive_c.c",
+        header="headers/mnk.h",
     output: machine_file(variant='naive_c',ext='S')
     params:
         target_triple=target_triple,
@@ -289,7 +284,7 @@ rule asm_c:
         cc=cc_asm,
         dtype=lambda wildcards: {"f32": "float", "f64": "double"}[wildcards.dtype],
     shell:
-        "{params.cc} -O3 -DCROWS={wildcards.m} -DCCOLS={wildcards.n} -DINNER={wildcards.k} -DDTYPE={params.dtype} -S -target {params.target_triple} -march={params.compiler_march} -o {output} {input}"
+        "{params.cc} -O3 -DCROWS={wildcards.m} -DCCOLS={wildcards.n} -DINNER={wildcards.k} -DDTYPE={params.dtype} -S -target {params.target_triple} -march={params.compiler_march} -o {output} {input.source}"
 
 rule libxsmm_c:
     output: machine_file(kernel='matmul_colmaj',variant='libxsmm',ext='c')
@@ -315,7 +310,7 @@ rule libxsmm_c:
 
 
 rule xdsl_libxsmm_mlir:
-    input: ["pyproject.toml"] + LIBXSMM_GEMM_SOURCES
+    input: XDSL_SOURCES
     output: machine_file(kernel='matmul_colmaj',variant='xdsl_libxsmm',ext='libxsmm.mlir')
     params:
         libxsmm_arch=libxsmm_arch,
@@ -338,7 +333,7 @@ rule xdsl_libxsmm_mlir:
 rule xdsl_libxsmm_s:
     input:
         mlir=machine_file(variant='xdsl_libxsmm',ext='libxsmm.mlir'),
-        sources=["pyproject.toml"] + LIBXSMM_GEMM_SOURCES,
+        sources=XDSL_SOURCES,
     output: machine_file(variant='xdsl_libxsmm',ext='S')
     params:
         passes=",".join(config["libxsmm-gemm-passes"])
@@ -348,7 +343,7 @@ rule xdsl_libxsmm_s:
         """
 
 rule compxsmm_mlir:
-    input: ["pyproject.toml"] + COMPXSMM_GEMM_SOURCES
+    input: XDSL_SOURCES
     output: machine_file(kernel='matmul_colmaj',variant='compxsmm',ext='compxsmm.mlir')
     params:
         libxsmm_arch=libxsmm_arch,
@@ -372,7 +367,7 @@ rule compxsmm_mlir:
 rule compxsmm_s:
     input:
         mlir=machine_file(variant='compxsmm',ext='compxsmm.mlir'),
-        sources=["pyproject.toml"] + COMPXSMM_GEMM_SOURCES,
+        sources=XDSL_SOURCES,
     output: machine_file(variant='compxsmm',ext='S')
     params:
         passes=lambda wc: ",".join(config["compxsmm-gemm-passes"][machine_isa(wc)])
@@ -388,7 +383,7 @@ rule compxsmm_s:
 rule compxsmm_plusnarrow_s:
     input:
         mlir=machine_file(variant='compxsmm',ext='compxsmm.mlir'),
-        sources=["pyproject.toml"] + COMPXSMM_GEMM_SOURCES,
+        sources=XDSL_SOURCES,
     output: machine_file(variant='compxsmm_plusnarrow',ext='S')
     params:
         passes=lambda wc: ",".join(config["compxsmm-plusnarrow-gemm-passes"][machine_isa(wc)])
@@ -403,7 +398,7 @@ rule compxsmm_plusnarrow_s:
 rule compxsmm_llvm_s:
     input:
         mlir=machine_file(variant='compxsmm',ext='compxsmm.mlir'),
-        sources=["pyproject.toml", "src/autotuner/x86_mir.py"] + COMPXSMM_GEMM_SOURCES,
+        sources=XDSL_SOURCES,
     output:
         mir=machine_file(variant='compxsmm_llvm',ext='mir'),
         asm=machine_file(variant='compxsmm_llvm',ext='S'),
@@ -428,7 +423,7 @@ rule compxsmm_llvm_s:
 # rather than by xDSL, so a figure can put the two side by side.
 
 rule compxsmm_manual_mlir:
-    input: ["pyproject.toml"] + COMPXSMM_GEMM_SOURCES
+    input: XDSL_SOURCES
     output: machine_file(kernel='matmul_colmaj',variant='compxsmm_manual',ext='compxsmm.mlir')
     params:
         libxsmm_arch=libxsmm_arch,
@@ -450,7 +445,7 @@ rule compxsmm_manual_mlir:
 rule compxsmm_manual_s:
     input:
         mlir=machine_file(variant='compxsmm_manual',ext='compxsmm.mlir'),
-        sources=["pyproject.toml"] + COMPXSMM_GEMM_SOURCES,
+        sources=XDSL_SOURCES,
     output: machine_file(variant='compxsmm_manual',ext='S')
     params:
         passes=lambda wc: ",".join(config["compxsmm-manual-gemm-passes"][machine_isa(wc)])
@@ -462,7 +457,7 @@ rule compxsmm_manual_s:
 rule compxsmm_nanokernel_s:
     input:
         mlir=machine_file(variant='compxsmm',ext='compxsmm.mlir'),
-        sources=["pyproject.toml"] + COMPXSMM_GEMM_SOURCES,
+        sources=XDSL_SOURCES,
     output: machine_file(variant='{nanokernel}',ext='S')
     params:
         passes=lambda wc: ",".join(
@@ -474,7 +469,7 @@ rule compxsmm_nanokernel_s:
         """
 
 rule libxtcmm_mlir:
-    input: ["pyproject.toml"] + LIBXTCMM_GEMM_SOURCES
+    input: LIBXTCMM_GEMM_SOURCES
     output: machine_file(kernel='matmul_colmaj',variant='libxtcmm',ext='xtcmm.mlir')
     params:
         libxsmm_arch=libxsmm_arch,
@@ -498,7 +493,7 @@ rule libxtcmm_mlir:
 rule libxtcmm_s:
     input:
         mlir=machine_file(variant='libxtcmm',ext='xtcmm.mlir'),
-        sources=["pyproject.toml"] + LIBXTCMM_GEMM_SOURCES,
+        sources=LIBXTCMM_GEMM_SOURCES,
     output: machine_file(variant='libxtcmm',ext='S')
     params:
         passes=lambda wc: ",".join(config["libxtcmm-gemm-passes"][machine_isa(wc)]),
@@ -559,7 +554,10 @@ rule llvm_intrinsics_s:
         "{params.cc} -O3 -c kernels/matmul_colmaj/llvm_intrinsics.c -DM={wildcards.m} -DN={wildcards.n} -DK={wildcards.k} -DDTYPE={params.dtype} -S -fenable-matrix -target {params.target_triple} -march={params.compiler_march} -mtune={params.compiler_mtune} -o {output} -ffp-contract=fast -ffast-math -mprefer-vector-width=512"
 
 rule tvm_c:
-    input: "kernels/matmul_colmaj/tvm_matmul_wrapper.c"
+    input:
+        wrapper="kernels/matmul_colmaj/tvm_matmul_wrapper.c",
+        generator="kernels/matmul_colmaj/tvm_matmul.py",
+        environment=["pyproject.toml", "uv.lock"],
     output: machine_file(kernel='matmul_colmaj',variant='tvm',ext='c')
     params:
         compiler_march=compiler_march,
@@ -567,10 +565,10 @@ rule tvm_c:
     shell:
         """
         {{
-            TVM_NUM_THREADS=1 python3.12 kernels/matmul_colmaj/tvm_matmul.py \
+            TVM_NUM_THREADS=1 python3.12 {input.generator} \
                 --M {wildcards.m} --N {wildcards.n} --K {wildcards.k} \
                 --dtype {params.dtype} --symbol {TVM_FUNC_NAME} --cpu {params.compiler_march}
-            cat kernels/matmul_colmaj/tvm_matmul_wrapper.c
+            cat {input.wrapper}
         }} > {output}
         """
 
@@ -650,6 +648,8 @@ rule executable:
         asm=machine_file(ext='S'),
         # C implementations define their own init; generated kernels link a no-op.
         init=lambda wc: [] if wc.variant in ("naive_c", "llvm_intrinsics", "mkl", "aocl", "tvm") else [f"kernels/{wc.kernel}/init.c"],
+        driver="kernels/{kernel}/{executable}.c",
+        headers=sorted(glob.glob("headers/*.h")),
     output: machine_file(ext='{executable}.o')
     params:
         target_triple=target_triple,
@@ -663,7 +663,7 @@ rule executable:
         aocl_libs=lambda wc: AOCL_LIBS if wc.variant == "aocl" else "",
         linker_flag=machine_linker_flag,
     shell:
-        "{params.cc} -DCROWS={wildcards.m} -DCCOLS={wildcards.n} -DINNER={wildcards.k} -DDTYPE={params.dtype} -DFREQ={params.machine_freq} {params.use_papi} -target {params.target_triple} -march={params.compiler_march} -o {output} kernels/{wildcards.kernel}/{wildcards.executable}.c {input} {params.machine_libs_opts} {params.mkl_libs} {params.aocl_libs} {params.linker_flag}"
+        "{params.cc} -DCROWS={wildcards.m} -DCCOLS={wildcards.n} -DINNER={wildcards.k} -DDTYPE={params.dtype} -DFREQ={params.machine_freq} {params.use_papi} -target {params.target_triple} -march={params.compiler_march} -o {output} {input.driver} {input.asm} {input.init} {params.machine_libs_opts} {params.mkl_libs} {params.aocl_libs} {params.linker_flag}"
 
 rule validation:
     input:  machine_file(ext='test.o')

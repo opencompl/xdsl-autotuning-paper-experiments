@@ -5,9 +5,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from autotuner.datasets import EXP_DEGREES, EXP_LENGTHS
-from autotuner.plot_data import best_of_repeats
-from autotuner.plot_style import (
+from eval.datasets import EXP_DEGREES, EXP_LENGTHS
+from plotting.plot_data import best_of_repeats
+from plotting.plot_style import (
     PAGE_WIDTH,
     column_figure,
     save,

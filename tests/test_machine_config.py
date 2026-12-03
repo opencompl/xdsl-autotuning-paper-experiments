@@ -1,4 +1,4 @@
-from autotuner.machines import MACHINES
+from eval.machines import MACHINES
 
 
 def test_machine_vocabulary_is_explicit() -> None:

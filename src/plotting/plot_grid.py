@@ -36,9 +36,9 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 
-from autotuner.datasets import NANOKERNEL_VARIANTS
-from autotuner.plot_data import best_of_repeats
-from autotuner.plot_style import (
+from eval.datasets import NANOKERNEL_VARIANTS
+from plotting.plot_data import best_of_repeats
+from plotting.plot_style import (
     COLUMN_WIDTH,
     GRID,
     INK,

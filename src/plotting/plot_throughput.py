@@ -10,8 +10,8 @@ from collections.abc import Mapping
 from matplotlib.axes import Axes
 import pandas as pd
 
-from autotuner.machines import MACHINES, Machine
-from autotuner.plot_style import variant_label
+from eval.machines import MACHINES, Machine
+from plotting.plot_style import variant_label
 
 
 def machine_display_names(

@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 
 from pathlib import Path
 
-from autotuner.plot_style import variant_label
+from plotting.plot_style import variant_label
 
 
 def plot_axis_heatmap(valid_data: pd.DataFrame, ax: Subplot, title: str):

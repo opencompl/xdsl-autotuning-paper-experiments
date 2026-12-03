@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from autotuner import validate
-from autotuner.datasets import ExpSample, MatmulSample, Sample
+from eval import validate
+from eval.datasets import ExpSample, MatmulSample, Sample
 
 SAMPLE = MatmulSample(3, 5, 7, "libxsmm", "f64")
 
@@ -35,7 +35,7 @@ def binary(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
 
 def test_the_binary_is_the_one_the_datasets_name() -> None:
-    # The tests are linked by `autotuner.build`; spelling the path differently
+    # The tests are linked by `eval.build`; spelling the path differently
     # here would run nothing and validate nothing.
     assert str(validate.binary(SAMPLE, "rapper")) == SAMPLE.path("rapper", "test.o")
 
