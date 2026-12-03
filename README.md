@@ -202,9 +202,10 @@ make matmul-statistics
 ```
 
 The target reads `data/*/*.squares.jsonl`, independently of the selected `MACHINE`.
-Each JSONL record contains `machine`, `dtype`, `variant`, `cases`,
-`best_observed_percent`, and `best_baseline_percent`. It includes one record per
-implementation and precision, plus `dtype=all` pooling the supplied precisions.
+It writes one JSONL record per machine and implementation, containing only
+`machine`, `variant`, `best_observed_percent`, and `best_baseline_percent`.
+FP32 and FP64 are pooled; each case has equal weight after taking its fastest
+repeat. The script assumes complete, valid measurements for each machine.
 
 To select particular datasets or an output location, invoke the script directly:
 
@@ -212,12 +213,6 @@ To select particular datasets or an output location, invoke the script directly:
 uv run matmul-statistics data/rapper/f32.squares.jsonl data/rapper/f64.squares.jsonl \
   --output matmul-statistics.jsonl
 ```
-
-Pass additional machines' square JSONL files in the same command to compare
-architectures; each machine is summarized separately. The command prints a table
-and optionally writes JSONL (15 decimal places) or CSV, selected by the output
-filename's `.jsonl` or `.csv` extension. Neither format uses the table's rounded
-display values.
 
 - `best_observed_percent`: 100 times the geometric mean of best time / implementation
   time, where the best is taken across **all supplied implementations at each case**.
@@ -228,15 +223,6 @@ display values.
   whole sweep or average comparisons against individual baselines. A score of
   105 means 1.05x the per-case best baseline's throughput in geometric mean.
   Unlike the all-implementations score, this score can exceed 100.
-
-As in the plots, each implementation uses its fastest repeat for each
-`(machine, dtype, M, N, K)`. Every case has equal weight; supplying both complete
-64-size sweeps therefore gives 128 cases and equal weight to FP32 and FP64.
-Only supplied cases are included, so use the full sweeps for paper headlines.
-Every implementation on a machine must cover the same cases, and all four
-baselines must be present. Missing, nonfinite, or nonpositive timings are errors,
-not silently dropped cases. Use measurements from one experiment configuration
-per machine; do not pool unrelated reruns as additional repeats.
 
 ## Building The Docker Container
 
