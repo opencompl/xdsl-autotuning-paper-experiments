@@ -4,6 +4,7 @@ machine: ci
 
 xdsl-opt-backend-passes:
   avx512:
+    - x86-set-arch{arch=avx512}
     - scf-for-loop-unroll
     - convert-vector-to-ptr
     - convert-memref-to-ptr{lower_func=true}
@@ -17,7 +18,7 @@ xdsl-opt-backend-passes:
     - canonicalize
     - x86-infer-broadcast
     - dce
-    - x86-allocate-registers{arch=avx512}
+    - x86-allocate-registers
     - canonicalize
 
 libxsmm-gemm-passes:
@@ -25,9 +26,10 @@ libxsmm-gemm-passes:
 
 compxsmm-gemm-passes:
   avx512:
+    - x86-set-arch{arch=avx512}
     - xsmm-apply-schedule{strategy=libxsmm-skx disable-regalloc=true}
     - x86-regalloc-verify-liveness
-    - x86-allocate-registers{arch=avx512}
+    - x86-allocate-registers
     - convert-x86-scf-to-x86
     - x86-prologue-epilogue-insertion
 
@@ -37,9 +39,10 @@ compxsmm-gemm-passes:
 # prices the nano-kernel alone.
 compxsmm-plusnarrow-gemm-passes:
   avx512:
+    - x86-set-arch{arch=avx512}
     - xsmm-apply-schedule{strategy=libxsmm-skx-plusnarrow disable-regalloc=true}
     - x86-regalloc-verify-liveness
-    - x86-allocate-registers{arch=avx512}
+    - x86-allocate-registers
     - convert-x86-scf-to-x86
     - x86-prologue-epilogue-insertion
 
@@ -62,14 +65,60 @@ compxsmm-manual-gemm-passes:
     - convert-x86-scf-to-x86
     - x86-prologue-epilogue-insertion
 
+compxsmm-manual-exp-passes:
+  avx512:
+    - x86-regalloc-verify-liveness
+    - xsmm-apply-exp-schedule
+    - x86-regalloc-verify-liveness
+    - xsmm-expand-polynomial{schedule=libxsmm}
+    - x86-regalloc-verify-liveness
+    - xsmm-expand-horner
+    - xsmm-expand-polynomial-constants
+    - x86-regalloc-verify-liveness
+    - convert-x86-scf-to-x86
+    - x86-prologue-epilogue-insertion
+
+compxsmm-exp-passes:
+  avx512:
+    - x86-set-arch{arch=avx512}
+    - x86-regalloc-verify-liveness
+    - xsmm-apply-exp-schedule{disable-regalloc=true}
+    - x86-regalloc-verify-liveness
+    - xsmm-expand-polynomial{schedule=libxsmm}
+    - x86-regalloc-verify-liveness
+    - xsmm-expand-horner
+    - xsmm-expand-polynomial-constants
+    - x86-regalloc-verify-liveness
+    - x86-allocate-registers
+    - x86-regalloc-verify-liveness
+    - convert-x86-scf-to-x86
+    - x86-prologue-epilogue-insertion
+
+compxsmm-estrin-exp-passes:
+  avx512:
+    - x86-set-arch{arch=avx512}
+    - x86-regalloc-verify-liveness
+    - xsmm-apply-exp-schedule{disable-regalloc=true}
+    - x86-regalloc-verify-liveness
+    - xsmm-expand-polynomial{schedule=estrin5}
+    - x86-regalloc-verify-liveness
+    - xsmm-expand-horner
+    - xsmm-expand-polynomial-constants
+    - x86-regalloc-verify-liveness
+    - x86-allocate-registers
+    - x86-regalloc-verify-liveness
+    - convert-x86-scf-to-x86
+    - x86-prologue-epilogue-insertion
+
 # The pipeline template for a nano-kernel pinned instead of picked by the SKX
 # heuristic. Each consumer replaces `{nanokernel}` with the strategy name.
 # Registers are still xDSL's to assign, as in `compxsmm`.
 compxsmm-nanokernel-passes:
   avx512:
+    - x86-set-arch{arch=avx512}
     - xsmm-apply-schedule{strategy={nanokernel} disable-regalloc=true disable-loop-construction=true}
     - x86-regalloc-verify-liveness
-    - x86-allocate-registers{arch=avx512}
+    - x86-allocate-registers
     - convert-x86-scf-to-x86
     - x86-prologue-epilogue-insertion
 

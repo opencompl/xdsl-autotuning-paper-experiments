@@ -1,6 +1,7 @@
-"""The initial FP32 exp sweep: cycles per element for each polynomial degree."""
+"""The initial FP32 exp sweep: cycles per element and speedup over LIBXSMM."""
 
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -8,6 +9,7 @@ import pandas as pd
 from eval.datasets import EXP_DEGREES, EXP_LENGTHS
 from plotting.plot_data import best_of_repeats
 from plotting.plot_style import (
+    COLUMN_WIDTH,
     PAGE_WIDTH,
     column_figure,
     save,
@@ -16,8 +18,10 @@ from plotting.plot_style import (
 )
 
 
-def exp_metrics(df: pd.DataFrame) -> pd.DataFrame:
-    """Keep the minimum of three runs at each length and polynomial degree."""
+def exp_metrics(
+    df: pd.DataFrame, *, degrees: tuple[int, ...] = EXP_DEGREES
+) -> pd.DataFrame:
+    """Keep the fastest of three sweeps at one fixed, matched code placement."""
     if df.empty or df["machine"].nunique() != 1:
         raise ValueError("exp needs measurements from exactly one machine")
     degree_column = df["degree"]
@@ -33,52 +37,112 @@ def exp_metrics(df: pd.DataFrame) -> pd.DataFrame:
     if not (np.isfinite(df["time"]) & df["time"].gt(0)).all():
         raise ValueError("exp timings must be finite and positive")
 
-    key = ("variant", "degree", "elements")
-    if "repeat" not in df or df.duplicated([*key, "repeat"]).any():
-        raise ValueError("exp needs exactly three sweeps")
-    for _, group in df.groupby(list(key)):
+    if "measurement" not in df or not all(df["measurement"].eq("paired-fixed-v2")):
+        raise ValueError("exp needs paired-fixed-v2 measurements; rerun the dataset")
+    key = ["variant", "degree", "elements"]
+    if not all(df["placement_offset"].eq(0)):
+        raise ValueError("exp needs one fixed placement at offset zero")
+    for _, group in df.groupby(key):
         if set(group["repeat"]) != {1, 2, 3}:
             raise ValueError("exp needs exactly three sweeps")
+    pairs = ["degree", "elements", "repeat"]
+    grouped = df.groupby(pairs)
+    if (
+        df.duplicated([*pairs, "variant"]).any()
+        or not all(grouped["variant"].nunique().eq(df["variant"].nunique()))
+        or not all(grouped["code_address"].nunique().eq(1))
+        or not all(df["order"].eq((df["repeat"] - 1) % 2))
+    ):
+        raise ValueError(
+            "exp needs paired variants at the same address with alternating order"
+        )
+
     measured = best_of_repeats(df, key)
-    expected = {(degree, length) for degree in EXP_DEGREES for length in EXP_LENGTHS}
+    expected = {(degree, length) for degree in degrees for length in EXP_LENGTHS}
     for variant, group in measured.groupby("variant"):
         if set(zip(group["degree"], group["elements"], strict=True)) != expected:
-            raise ValueError(f"{variant} needs all seven exp lengths for both degrees")
+            description = (
+                "both degrees" if degrees == EXP_DEGREES else f"degrees {degrees}"
+            )
+            raise ValueError(f"{variant} needs all seven exp lengths for {description}")
+    baseline = measured.query("variant == 'libxsmm'").set_index(["degree", "elements"])
+    if baseline.empty:
+        raise ValueError("exp needs a LIBXSMM baseline")
+    baseline["baseline_time"] = baseline.pop("time")
+    measured = measured.join(
+        baseline[["baseline_time"]],
+        on=["degree", "elements"],
+    )
     measured["cycles_per_element"] = measured["time"] / measured["elements"]
+    measured["speedup"] = measured.pop("baseline_time") / measured["time"]
     return measured.sort_values(["degree", "variant", "elements"])
 
 
-def plot_exp(df: pd.DataFrame, *, output_path: Path | None = None) -> None:
-    measured = exp_metrics(df)
+def plot_exp(
+    df: pd.DataFrame, *, output_path: Path | None = None, schedules: bool = False
+) -> None:
+    degrees = (5,) if schedules else EXP_DEGREES
+    measured = exp_metrics(df, degrees=degrees)
+    variants = ["libxsmm", *sorted(set(measured["variant"]) - {"libxsmm"})]
+    if schedules:
+        variants = ["libxsmm", "compxsmm", "compxsmm_estrin"]
+        if not set(variants) <= set(measured["variant"]):
+            raise ValueError(
+                "schedule comparison needs LIBXSMM, CompXSMM Horner and Estrin"
+            )
+        measured = measured[measured["variant"].isin(variants)]
     fig, axes = column_figure(
-        nrows=1,
-        ncols=2,
-        width=PAGE_WIDTH,
-        aspect=0.65,
+        nrows=1 if schedules else 2,
+        ncols=len(degrees),
+        width=COLUMN_WIDTH if schedules else PAGE_WIDTH,
+        aspect=0.65 if schedules else 0.5,
         sharex=True,
-        sharey=True,
+        sharey="row",
         squeeze=False,
     )
-    variants = sorted(set(measured["variant"]))
-    for column, degree in enumerate(EXP_DEGREES):
+    for column, degree in enumerate(degrees):
         cycles = axes[0, column]
         for variant in variants:
             group = measured[
                 (measured["variant"] == variant) & (measured["degree"] == degree)
             ]
             style = variant_style(variant) | {"marker": "o"}
+            if schedules and variant == "compxsmm":
+                style |= {
+                    "label": "CompXSMM / Horner",
+                    "marker": "D",
+                    "markerfacecolor": "none",
+                    "markeredgewidth": 0.8,
+                    "markersize": 4,
+                }
+            if variant == "xdsl_libxsmm":
+                # Keep the baseline visible when the literal port coincides.
+                style |= {
+                    "linestyle": "--",
+                    "markerfacecolor": "none",
+                    "markeredgewidth": 0.8,
+                    "markersize": 4,
+                }
             cycles.plot(group["elements"], group["cycles_per_element"], **style)
+            if not schedules:
+                axes[1, column].plot(group["elements"], group["speedup"], **style)
 
         cycles.set_title(f"Degree {degree}")
-        cycles.legend(loc="upper right")
-        cycles.set_xlabel("FP32 elements (N = 1)")
-        cycles.set_xscale("log", base=2)
-        cycles.set_xticks(EXP_LENGTHS, [str(n) for n in EXP_LENGTHS])
-        tidy_axes(cycles)
+        cycles.legend(loc="best" if schedules else "upper right")
+        bottom = axes[-1, column]
+        bottom.set_xlabel("FP32 elements (N = 1)")
+        bottom.set_xscale("log", base=2)
+        bottom.set_xticks(EXP_LENGTHS, [str(n) for n in EXP_LENGTHS])
+        for ax in axes[:, column]:
+            tidy_axes(ax)
     # Fix the lower limits only after both degrees have contributed to the
     # shared autoscale; doing it inside the loop clips the second column.
-    for ax in axes[0]:
+    for ax in axes[:, 0]:
         ax.set_ylim(bottom=0)
+    if not schedules:
+        # Nearly coincident curves still need room for their markers above 1x.
+        axes[1, 0].set_ylim(top=cast(float, measured["speedup"].max()) * 1.05)
+        axes[1, 0].set_ylabel("speedup vs LIBXSMM\n(same degree)")
     axes[0, 0].set_ylabel("cycles / element\n(minimum of three runs)")
     fig.tight_layout(pad=0.4)
     save(fig, output_path)
@@ -90,8 +154,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="FP32 exp JSONL measurements")
     parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument(
+        "--schedules",
+        action="store_true",
+        help="compare the fixed quintic Horner and Estrin schedules",
+    )
     args = parser.parse_args()
-    plot_exp(pd.read_json(args.input, lines=True), output_path=args.output)
+    plot_exp(
+        pd.read_json(args.input, lines=True),
+        output_path=args.output,
+        schedules=args.schedules,
+    )
 
 
 if __name__ == "__main__":

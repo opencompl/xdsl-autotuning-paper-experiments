@@ -35,7 +35,7 @@ import subprocess
 import sys
 from collections.abc import Iterable, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from importlib import import_module
 from pathlib import Path
 
@@ -53,6 +53,8 @@ from rich.progress import (
 
 from autotuner.x86_mir import LLC_FLAGS, SPILL_ANNOTATION
 from eval.datasets import (
+    EXP_SCHEDULE_VARIANTS,
+    EXP_VARIANTS,
     NANOKERNEL_VARIANTS,
     ExpSample,
     Sample,
@@ -67,7 +69,9 @@ XSMM_PRECISION = {"f32": "SP", "f64": "DP"}
 # The generator each "generate:*" step calls, imported once per worker.
 GENERATOR_MODULES = {
     "generate:libxsmm": "autotuner.libxsmm_gemm.libxsmm_generator_gemm_driver",
+    "generate:libxsmm-exp": "autotuner.libxsmm_gemm.libxsmm_generator_exp_driver",
     "generate:compxsmm": "autotuner.compxsmm_gemm.compxsmm_generator_gemm_driver",
+    "generate:compxsmm-exp": "autotuner.compxsmm_gemm.compxsmm_generator_exp_driver",
     "generate:libxtcmm": "autotuner.libxtcmm_gemm.libxtcmm_generator_gemm_driver",
 }
 
@@ -318,6 +322,9 @@ def toolchain(
         "compxsmm_plusnarrow": per_isa("compxsmm-plusnarrow-gemm-passes"),
         "compxsmm_manual": per_isa("compxsmm-manual-gemm-passes"),
         "compxsmm_llvm": per_isa("compxsmm-llvm-gemm-passes"),
+        "compxsmm_manual_exp": per_isa("compxsmm-manual-exp-passes"),
+        "compxsmm_exp": per_isa("compxsmm-exp-passes"),
+        "compxsmm_estrin_exp": per_isa("compxsmm-estrin-exp-passes"),
         **{
             variant: nanokernel_pipeline.replace("{nanokernel}", variant)
             for variant in NANOKERNEL_VARIANTS
@@ -377,10 +384,58 @@ def asm_artifact(tool: Toolchain, sample: Sample) -> Artifact:
     target = tool.target_flags
 
     if isinstance(sample, ExpSample):
-        if sample.variant != "libxsmm":
-            raise BuildFailed(f"no recipe for exp variant '{sample.variant}'")
         if tool.libxsmm_arch is None:
             raise BuildFailed("LIBXSMM exp needs a machine with libxsmm_arch")
+        if sample.variant == "compxsmm_estrin" and sample.degree != 5:
+            raise BuildFailed("Estrin exp requires degree 5")
+        if sample.variant in (
+            "xdsl_libxsmm",
+            "compxsmm_manual",
+            "compxsmm",
+            "compxsmm_estrin",
+        ):
+            literal = sample.variant == "xdsl_libxsmm"
+            mlir = here / f"{sample.variant}.f32.mlir"
+            steps = (
+                Step(
+                    "generate:libxsmm-exp" if literal else "generate:compxsmm-exp",
+                    (
+                        str(mlir),
+                        "exp_kernel" if literal else f"{sample.variant}_exp_kernel",
+                        str(sample.length),
+                        "--degree",
+                        str(sample.degree),
+                        "--arch",
+                        tool.libxsmm_arch,
+                        *(
+                            ("--disable-regalloc",)
+                            if sample.variant in ("compxsmm", "compxsmm_estrin")
+                            else ()
+                        ),
+                    ),
+                ),
+                Step(
+                    "xdsl-opt",
+                    (
+                        str(mlir),
+                        "-p",
+                        tool.pipelines[
+                            sample.variant if literal else f"{sample.variant}_exp"
+                        ],
+                        "-t",
+                        "x86-asm",
+                        "-o",
+                        str(out),
+                    ),
+                ),
+            )
+            return Artifact(
+                out,
+                steps,
+                (tool.digests["xdsl"],),
+            )
+        if sample.variant != "libxsmm":
+            raise BuildFailed(f"no recipe for exp variant '{sample.variant}'")
         source = kernel_source("exp", "libxsmm.c")
         steps = (
             Step(
@@ -732,12 +787,18 @@ def headers() -> list[Path]:
 
 
 def binary_artifact(
-    tool: Toolchain, sample: Sample, asm: Artifact, obj: Artifact, driver: str
+    tool: Toolchain,
+    sample: Sample,
+    asm: Artifact,
+    obj: Artifact,
+    driver: str,
+    *,
+    extra_asm: Sequence[Artifact] = (),
 ) -> Artifact:
     """The linked benchmark: the shared driver object plus this variant's asm."""
     out = tool.shape_dir(sample) / f"{sample.variant}.{sample.dtype}.{driver}.o"
     vendor_libs: tuple[str, ...] = ()
-    if isinstance(sample, ExpSample) and sample.variant == "libxsmm":
+    if isinstance(sample, ExpSample) and sample.variant in ("libxsmm", "paired"):
         vendor_libs = tool.libxsmm[1]
     elif sample.variant == "mkl":
         vendor_libs = tool.mkl[1]
@@ -750,6 +811,20 @@ def binary_artifact(
         or sample.variant in ("naive_c", "llvm_intrinsics", "mkl", "aocl")
         else (kernel_source(sample.kernel, "init.c"),)
     )
+    init_flags: tuple[str, ...] = ()
+    if isinstance(sample, ExpSample) and sample.variant in (
+        "xdsl_libxsmm",
+        "compxsmm_manual",
+        "compxsmm",
+        "compxsmm_estrin",
+    ):
+        init = (kernel_source("exp", "init.c"),)
+        symbol = (
+            "exp_kernel"
+            if sample.variant == "xdsl_libxsmm"
+            else f"{sample.variant}_exp_kernel"
+        )
+        init_flags = (*tool.libxsmm[0], f"-Dexp_kernel={symbol}")
     # Match the PAPI library to the headers used by driver_artifact.
     machine_libs: list[str] = []
     for lib in tool.libs:
@@ -764,6 +839,8 @@ def binary_artifact(
         str(scratch_name(out)),
         str(obj.path),
         str(asm.path),
+        *(str(a.path) for a in extra_asm),
+        *init_flags,
         *(str(path) for path in init),
         *machine_libs,
         *vendor_libs,
@@ -773,8 +850,8 @@ def binary_artifact(
     return Artifact(
         out,
         (Step("run", link),),
-        inputs=(asm.key, obj.key, digest(init)),
-        needs=(asm.path, obj.path),
+        inputs=(asm.key, obj.key, digest(init), *(a.key for a in extra_asm)),
+        needs=(asm.path, obj.path, *(a.path for a in extra_asm)),
         preserve=True,
     )
 
@@ -783,7 +860,29 @@ def plan_shape(
     tool: Toolchain, samples: Sequence[Sample], driver: str
 ) -> tuple[Artifact, ...]:
     """Every artifact for one shape, in the order a worker must build them."""
-    obj = driver_artifact(tool, samples[0], driver)
+    first = samples[0]
+    obj = driver_artifact(tool, first, driver)
+    if isinstance(first, ExpSample) and driver == "time":
+        # One executable owns all kernels and one timing call site. The
+        # evaluator caches its paired results once per shape and pass.
+        # Keep one candidate set per degree, even when a dataset selects fewer
+        # curves, so distinct executables cannot collide in the timing cache.
+        variants = EXP_SCHEDULE_VARIANTS if first.degree == 5 else EXP_VARIANTS
+        for sample in samples:
+            if sample.variant not in variants:
+                raise BuildFailed(f"no recipe for exp variant '{sample.variant}'")
+        native, *generated = (
+            asm_artifact(tool, replace(first, variant=variant)) for variant in variants
+        )
+        paired = binary_artifact(
+            tool,
+            replace(first, variant="paired"),
+            native,
+            obj,
+            driver,
+            extra_asm=generated,
+        )
+        return obj, native, *generated, paired
     artifacts: list[Artifact] = [obj]
     for sample in samples:
         asm = asm_artifact(tool, sample)
@@ -819,7 +918,7 @@ def run_step(step: Step) -> None:
             # an interrupted run would otherwise be built on top of.
             Path(step.args[0]).unlink(missing_ok=True)
 
-        case "generate:libxsmm" | "generate:compxsmm" | "generate:libxtcmm":
+        case kind if kind in GENERATOR_MODULES:
             module = import_module(GENERATOR_MODULES[step.kind])
             with environment(env):
                 module.main(list(step.args))

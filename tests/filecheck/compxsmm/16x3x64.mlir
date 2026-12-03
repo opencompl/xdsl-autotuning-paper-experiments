@@ -1,7 +1,7 @@
 // RUN: compxsmm-gemm dense %t matmul 16 3 64 16 64 16 1 1 1 1 skx nopf DP && cat %t | filecheck %s
-// RUN: compxsmm-gemm dense %t matmul 16 3 64 16 64 16 1 1 1 1 skx nopf DP && xdsl-opt %t -f mlir -p COMPXSMM_MANUAL_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefixes CHECK-REGALLOC-STRUCTURE,CHECK-MANUAL-REGALLOC
-// RUN: compxsmm-gemm dense %t matmul 16 3 64 16 64 16 1 1 1 1 skx nopf DP --disable-regalloc && xdsl-opt %t -f mlir -p COMPXSMM_AUTO_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefix CHECK-REGALLOC-STRUCTURE
-// RUN: compxsmm-gemm dense %t matmul 16 3 64 16 64 16 1 1 1 1 skx nopf DP --disable-regalloc && xdsl-opt %t -f mlir -p COMPXSMM_AUTO_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefix CHECK-REGALLOC
+// RUN: compxsmm-gemm dense %t matmul 16 3 64 16 64 16 1 1 1 1 skx nopf DP && xdsl-opt -f mlir < %t -p COMPXSMM_MANUAL_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefixes CHECK-REGALLOC-STRUCTURE,CHECK-MANUAL-REGALLOC
+// RUN: compxsmm-gemm dense %t matmul 16 3 64 16 64 16 1 1 1 1 skx nopf DP --disable-regalloc && xdsl-opt -f mlir < %t -p COMPXSMM_AUTO_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefix CHECK-REGALLOC-STRUCTURE
+// RUN: compxsmm-gemm dense %t matmul 16 3 64 16 64 16 1 1 1 1 skx nopf DP --disable-regalloc && xdsl-opt -f mlir < %t -p COMPXSMM_AUTO_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefix CHECK-REGALLOC
 
 // CHECK-REGALLOC-STRUCTURE names logical values while abstracting their physical
 // registers. CHECK-REGALLOC below pins the automatic allocator's exact choices.
