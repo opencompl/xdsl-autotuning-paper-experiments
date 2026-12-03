@@ -1,0 +1,22 @@
+--- libxsmm
++++ xdsl_libxsmm
+@@ -3 +2,0 @@
+-               	mov	rbp, rsp
+@@ -5,10 +3,0 @@
+-               	push	r14
+-               	push	r13
+-               	push	r12
+-               	push	rbx
+-               	mov	qword ptr [rbp - 0x40], rdi
+-               	mov	qword ptr [rbp - 0x38], rsi
+-               	mov	qword ptr [rbp - 0x30], rdx
+-               	mov	rdi, qword ptr [rbp - 0x40]
+-               	mov	rsi, qword ptr [rbp - 0x38]
+-               	mov	rdx, qword ptr [rbp - 0x30]
+@@ -46,4 +34,0 @@
+-               	pop	rbx
+-               	pop	r12
+-               	pop	r13
+-               	pop	r14
+@@ -52 +36,0 @@
+-               	vzeroupper

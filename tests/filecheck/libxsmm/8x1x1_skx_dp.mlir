@@ -9,7 +9,7 @@
 // CHECK-LIBXSMM-NEXT:      push rbp
 // CHECK-LIBXSMM-NEXT:      push rbp
 // CHECK-LIBXSMM-NEXT:      mov rbp, rsp
-// CHECK-LIBXSMM-NEXT:      sub rsp, 192
+// CHECK-LIBXSMM-NEXT:      sub rsp, 240
 // CHECK-LIBXSMM-NEXT:      mov r10, -64
 // CHECK-LIBXSMM-NEXT:      and rsp, r10
 // CHECK-LIBXSMM-NEXT:      mov r11, 0
@@ -28,7 +28,7 @@
 // CHECK-COMPXSMM-NEXT:    add rdi, 0
 // CHECK-COMPXSMM-NEXT:    sub rsi, 8
 // CHECK-MANUAL-NEXT:      add rdx, 64
-// CHECK-LIBXSMM-NEXT:     sub rdi, 0
+// CHECK-LIBXSMM-NEXT:     add rdi, 0
 // CHECK-LIBXSMM-NEXT:      cmp r10, 8
 // CHECK-LIBXSMM-NEXT:      jl [[SCF_M_BODY]]
 // CHECK-LIBXSMM-NEXT:     add rdx, 0
@@ -49,7 +49,7 @@
 // CHECK-NEXT:      %4 = x86.get_register : !x86.reg64<rsp>
 // CHECK-NEXT:      %5 = x86.s.push %4, %3 : (!x86.reg64<rsp>, !x86.reg64<rbp>) -> !x86.reg64<rsp>
 // CHECK-NEXT:      %6 = x86.ds.mov %5 : (!x86.reg64<rsp>) -> !x86.reg64<rbp>
-// CHECK-NEXT:      %7 = x86.ri.sub %5, 192 : (!x86.reg64<rsp>) -> !x86.reg64<rsp>
+// CHECK-NEXT:      %7 = x86.ri.sub %5, 240 : (!x86.reg64<rsp>) -> !x86.reg64<rsp>
 // CHECK-NEXT:      %8 = x86.di.mov -64 : () -> !x86.reg64<r10>
 // CHECK-NEXT:      %9 = x86.rs.and %7, %8 : (!x86.reg64<rsp>, !x86.reg64<r10>) -> !x86.reg64<rsp>
 // CHECK-NEXT:      %10 = x86.di.mov 0 : () -> !x86.reg64<r11>
@@ -70,7 +70,7 @@
 // CHECK-NEXT:      %32 = x86.ri.sub %31, 8 : (!x86.reg64<rsi>) -> !x86.reg64<rsi>
 // CHECK-NEXT:      x86.ms.vmovapd [%21], %30 : (!x86.reg64<rdx>, !x86.avx512reg<zmm31>) -> ()
 // CHECK-NEXT:      %33 = x86.ri.add %21, 64 : (!x86.reg64<rdx>) -> !x86.reg64<rdx>
-// CHECK-NEXT:      %34 = x86.ri.sub %29, 0 : (!x86.reg64<rdi>) -> !x86.reg64<rdi>
+// CHECK-NEXT:      %34 = x86.ri.add %29, 0 : (!x86.reg64<rdi>) -> !x86.reg64<rdi>
 // CHECK-NEXT:      %35 = x86.si.cmp %26, 8 : (!x86.reg64<r10>) -> !x86.rflags<rflags>
 // CHECK-NEXT:      x86.c.jl %35 : !x86.rflags<rflags>, ^bb2(%34 : !x86.reg64<rdi>, %32 : !x86.reg64<rsi>, %33 : !x86.reg64<rdx>, %22 : !x86.reg64<rbp>, %23 : !x86.reg64<rsp>, %24 : !x86.reg64<r11>, %26 : !x86.reg64<r10>), ^bb3(%34 : !x86.reg64<rdi>, %32 : !x86.reg64<rsi>, %33 : !x86.reg64<rdx>, %22 : !x86.reg64<rbp>, %23 : !x86.reg64<rsp>, %24 : !x86.reg64<r11>, %26 : !x86.reg64<r10>)
 // CHECK-NEXT:    ^bb3(%36: !x86.reg64<rdi>, %37: !x86.reg64<rsi>, %38: !x86.reg64<rdx>, %39: !x86.reg64<rbp>, %40: !x86.reg64<rsp>, %41: !x86.reg64<r11>, %42: !x86.reg64<r10>):

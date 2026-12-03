@@ -11,7 +11,7 @@
 // CHECK-MANUAL-NEXT:      push r15
 // CHECK-LIBXSMM-NEXT:      push rbp
 // CHECK-LIBXSMM-NEXT:      mov rbp, rsp
-// CHECK-LIBXSMM-NEXT:      sub rsp, 192
+// CHECK-LIBXSMM-NEXT:      sub rsp, 240
 // CHECK-LIBXSMM-NEXT:      mov r10, -64
 // CHECK-LIBXSMM-NEXT:      and rsp, r10
 // CHECK-MANUAL-NEXT:      mov r11, 0
@@ -52,145 +52,145 @@
 // CHECK-MANUAL-NEXT:      vmovups zmm3, [rdi+128]
 // CHECK-MANUAL-NEXT:      vmovups zmm4, [rdi+192]
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm8, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm9, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm10, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm11, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm8, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm9, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm10, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm11, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+512]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm12, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm13, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm14, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm15, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm12, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm13, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm14, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm15, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+1024]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm16, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm17, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm18, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm19, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm16, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm17, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm18, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm19, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+1536]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm20, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm21, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm22, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm23, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm20, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm21, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm22, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm23, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+2048]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm24, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm25, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm26, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm27, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm24, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm25, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm26, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm27, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+2560]
 // CHECK-MANUAL-NEXT:      add rsi, 4
 // CHECK-MANUAL-NEXT:      add rdi, 280
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm28, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm29, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm30, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm31, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm28, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm29, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm30, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm31, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vmovups zmm1, [rdi]
 // CHECK-MANUAL-NEXT:      vmovups zmm2, [rdi+64]
 // CHECK-MANUAL-NEXT:      vmovups zmm3, [rdi+128]
 // CHECK-MANUAL-NEXT:      vmovups zmm4, [rdi+192]
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm8, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm9, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm10, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm11, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm8, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm9, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm10, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm11, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+512]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm12, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm13, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm14, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm15, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm12, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm13, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm14, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm15, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+1024]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm16, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm17, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm18, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm19, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm16, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm17, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm18, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm19, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+1536]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm20, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm21, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm22, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm23, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm20, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm21, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm22, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm23, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+2048]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm24, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm25, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm26, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm27, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm24, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm25, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm26, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm27, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+2560]
 // CHECK-MANUAL-NEXT:      add rsi, 4
 // CHECK-MANUAL-NEXT:      add rdi, 280
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm28, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm29, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm30, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm31, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm28, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm29, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm30, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm31, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vmovups zmm1, [rdi]
 // CHECK-MANUAL-NEXT:      vmovups zmm2, [rdi+64]
 // CHECK-MANUAL-NEXT:      vmovups zmm3, [rdi+128]
 // CHECK-MANUAL-NEXT:      vmovups zmm4, [rdi+192]
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm8, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm9, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm10, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm11, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm8, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm9, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm10, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm11, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+512]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm12, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm13, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm14, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm15, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm12, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm13, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm14, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm15, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+1024]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm16, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm17, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm18, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm19, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm16, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm17, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm18, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm19, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+1536]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm20, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm21, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm22, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm23, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm20, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm21, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm22, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm23, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+2048]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm24, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm25, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm26, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm27, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm24, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm25, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm26, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm27, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+2560]
 // CHECK-MANUAL-NEXT:      add rsi, 4
 // CHECK-MANUAL-NEXT:      add rdi, 280
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm28, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm29, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm30, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm31, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm28, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm29, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm30, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm31, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vmovups zmm1, [rdi]
 // CHECK-MANUAL-NEXT:      vmovups zmm2, [rdi+64]
 // CHECK-MANUAL-NEXT:      vmovups zmm3, [rdi+128]
 // CHECK-MANUAL-NEXT:      vmovups zmm4, [rdi+192]
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm8, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm9, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm10, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm11, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm8, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm9, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm10, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm11, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+512]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm12, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm13, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm14, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm15, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm12, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm13, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm14, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm15, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+1024]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm16, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm17, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm18, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm19, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm16, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm17, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm18, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm19, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+1536]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm20, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm21, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm22, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm23, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm20, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm21, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm22, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm23, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+2048]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm24, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm25, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm26, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm27, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm24, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm25, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm26, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm27, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+2560]
 // CHECK-MANUAL-NEXT:      add rsi, 4
 // CHECK-MANUAL-NEXT:      add rdi, 280
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm28, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm29, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm30, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm31, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm28, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm29, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm30, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm31, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      cmp r12, 128
 // CHECK-MANUAL-NEXT:      jl [[SCF_K_BODY_0]]
 // CHECK-LIBXSMM-NEXT:     sub rsi, 512
@@ -274,12 +274,12 @@
 // CHECK-MANUAL-NEXT:      vfmadd231ps zmm24, zmm1, [rsi+2060]{1to16}
 // CHECK-MANUAL-NEXT:      vfmadd231ps zmm25, zmm1, [rsi+2572]{1to16}
 // CHECK-MANUAL-NEXT:      add rsi, 16
-// CHECK-MANUAL-NEXT:      vaddps zmm26, zmm20, zmm26
-// CHECK-MANUAL-NEXT:      vaddps zmm27, zmm21, zmm27
-// CHECK-MANUAL-NEXT:      vaddps zmm28, zmm22, zmm28
-// CHECK-MANUAL-NEXT:      vaddps zmm29, zmm23, zmm29
-// CHECK-MANUAL-NEXT:      vaddps zmm30, zmm24, zmm30
-// CHECK-MANUAL-NEXT:      vaddps zmm31, zmm25, zmm31
+// CHECK-MANUAL-NEXT:      vaddps zmm26, zmm26, zmm20
+// CHECK-MANUAL-NEXT:      vaddps zmm27, zmm27, zmm21
+// CHECK-MANUAL-NEXT:      vaddps zmm28, zmm28, zmm22
+// CHECK-MANUAL-NEXT:      vaddps zmm29, zmm29, zmm23
+// CHECK-MANUAL-NEXT:      vaddps zmm30, zmm30, zmm24
+// CHECK-MANUAL-NEXT:      vaddps zmm31, zmm31, zmm25
 // CHECK-MANUAL-NEXT:      cmp r12, 128
 // CHECK-MANUAL-NEXT:      jl [[SCF_K_BODY_1]]
 // CHECK-LIBXSMM-NEXT:     sub rsi, 512
@@ -337,125 +337,125 @@
 // CHECK-MANUAL-NEXT:      vmovups zmm3, [rdi+128]
 // CHECK-MANUAL-NEXT:      vmovups zmm4, [rdi+192]
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm12, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm13, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm14, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm15, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm12, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm13, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm14, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm15, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+512]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm16, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm17, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm18, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm19, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm16, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm17, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm18, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm19, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+1024]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm20, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm21, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm22, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm23, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm20, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm21, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm22, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm23, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+1536]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm24, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm25, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm26, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm27, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm24, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm25, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm26, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm27, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+2048]
 // CHECK-MANUAL-NEXT:      add rsi, 4
 // CHECK-MANUAL-NEXT:      add rdi, 280
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm28, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm29, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm30, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm31, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm28, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm29, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm30, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm31, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vmovups zmm1, [rdi]
 // CHECK-MANUAL-NEXT:      vmovups zmm2, [rdi+64]
 // CHECK-MANUAL-NEXT:      vmovups zmm3, [rdi+128]
 // CHECK-MANUAL-NEXT:      vmovups zmm4, [rdi+192]
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm12, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm13, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm14, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm15, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm12, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm13, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm14, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm15, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+512]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm16, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm17, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm18, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm19, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm16, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm17, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm18, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm19, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+1024]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm20, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm21, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm22, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm23, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm20, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm21, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm22, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm23, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+1536]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm24, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm25, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm26, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm27, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm24, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm25, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm26, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm27, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+2048]
 // CHECK-MANUAL-NEXT:      add rsi, 4
 // CHECK-MANUAL-NEXT:      add rdi, 280
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm28, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm29, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm30, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm31, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm28, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm29, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm30, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm31, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vmovups zmm1, [rdi]
 // CHECK-MANUAL-NEXT:      vmovups zmm2, [rdi+64]
 // CHECK-MANUAL-NEXT:      vmovups zmm3, [rdi+128]
 // CHECK-MANUAL-NEXT:      vmovups zmm4, [rdi+192]
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm12, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm13, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm14, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm15, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm12, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm13, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm14, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm15, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+512]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm16, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm17, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm18, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm19, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm16, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm17, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm18, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm19, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+1024]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm20, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm21, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm22, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm23, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm20, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm21, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm22, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm23, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+1536]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm24, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm25, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm26, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm27, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm24, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm25, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm26, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm27, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+2048]
 // CHECK-MANUAL-NEXT:      add rsi, 4
 // CHECK-MANUAL-NEXT:      add rdi, 280
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm28, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm29, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm30, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm31, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm28, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm29, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm30, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm31, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vmovups zmm1, [rdi]
 // CHECK-MANUAL-NEXT:      vmovups zmm2, [rdi+64]
 // CHECK-MANUAL-NEXT:      vmovups zmm3, [rdi+128]
 // CHECK-MANUAL-NEXT:      vmovups zmm4, [rdi+192]
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm12, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm13, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm14, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm15, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm12, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm13, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm14, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm15, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+512]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm16, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm17, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm18, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm19, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm16, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm17, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm18, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm19, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+1024]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm20, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm21, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm22, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm23, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm20, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm21, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm22, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm23, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+1536]
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm24, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm25, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm26, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm27, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm24, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm25, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm26, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm27, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      vbroadcastss zmm0, [rsi+2048]
 // CHECK-MANUAL-NEXT:      add rsi, 4
 // CHECK-MANUAL-NEXT:      add rdi, 280
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm28, zmm1, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm29, zmm2, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm30, zmm3, zmm0
-// CHECK-MANUAL-NEXT:      vfmadd231ps zmm31, zmm4, zmm0
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm28, zmm0, zmm1
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm29, zmm0, zmm2
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm30, zmm0, zmm3
+// CHECK-MANUAL-NEXT:      vfmadd231ps zmm31, zmm0, zmm4
 // CHECK-MANUAL-NEXT:      cmp r12, 128
 // CHECK-MANUAL-NEXT:      jl [[SCF_K_BODY_2]]
 // CHECK-LIBXSMM-NEXT:     sub rsi, 512
@@ -539,21 +539,21 @@
 // CHECK-MANUAL-NEXT:      vfmadd231ps zmm15, zmm1, [rsi+1548]{1to16}
 // CHECK-MANUAL-NEXT:      vfmadd231ps zmm16, zmm1, [rsi+2060]{1to16}
 // CHECK-MANUAL-NEXT:      add rsi, 16
-// CHECK-MANUAL-NEXT:      vaddps zmm27, zmm22, zmm27
-// CHECK-MANUAL-NEXT:      vaddps zmm28, zmm23, zmm28
-// CHECK-MANUAL-NEXT:      vaddps zmm29, zmm24, zmm29
-// CHECK-MANUAL-NEXT:      vaddps zmm30, zmm25, zmm30
-// CHECK-MANUAL-NEXT:      vaddps zmm31, zmm26, zmm31
-// CHECK-MANUAL-NEXT:      vaddps zmm27, zmm17, zmm27
-// CHECK-MANUAL-NEXT:      vaddps zmm28, zmm18, zmm28
-// CHECK-MANUAL-NEXT:      vaddps zmm29, zmm19, zmm29
-// CHECK-MANUAL-NEXT:      vaddps zmm30, zmm20, zmm30
-// CHECK-MANUAL-NEXT:      vaddps zmm31, zmm21, zmm31
-// CHECK-MANUAL-NEXT:      vaddps zmm27, zmm12, zmm27
-// CHECK-MANUAL-NEXT:      vaddps zmm28, zmm13, zmm28
-// CHECK-MANUAL-NEXT:      vaddps zmm29, zmm14, zmm29
-// CHECK-MANUAL-NEXT:      vaddps zmm30, zmm15, zmm30
-// CHECK-MANUAL-NEXT:      vaddps zmm31, zmm16, zmm31
+// CHECK-MANUAL-NEXT:      vaddps zmm27, zmm27, zmm22
+// CHECK-MANUAL-NEXT:      vaddps zmm28, zmm28, zmm23
+// CHECK-MANUAL-NEXT:      vaddps zmm29, zmm29, zmm24
+// CHECK-MANUAL-NEXT:      vaddps zmm30, zmm30, zmm25
+// CHECK-MANUAL-NEXT:      vaddps zmm31, zmm31, zmm26
+// CHECK-MANUAL-NEXT:      vaddps zmm27, zmm27, zmm17
+// CHECK-MANUAL-NEXT:      vaddps zmm28, zmm28, zmm18
+// CHECK-MANUAL-NEXT:      vaddps zmm29, zmm29, zmm19
+// CHECK-MANUAL-NEXT:      vaddps zmm30, zmm30, zmm20
+// CHECK-MANUAL-NEXT:      vaddps zmm31, zmm31, zmm21
+// CHECK-MANUAL-NEXT:      vaddps zmm27, zmm27, zmm12
+// CHECK-MANUAL-NEXT:      vaddps zmm28, zmm28, zmm13
+// CHECK-MANUAL-NEXT:      vaddps zmm29, zmm29, zmm14
+// CHECK-MANUAL-NEXT:      vaddps zmm30, zmm30, zmm15
+// CHECK-MANUAL-NEXT:      vaddps zmm31, zmm31, zmm16
 // CHECK-MANUAL-NEXT:      cmp r12, 128
 // CHECK-MANUAL-NEXT:      jl [[SCF_K_BODY_3]]
 // CHECK-LIBXSMM-NEXT:     sub rsi, 512
@@ -589,7 +589,7 @@
 // CHECK-NEXT:      %4 = x86.get_register : !x86.reg64<rsp>
 // CHECK-NEXT:      %5 = x86.s.push %4, %3 : (!x86.reg64<rsp>, !x86.reg64<rbp>) -> !x86.reg64<rsp>
 // CHECK-NEXT:      %6 = x86.ds.mov %5 : (!x86.reg64<rsp>) -> !x86.reg64<rbp>
-// CHECK-NEXT:      %7 = x86.ri.sub %5, 192 : (!x86.reg64<rsp>) -> !x86.reg64<rsp>
+// CHECK-NEXT:      %7 = x86.ri.sub %5, 240 : (!x86.reg64<rsp>) -> !x86.reg64<rsp>
 // CHECK-NEXT:      %8 = x86.di.mov -64 : () -> !x86.reg64<r10>
 // CHECK-NEXT:      %9 = x86.rs.and %7, %8 : (!x86.reg64<rsp>, !x86.reg64<r10>) -> !x86.reg64<rsp>
 // CHECK-NEXT:      %10 = x86.di.mov 0 : () -> !x86.reg64<r11>
@@ -636,145 +636,145 @@
 // CHECK-NEXT:      %87 = x86.dm.vmovups [%52 + 128] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm3>
 // CHECK-NEXT:      %88 = x86.dm.vmovups [%52 + 192] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm4>
 // CHECK-NEXT:      %89 = x86.dm.vbroadcastss [%53] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %90 = x86.rss.vfmadd231ps %59, %85, %89 : (!x86.avx512reg<zmm8>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm8>
-// CHECK-NEXT:      %91 = x86.rss.vfmadd231ps %60, %86, %89 : (!x86.avx512reg<zmm9>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm9>
-// CHECK-NEXT:      %92 = x86.rss.vfmadd231ps %61, %87, %89 : (!x86.avx512reg<zmm10>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm10>
-// CHECK-NEXT:      %93 = x86.rss.vfmadd231ps %62, %88, %89 : (!x86.avx512reg<zmm11>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm11>
+// CHECK-NEXT:      %90 = x86.rss.vfmadd231ps %59, %89, %85 : (!x86.avx512reg<zmm8>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm8>
+// CHECK-NEXT:      %91 = x86.rss.vfmadd231ps %60, %89, %86 : (!x86.avx512reg<zmm9>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm9>
+// CHECK-NEXT:      %92 = x86.rss.vfmadd231ps %61, %89, %87 : (!x86.avx512reg<zmm10>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm10>
+// CHECK-NEXT:      %93 = x86.rss.vfmadd231ps %62, %89, %88 : (!x86.avx512reg<zmm11>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm11>
 // CHECK-NEXT:      %94 = x86.dm.vbroadcastss [%53 + 512] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %95 = x86.rss.vfmadd231ps %63, %85, %94 : (!x86.avx512reg<zmm12>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm12>
-// CHECK-NEXT:      %96 = x86.rss.vfmadd231ps %64, %86, %94 : (!x86.avx512reg<zmm13>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm13>
-// CHECK-NEXT:      %97 = x86.rss.vfmadd231ps %65, %87, %94 : (!x86.avx512reg<zmm14>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm14>
-// CHECK-NEXT:      %98 = x86.rss.vfmadd231ps %66, %88, %94 : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm15>
+// CHECK-NEXT:      %95 = x86.rss.vfmadd231ps %63, %94, %85 : (!x86.avx512reg<zmm12>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm12>
+// CHECK-NEXT:      %96 = x86.rss.vfmadd231ps %64, %94, %86 : (!x86.avx512reg<zmm13>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm13>
+// CHECK-NEXT:      %97 = x86.rss.vfmadd231ps %65, %94, %87 : (!x86.avx512reg<zmm14>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm14>
+// CHECK-NEXT:      %98 = x86.rss.vfmadd231ps %66, %94, %88 : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm15>
 // CHECK-NEXT:      %99 = x86.dm.vbroadcastss [%53 + 1024] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %100 = x86.rss.vfmadd231ps %67, %85, %99 : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm16>
-// CHECK-NEXT:      %101 = x86.rss.vfmadd231ps %68, %86, %99 : (!x86.avx512reg<zmm17>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm17>
-// CHECK-NEXT:      %102 = x86.rss.vfmadd231ps %69, %87, %99 : (!x86.avx512reg<zmm18>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm18>
-// CHECK-NEXT:      %103 = x86.rss.vfmadd231ps %70, %88, %99 : (!x86.avx512reg<zmm19>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm19>
+// CHECK-NEXT:      %100 = x86.rss.vfmadd231ps %67, %99, %85 : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm16>
+// CHECK-NEXT:      %101 = x86.rss.vfmadd231ps %68, %99, %86 : (!x86.avx512reg<zmm17>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm17>
+// CHECK-NEXT:      %102 = x86.rss.vfmadd231ps %69, %99, %87 : (!x86.avx512reg<zmm18>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm18>
+// CHECK-NEXT:      %103 = x86.rss.vfmadd231ps %70, %99, %88 : (!x86.avx512reg<zmm19>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm19>
 // CHECK-NEXT:      %104 = x86.dm.vbroadcastss [%53 + 1536] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %105 = x86.rss.vfmadd231ps %71, %85, %104 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm20>
-// CHECK-NEXT:      %106 = x86.rss.vfmadd231ps %72, %86, %104 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm21>
-// CHECK-NEXT:      %107 = x86.rss.vfmadd231ps %73, %87, %104 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm22>
-// CHECK-NEXT:      %108 = x86.rss.vfmadd231ps %74, %88, %104 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm23>
+// CHECK-NEXT:      %105 = x86.rss.vfmadd231ps %71, %104, %85 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm20>
+// CHECK-NEXT:      %106 = x86.rss.vfmadd231ps %72, %104, %86 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm21>
+// CHECK-NEXT:      %107 = x86.rss.vfmadd231ps %73, %104, %87 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm22>
+// CHECK-NEXT:      %108 = x86.rss.vfmadd231ps %74, %104, %88 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm23>
 // CHECK-NEXT:      %109 = x86.dm.vbroadcastss [%53 + 2048] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %110 = x86.rss.vfmadd231ps %75, %85, %109 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm24>
-// CHECK-NEXT:      %111 = x86.rss.vfmadd231ps %76, %86, %109 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm25>
-// CHECK-NEXT:      %112 = x86.rss.vfmadd231ps %77, %87, %109 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm26>
-// CHECK-NEXT:      %113 = x86.rss.vfmadd231ps %78, %88, %109 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm27>
+// CHECK-NEXT:      %110 = x86.rss.vfmadd231ps %75, %109, %85 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm24>
+// CHECK-NEXT:      %111 = x86.rss.vfmadd231ps %76, %109, %86 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm25>
+// CHECK-NEXT:      %112 = x86.rss.vfmadd231ps %77, %109, %87 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm26>
+// CHECK-NEXT:      %113 = x86.rss.vfmadd231ps %78, %109, %88 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm27>
 // CHECK-NEXT:      %114 = x86.dm.vbroadcastss [%53 + 2560] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
 // CHECK-NEXT:      %115 = x86.ri.add %53, 4 : (!x86.reg64<rsi>) -> !x86.reg64<rsi>
 // CHECK-NEXT:      %116 = x86.ri.add %52, 280 : (!x86.reg64<rdi>) -> !x86.reg64<rdi>
-// CHECK-NEXT:      %117 = x86.rss.vfmadd231ps %79, %85, %114 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm28>
-// CHECK-NEXT:      %118 = x86.rss.vfmadd231ps %80, %86, %114 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm29>
-// CHECK-NEXT:      %119 = x86.rss.vfmadd231ps %81, %87, %114 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm30>
-// CHECK-NEXT:      %120 = x86.rss.vfmadd231ps %82, %88, %114 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm31>
+// CHECK-NEXT:      %117 = x86.rss.vfmadd231ps %79, %114, %85 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm28>
+// CHECK-NEXT:      %118 = x86.rss.vfmadd231ps %80, %114, %86 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm29>
+// CHECK-NEXT:      %119 = x86.rss.vfmadd231ps %81, %114, %87 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm30>
+// CHECK-NEXT:      %120 = x86.rss.vfmadd231ps %82, %114, %88 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm31>
 // CHECK-NEXT:      %121 = x86.dm.vmovups [%116] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm1>
 // CHECK-NEXT:      %122 = x86.dm.vmovups [%116 + 64] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm2>
 // CHECK-NEXT:      %123 = x86.dm.vmovups [%116 + 128] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm3>
 // CHECK-NEXT:      %124 = x86.dm.vmovups [%116 + 192] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm4>
 // CHECK-NEXT:      %125 = x86.dm.vbroadcastss [%115] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %126 = x86.rss.vfmadd231ps %90, %121, %125 : (!x86.avx512reg<zmm8>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm8>
-// CHECK-NEXT:      %127 = x86.rss.vfmadd231ps %91, %122, %125 : (!x86.avx512reg<zmm9>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm9>
-// CHECK-NEXT:      %128 = x86.rss.vfmadd231ps %92, %123, %125 : (!x86.avx512reg<zmm10>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm10>
-// CHECK-NEXT:      %129 = x86.rss.vfmadd231ps %93, %124, %125 : (!x86.avx512reg<zmm11>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm11>
+// CHECK-NEXT:      %126 = x86.rss.vfmadd231ps %90, %125, %121 : (!x86.avx512reg<zmm8>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm8>
+// CHECK-NEXT:      %127 = x86.rss.vfmadd231ps %91, %125, %122 : (!x86.avx512reg<zmm9>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm9>
+// CHECK-NEXT:      %128 = x86.rss.vfmadd231ps %92, %125, %123 : (!x86.avx512reg<zmm10>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm10>
+// CHECK-NEXT:      %129 = x86.rss.vfmadd231ps %93, %125, %124 : (!x86.avx512reg<zmm11>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm11>
 // CHECK-NEXT:      %130 = x86.dm.vbroadcastss [%115 + 512] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %131 = x86.rss.vfmadd231ps %95, %121, %130 : (!x86.avx512reg<zmm12>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm12>
-// CHECK-NEXT:      %132 = x86.rss.vfmadd231ps %96, %122, %130 : (!x86.avx512reg<zmm13>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm13>
-// CHECK-NEXT:      %133 = x86.rss.vfmadd231ps %97, %123, %130 : (!x86.avx512reg<zmm14>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm14>
-// CHECK-NEXT:      %134 = x86.rss.vfmadd231ps %98, %124, %130 : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm15>
+// CHECK-NEXT:      %131 = x86.rss.vfmadd231ps %95, %130, %121 : (!x86.avx512reg<zmm12>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm12>
+// CHECK-NEXT:      %132 = x86.rss.vfmadd231ps %96, %130, %122 : (!x86.avx512reg<zmm13>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm13>
+// CHECK-NEXT:      %133 = x86.rss.vfmadd231ps %97, %130, %123 : (!x86.avx512reg<zmm14>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm14>
+// CHECK-NEXT:      %134 = x86.rss.vfmadd231ps %98, %130, %124 : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm15>
 // CHECK-NEXT:      %135 = x86.dm.vbroadcastss [%115 + 1024] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %136 = x86.rss.vfmadd231ps %100, %121, %135 : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm16>
-// CHECK-NEXT:      %137 = x86.rss.vfmadd231ps %101, %122, %135 : (!x86.avx512reg<zmm17>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm17>
-// CHECK-NEXT:      %138 = x86.rss.vfmadd231ps %102, %123, %135 : (!x86.avx512reg<zmm18>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm18>
-// CHECK-NEXT:      %139 = x86.rss.vfmadd231ps %103, %124, %135 : (!x86.avx512reg<zmm19>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm19>
+// CHECK-NEXT:      %136 = x86.rss.vfmadd231ps %100, %135, %121 : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm16>
+// CHECK-NEXT:      %137 = x86.rss.vfmadd231ps %101, %135, %122 : (!x86.avx512reg<zmm17>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm17>
+// CHECK-NEXT:      %138 = x86.rss.vfmadd231ps %102, %135, %123 : (!x86.avx512reg<zmm18>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm18>
+// CHECK-NEXT:      %139 = x86.rss.vfmadd231ps %103, %135, %124 : (!x86.avx512reg<zmm19>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm19>
 // CHECK-NEXT:      %140 = x86.dm.vbroadcastss [%115 + 1536] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %141 = x86.rss.vfmadd231ps %105, %121, %140 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm20>
-// CHECK-NEXT:      %142 = x86.rss.vfmadd231ps %106, %122, %140 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm21>
-// CHECK-NEXT:      %143 = x86.rss.vfmadd231ps %107, %123, %140 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm22>
-// CHECK-NEXT:      %144 = x86.rss.vfmadd231ps %108, %124, %140 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm23>
+// CHECK-NEXT:      %141 = x86.rss.vfmadd231ps %105, %140, %121 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm20>
+// CHECK-NEXT:      %142 = x86.rss.vfmadd231ps %106, %140, %122 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm21>
+// CHECK-NEXT:      %143 = x86.rss.vfmadd231ps %107, %140, %123 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm22>
+// CHECK-NEXT:      %144 = x86.rss.vfmadd231ps %108, %140, %124 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm23>
 // CHECK-NEXT:      %145 = x86.dm.vbroadcastss [%115 + 2048] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %146 = x86.rss.vfmadd231ps %110, %121, %145 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm24>
-// CHECK-NEXT:      %147 = x86.rss.vfmadd231ps %111, %122, %145 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm25>
-// CHECK-NEXT:      %148 = x86.rss.vfmadd231ps %112, %123, %145 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm26>
-// CHECK-NEXT:      %149 = x86.rss.vfmadd231ps %113, %124, %145 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm27>
+// CHECK-NEXT:      %146 = x86.rss.vfmadd231ps %110, %145, %121 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm24>
+// CHECK-NEXT:      %147 = x86.rss.vfmadd231ps %111, %145, %122 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm25>
+// CHECK-NEXT:      %148 = x86.rss.vfmadd231ps %112, %145, %123 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm26>
+// CHECK-NEXT:      %149 = x86.rss.vfmadd231ps %113, %145, %124 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm27>
 // CHECK-NEXT:      %150 = x86.dm.vbroadcastss [%115 + 2560] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
 // CHECK-NEXT:      %151 = x86.ri.add %115, 4 : (!x86.reg64<rsi>) -> !x86.reg64<rsi>
 // CHECK-NEXT:      %152 = x86.ri.add %116, 280 : (!x86.reg64<rdi>) -> !x86.reg64<rdi>
-// CHECK-NEXT:      %153 = x86.rss.vfmadd231ps %117, %121, %150 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm28>
-// CHECK-NEXT:      %154 = x86.rss.vfmadd231ps %118, %122, %150 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm29>
-// CHECK-NEXT:      %155 = x86.rss.vfmadd231ps %119, %123, %150 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm30>
-// CHECK-NEXT:      %156 = x86.rss.vfmadd231ps %120, %124, %150 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm31>
+// CHECK-NEXT:      %153 = x86.rss.vfmadd231ps %117, %150, %121 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm28>
+// CHECK-NEXT:      %154 = x86.rss.vfmadd231ps %118, %150, %122 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm29>
+// CHECK-NEXT:      %155 = x86.rss.vfmadd231ps %119, %150, %123 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm30>
+// CHECK-NEXT:      %156 = x86.rss.vfmadd231ps %120, %150, %124 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm31>
 // CHECK-NEXT:      %157 = x86.dm.vmovups [%152] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm1>
 // CHECK-NEXT:      %158 = x86.dm.vmovups [%152 + 64] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm2>
 // CHECK-NEXT:      %159 = x86.dm.vmovups [%152 + 128] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm3>
 // CHECK-NEXT:      %160 = x86.dm.vmovups [%152 + 192] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm4>
 // CHECK-NEXT:      %161 = x86.dm.vbroadcastss [%151] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %162 = x86.rss.vfmadd231ps %126, %157, %161 : (!x86.avx512reg<zmm8>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm8>
-// CHECK-NEXT:      %163 = x86.rss.vfmadd231ps %127, %158, %161 : (!x86.avx512reg<zmm9>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm9>
-// CHECK-NEXT:      %164 = x86.rss.vfmadd231ps %128, %159, %161 : (!x86.avx512reg<zmm10>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm10>
-// CHECK-NEXT:      %165 = x86.rss.vfmadd231ps %129, %160, %161 : (!x86.avx512reg<zmm11>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm11>
+// CHECK-NEXT:      %162 = x86.rss.vfmadd231ps %126, %161, %157 : (!x86.avx512reg<zmm8>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm8>
+// CHECK-NEXT:      %163 = x86.rss.vfmadd231ps %127, %161, %158 : (!x86.avx512reg<zmm9>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm9>
+// CHECK-NEXT:      %164 = x86.rss.vfmadd231ps %128, %161, %159 : (!x86.avx512reg<zmm10>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm10>
+// CHECK-NEXT:      %165 = x86.rss.vfmadd231ps %129, %161, %160 : (!x86.avx512reg<zmm11>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm11>
 // CHECK-NEXT:      %166 = x86.dm.vbroadcastss [%151 + 512] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %167 = x86.rss.vfmadd231ps %131, %157, %166 : (!x86.avx512reg<zmm12>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm12>
-// CHECK-NEXT:      %168 = x86.rss.vfmadd231ps %132, %158, %166 : (!x86.avx512reg<zmm13>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm13>
-// CHECK-NEXT:      %169 = x86.rss.vfmadd231ps %133, %159, %166 : (!x86.avx512reg<zmm14>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm14>
-// CHECK-NEXT:      %170 = x86.rss.vfmadd231ps %134, %160, %166 : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm15>
+// CHECK-NEXT:      %167 = x86.rss.vfmadd231ps %131, %166, %157 : (!x86.avx512reg<zmm12>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm12>
+// CHECK-NEXT:      %168 = x86.rss.vfmadd231ps %132, %166, %158 : (!x86.avx512reg<zmm13>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm13>
+// CHECK-NEXT:      %169 = x86.rss.vfmadd231ps %133, %166, %159 : (!x86.avx512reg<zmm14>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm14>
+// CHECK-NEXT:      %170 = x86.rss.vfmadd231ps %134, %166, %160 : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm15>
 // CHECK-NEXT:      %171 = x86.dm.vbroadcastss [%151 + 1024] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %172 = x86.rss.vfmadd231ps %136, %157, %171 : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm16>
-// CHECK-NEXT:      %173 = x86.rss.vfmadd231ps %137, %158, %171 : (!x86.avx512reg<zmm17>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm17>
-// CHECK-NEXT:      %174 = x86.rss.vfmadd231ps %138, %159, %171 : (!x86.avx512reg<zmm18>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm18>
-// CHECK-NEXT:      %175 = x86.rss.vfmadd231ps %139, %160, %171 : (!x86.avx512reg<zmm19>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm19>
+// CHECK-NEXT:      %172 = x86.rss.vfmadd231ps %136, %171, %157 : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm16>
+// CHECK-NEXT:      %173 = x86.rss.vfmadd231ps %137, %171, %158 : (!x86.avx512reg<zmm17>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm17>
+// CHECK-NEXT:      %174 = x86.rss.vfmadd231ps %138, %171, %159 : (!x86.avx512reg<zmm18>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm18>
+// CHECK-NEXT:      %175 = x86.rss.vfmadd231ps %139, %171, %160 : (!x86.avx512reg<zmm19>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm19>
 // CHECK-NEXT:      %176 = x86.dm.vbroadcastss [%151 + 1536] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %177 = x86.rss.vfmadd231ps %141, %157, %176 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm20>
-// CHECK-NEXT:      %178 = x86.rss.vfmadd231ps %142, %158, %176 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm21>
-// CHECK-NEXT:      %179 = x86.rss.vfmadd231ps %143, %159, %176 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm22>
-// CHECK-NEXT:      %180 = x86.rss.vfmadd231ps %144, %160, %176 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm23>
+// CHECK-NEXT:      %177 = x86.rss.vfmadd231ps %141, %176, %157 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm20>
+// CHECK-NEXT:      %178 = x86.rss.vfmadd231ps %142, %176, %158 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm21>
+// CHECK-NEXT:      %179 = x86.rss.vfmadd231ps %143, %176, %159 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm22>
+// CHECK-NEXT:      %180 = x86.rss.vfmadd231ps %144, %176, %160 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm23>
 // CHECK-NEXT:      %181 = x86.dm.vbroadcastss [%151 + 2048] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %182 = x86.rss.vfmadd231ps %146, %157, %181 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm24>
-// CHECK-NEXT:      %183 = x86.rss.vfmadd231ps %147, %158, %181 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm25>
-// CHECK-NEXT:      %184 = x86.rss.vfmadd231ps %148, %159, %181 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm26>
-// CHECK-NEXT:      %185 = x86.rss.vfmadd231ps %149, %160, %181 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm27>
+// CHECK-NEXT:      %182 = x86.rss.vfmadd231ps %146, %181, %157 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm24>
+// CHECK-NEXT:      %183 = x86.rss.vfmadd231ps %147, %181, %158 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm25>
+// CHECK-NEXT:      %184 = x86.rss.vfmadd231ps %148, %181, %159 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm26>
+// CHECK-NEXT:      %185 = x86.rss.vfmadd231ps %149, %181, %160 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm27>
 // CHECK-NEXT:      %186 = x86.dm.vbroadcastss [%151 + 2560] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
 // CHECK-NEXT:      %187 = x86.ri.add %151, 4 : (!x86.reg64<rsi>) -> !x86.reg64<rsi>
 // CHECK-NEXT:      %188 = x86.ri.add %152, 280 : (!x86.reg64<rdi>) -> !x86.reg64<rdi>
-// CHECK-NEXT:      %189 = x86.rss.vfmadd231ps %153, %157, %186 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm28>
-// CHECK-NEXT:      %190 = x86.rss.vfmadd231ps %154, %158, %186 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm29>
-// CHECK-NEXT:      %191 = x86.rss.vfmadd231ps %155, %159, %186 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm30>
-// CHECK-NEXT:      %192 = x86.rss.vfmadd231ps %156, %160, %186 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm31>
+// CHECK-NEXT:      %189 = x86.rss.vfmadd231ps %153, %186, %157 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm28>
+// CHECK-NEXT:      %190 = x86.rss.vfmadd231ps %154, %186, %158 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm29>
+// CHECK-NEXT:      %191 = x86.rss.vfmadd231ps %155, %186, %159 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm30>
+// CHECK-NEXT:      %192 = x86.rss.vfmadd231ps %156, %186, %160 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm31>
 // CHECK-NEXT:      %193 = x86.dm.vmovups [%188] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm1>
 // CHECK-NEXT:      %194 = x86.dm.vmovups [%188 + 64] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm2>
 // CHECK-NEXT:      %195 = x86.dm.vmovups [%188 + 128] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm3>
 // CHECK-NEXT:      %196 = x86.dm.vmovups [%188 + 192] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm4>
 // CHECK-NEXT:      %197 = x86.dm.vbroadcastss [%187] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %198 = x86.rss.vfmadd231ps %162, %193, %197 : (!x86.avx512reg<zmm8>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm8>
-// CHECK-NEXT:      %199 = x86.rss.vfmadd231ps %163, %194, %197 : (!x86.avx512reg<zmm9>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm9>
-// CHECK-NEXT:      %200 = x86.rss.vfmadd231ps %164, %195, %197 : (!x86.avx512reg<zmm10>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm10>
-// CHECK-NEXT:      %201 = x86.rss.vfmadd231ps %165, %196, %197 : (!x86.avx512reg<zmm11>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm11>
+// CHECK-NEXT:      %198 = x86.rss.vfmadd231ps %162, %197, %193 : (!x86.avx512reg<zmm8>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm8>
+// CHECK-NEXT:      %199 = x86.rss.vfmadd231ps %163, %197, %194 : (!x86.avx512reg<zmm9>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm9>
+// CHECK-NEXT:      %200 = x86.rss.vfmadd231ps %164, %197, %195 : (!x86.avx512reg<zmm10>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm10>
+// CHECK-NEXT:      %201 = x86.rss.vfmadd231ps %165, %197, %196 : (!x86.avx512reg<zmm11>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm11>
 // CHECK-NEXT:      %202 = x86.dm.vbroadcastss [%187 + 512] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %203 = x86.rss.vfmadd231ps %167, %193, %202 : (!x86.avx512reg<zmm12>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm12>
-// CHECK-NEXT:      %204 = x86.rss.vfmadd231ps %168, %194, %202 : (!x86.avx512reg<zmm13>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm13>
-// CHECK-NEXT:      %205 = x86.rss.vfmadd231ps %169, %195, %202 : (!x86.avx512reg<zmm14>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm14>
-// CHECK-NEXT:      %206 = x86.rss.vfmadd231ps %170, %196, %202 : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm15>
+// CHECK-NEXT:      %203 = x86.rss.vfmadd231ps %167, %202, %193 : (!x86.avx512reg<zmm12>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm12>
+// CHECK-NEXT:      %204 = x86.rss.vfmadd231ps %168, %202, %194 : (!x86.avx512reg<zmm13>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm13>
+// CHECK-NEXT:      %205 = x86.rss.vfmadd231ps %169, %202, %195 : (!x86.avx512reg<zmm14>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm14>
+// CHECK-NEXT:      %206 = x86.rss.vfmadd231ps %170, %202, %196 : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm15>
 // CHECK-NEXT:      %207 = x86.dm.vbroadcastss [%187 + 1024] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %208 = x86.rss.vfmadd231ps %172, %193, %207 : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm16>
-// CHECK-NEXT:      %209 = x86.rss.vfmadd231ps %173, %194, %207 : (!x86.avx512reg<zmm17>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm17>
-// CHECK-NEXT:      %210 = x86.rss.vfmadd231ps %174, %195, %207 : (!x86.avx512reg<zmm18>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm18>
-// CHECK-NEXT:      %211 = x86.rss.vfmadd231ps %175, %196, %207 : (!x86.avx512reg<zmm19>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm19>
+// CHECK-NEXT:      %208 = x86.rss.vfmadd231ps %172, %207, %193 : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm16>
+// CHECK-NEXT:      %209 = x86.rss.vfmadd231ps %173, %207, %194 : (!x86.avx512reg<zmm17>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm17>
+// CHECK-NEXT:      %210 = x86.rss.vfmadd231ps %174, %207, %195 : (!x86.avx512reg<zmm18>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm18>
+// CHECK-NEXT:      %211 = x86.rss.vfmadd231ps %175, %207, %196 : (!x86.avx512reg<zmm19>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm19>
 // CHECK-NEXT:      %212 = x86.dm.vbroadcastss [%187 + 1536] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %213 = x86.rss.vfmadd231ps %177, %193, %212 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm20>
-// CHECK-NEXT:      %214 = x86.rss.vfmadd231ps %178, %194, %212 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm21>
-// CHECK-NEXT:      %215 = x86.rss.vfmadd231ps %179, %195, %212 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm22>
-// CHECK-NEXT:      %216 = x86.rss.vfmadd231ps %180, %196, %212 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm23>
+// CHECK-NEXT:      %213 = x86.rss.vfmadd231ps %177, %212, %193 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm20>
+// CHECK-NEXT:      %214 = x86.rss.vfmadd231ps %178, %212, %194 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm21>
+// CHECK-NEXT:      %215 = x86.rss.vfmadd231ps %179, %212, %195 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm22>
+// CHECK-NEXT:      %216 = x86.rss.vfmadd231ps %180, %212, %196 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm23>
 // CHECK-NEXT:      %217 = x86.dm.vbroadcastss [%187 + 2048] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %218 = x86.rss.vfmadd231ps %182, %193, %217 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm24>
-// CHECK-NEXT:      %219 = x86.rss.vfmadd231ps %183, %194, %217 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm25>
-// CHECK-NEXT:      %220 = x86.rss.vfmadd231ps %184, %195, %217 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm26>
-// CHECK-NEXT:      %221 = x86.rss.vfmadd231ps %185, %196, %217 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm27>
+// CHECK-NEXT:      %218 = x86.rss.vfmadd231ps %182, %217, %193 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm24>
+// CHECK-NEXT:      %219 = x86.rss.vfmadd231ps %183, %217, %194 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm25>
+// CHECK-NEXT:      %220 = x86.rss.vfmadd231ps %184, %217, %195 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm26>
+// CHECK-NEXT:      %221 = x86.rss.vfmadd231ps %185, %217, %196 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm27>
 // CHECK-NEXT:      %222 = x86.dm.vbroadcastss [%187 + 2560] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
 // CHECK-NEXT:      %223 = x86.ri.add %187, 4 : (!x86.reg64<rsi>) -> !x86.reg64<rsi>
 // CHECK-NEXT:      %224 = x86.ri.add %188, 280 : (!x86.reg64<rdi>) -> !x86.reg64<rdi>
-// CHECK-NEXT:      %225 = x86.rss.vfmadd231ps %189, %193, %222 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm28>
-// CHECK-NEXT:      %226 = x86.rss.vfmadd231ps %190, %194, %222 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm29>
-// CHECK-NEXT:      %227 = x86.rss.vfmadd231ps %191, %195, %222 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm30>
-// CHECK-NEXT:      %228 = x86.rss.vfmadd231ps %192, %196, %222 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm31>
+// CHECK-NEXT:      %225 = x86.rss.vfmadd231ps %189, %222, %193 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm28>
+// CHECK-NEXT:      %226 = x86.rss.vfmadd231ps %190, %222, %194 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm29>
+// CHECK-NEXT:      %227 = x86.rss.vfmadd231ps %191, %222, %195 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm30>
+// CHECK-NEXT:      %228 = x86.rss.vfmadd231ps %192, %222, %196 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm31>
 // CHECK-NEXT:      %229 = x86.si.cmp %84, 128 : (!x86.reg64<r12>) -> !x86.rflags<rflags>
 // CHECK-NEXT:      x86.c.jl %229 : !x86.rflags<rflags>, ^bb3(%224 : !x86.reg64<rdi>, %223 : !x86.reg64<rsi>, %54 : !x86.reg64<rdx>, %55 : !x86.reg64<rbp>, %56 : !x86.reg64<rsp>, %57 : !x86.reg64<r11>, %58 : !x86.reg64<r10>, %198 : !x86.avx512reg<zmm8>, %199 : !x86.avx512reg<zmm9>, %200 : !x86.avx512reg<zmm10>, %201 : !x86.avx512reg<zmm11>, %203 : !x86.avx512reg<zmm12>, %204 : !x86.avx512reg<zmm13>, %205 : !x86.avx512reg<zmm14>, %206 : !x86.avx512reg<zmm15>, %208 : !x86.avx512reg<zmm16>, %209 : !x86.avx512reg<zmm17>, %210 : !x86.avx512reg<zmm18>, %211 : !x86.avx512reg<zmm19>, %213 : !x86.avx512reg<zmm20>, %214 : !x86.avx512reg<zmm21>, %215 : !x86.avx512reg<zmm22>, %216 : !x86.avx512reg<zmm23>, %218 : !x86.avx512reg<zmm24>, %219 : !x86.avx512reg<zmm25>, %220 : !x86.avx512reg<zmm26>, %221 : !x86.avx512reg<zmm27>, %225 : !x86.avx512reg<zmm28>, %226 : !x86.avx512reg<zmm29>, %227 : !x86.avx512reg<zmm30>, %228 : !x86.avx512reg<zmm31>, %84 : !x86.reg64<r12>), ^bb4(%224 : !x86.reg64<rdi>, %223 : !x86.reg64<rsi>, %54 : !x86.reg64<rdx>, %55 : !x86.reg64<rbp>, %56 : !x86.reg64<rsp>, %57 : !x86.reg64<r11>, %58 : !x86.reg64<r10>, %198 : !x86.avx512reg<zmm8>, %199 : !x86.avx512reg<zmm9>, %200 : !x86.avx512reg<zmm10>, %201 : !x86.avx512reg<zmm11>, %203 : !x86.avx512reg<zmm12>, %204 : !x86.avx512reg<zmm13>, %205 : !x86.avx512reg<zmm14>, %206 : !x86.avx512reg<zmm15>, %208 : !x86.avx512reg<zmm16>, %209 : !x86.avx512reg<zmm17>, %210 : !x86.avx512reg<zmm18>, %211 : !x86.avx512reg<zmm19>, %213 : !x86.avx512reg<zmm20>, %214 : !x86.avx512reg<zmm21>, %215 : !x86.avx512reg<zmm22>, %216 : !x86.avx512reg<zmm23>, %218 : !x86.avx512reg<zmm24>, %219 : !x86.avx512reg<zmm25>, %220 : !x86.avx512reg<zmm26>, %221 : !x86.avx512reg<zmm27>, %225 : !x86.avx512reg<zmm28>, %226 : !x86.avx512reg<zmm29>, %227 : !x86.avx512reg<zmm30>, %228 : !x86.avx512reg<zmm31>, %84 : !x86.reg64<r12>)
 // CHECK-NEXT:    ^bb4(%230: !x86.reg64<rdi>, %231: !x86.reg64<rsi>, %232: !x86.reg64<rdx>, %233: !x86.reg64<rbp>, %234: !x86.reg64<rsp>, %235: !x86.reg64<r11>, %236: !x86.reg64<r10>, %237: !x86.avx512reg<zmm8>, %238: !x86.avx512reg<zmm9>, %239: !x86.avx512reg<zmm10>, %240: !x86.avx512reg<zmm11>, %241: !x86.avx512reg<zmm12>, %242: !x86.avx512reg<zmm13>, %243: !x86.avx512reg<zmm14>, %244: !x86.avx512reg<zmm15>, %245: !x86.avx512reg<zmm16>, %246: !x86.avx512reg<zmm17>, %247: !x86.avx512reg<zmm18>, %248: !x86.avx512reg<zmm19>, %249: !x86.avx512reg<zmm20>, %250: !x86.avx512reg<zmm21>, %251: !x86.avx512reg<zmm22>, %252: !x86.avx512reg<zmm23>, %253: !x86.avx512reg<zmm24>, %254: !x86.avx512reg<zmm25>, %255: !x86.avx512reg<zmm26>, %256: !x86.avx512reg<zmm27>, %257: !x86.avx512reg<zmm28>, %258: !x86.avx512reg<zmm29>, %259: !x86.avx512reg<zmm30>, %260: !x86.avx512reg<zmm31>, %261: !x86.reg64<r12>):
@@ -868,12 +868,12 @@
 // CHECK-NEXT:      %347 = x86.rsm.vfmadd231ps %333, %335, [%293 + 2060] {broadcast} : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm1>, !x86.reg64<rsi>) -> !x86.avx512reg<zmm24>
 // CHECK-NEXT:      %348 = x86.rsm.vfmadd231ps %334, %335, [%293 + 2572] {broadcast} : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm1>, !x86.reg64<rsi>) -> !x86.avx512reg<zmm25>
 // CHECK-NEXT:      %349 = x86.ri.add %293, 16 : (!x86.reg64<rsi>) -> !x86.reg64<rsi>
-// CHECK-NEXT:      %350 = x86.dss.vaddps %343, %336 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm26>) -> !x86.avx512reg<zmm26>
-// CHECK-NEXT:      %351 = x86.dss.vaddps %344, %337 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm27>) -> !x86.avx512reg<zmm27>
-// CHECK-NEXT:      %352 = x86.dss.vaddps %345, %338 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm28>) -> !x86.avx512reg<zmm28>
-// CHECK-NEXT:      %353 = x86.dss.vaddps %346, %339 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm29>) -> !x86.avx512reg<zmm29>
-// CHECK-NEXT:      %354 = x86.dss.vaddps %347, %340 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm30>) -> !x86.avx512reg<zmm30>
-// CHECK-NEXT:      %355 = x86.dss.vaddps %348, %341 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm31>) -> !x86.avx512reg<zmm31>
+// CHECK-NEXT:      %350 = x86.dss.vaddps %336, %343 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm20>) -> !x86.avx512reg<zmm26>
+// CHECK-NEXT:      %351 = x86.dss.vaddps %337, %344 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm21>) -> !x86.avx512reg<zmm27>
+// CHECK-NEXT:      %352 = x86.dss.vaddps %338, %345 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm22>) -> !x86.avx512reg<zmm28>
+// CHECK-NEXT:      %353 = x86.dss.vaddps %339, %346 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm23>) -> !x86.avx512reg<zmm29>
+// CHECK-NEXT:      %354 = x86.dss.vaddps %340, %347 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm24>) -> !x86.avx512reg<zmm30>
+// CHECK-NEXT:      %355 = x86.dss.vaddps %341, %348 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm25>) -> !x86.avx512reg<zmm31>
 // CHECK-NEXT:      %356 = x86.si.cmp %307, 128 : (!x86.reg64<r12>) -> !x86.rflags<rflags>
 // CHECK-NEXT:      x86.c.jl %356 : !x86.rflags<rflags>, ^bb7(%342 : !x86.reg64<rdi>, %349 : !x86.reg64<rsi>, %294 : !x86.reg64<rdx>, %295 : !x86.reg64<rbp>, %296 : !x86.reg64<rsp>, %297 : !x86.reg64<r11>, %298 : !x86.reg64<r10>, %299 : !x86.avx512maskreg<k1>, %350 : !x86.avx512reg<zmm26>, %351 : !x86.avx512reg<zmm27>, %352 : !x86.avx512reg<zmm28>, %353 : !x86.avx512reg<zmm29>, %354 : !x86.avx512reg<zmm30>, %355 : !x86.avx512reg<zmm31>, %307 : !x86.reg64<r12>), ^bb8(%342 : !x86.reg64<rdi>, %349 : !x86.reg64<rsi>, %294 : !x86.reg64<rdx>, %295 : !x86.reg64<rbp>, %296 : !x86.reg64<rsp>, %297 : !x86.reg64<r11>, %298 : !x86.reg64<r10>, %299 : !x86.avx512maskreg<k1>, %350 : !x86.avx512reg<zmm26>, %351 : !x86.avx512reg<zmm27>, %352 : !x86.avx512reg<zmm28>, %353 : !x86.avx512reg<zmm29>, %354 : !x86.avx512reg<zmm30>, %355 : !x86.avx512reg<zmm31>, %307 : !x86.reg64<r12>)
 // CHECK-NEXT:    ^bb8(%357: !x86.reg64<rdi>, %358: !x86.reg64<rsi>, %359: !x86.reg64<rdx>, %360: !x86.reg64<rbp>, %361: !x86.reg64<rsp>, %362: !x86.reg64<r11>, %363: !x86.reg64<r10>, %364: !x86.avx512maskreg<k1>, %365: !x86.avx512reg<zmm26>, %366: !x86.avx512reg<zmm27>, %367: !x86.avx512reg<zmm28>, %368: !x86.avx512reg<zmm29>, %369: !x86.avx512reg<zmm30>, %370: !x86.avx512reg<zmm31>, %371: !x86.reg64<r12>):
@@ -935,125 +935,125 @@
 // CHECK-NEXT:      %463 = x86.dm.vmovups [%432 + 128] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm3>
 // CHECK-NEXT:      %464 = x86.dm.vmovups [%432 + 192] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm4>
 // CHECK-NEXT:      %465 = x86.dm.vbroadcastss [%433] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %466 = x86.rss.vfmadd231ps %439, %461, %465 : (!x86.avx512reg<zmm12>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm12>
-// CHECK-NEXT:      %467 = x86.rss.vfmadd231ps %440, %462, %465 : (!x86.avx512reg<zmm13>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm13>
-// CHECK-NEXT:      %468 = x86.rss.vfmadd231ps %441, %463, %465 : (!x86.avx512reg<zmm14>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm14>
-// CHECK-NEXT:      %469 = x86.rss.vfmadd231ps %442, %464, %465 : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm15>
+// CHECK-NEXT:      %466 = x86.rss.vfmadd231ps %439, %465, %461 : (!x86.avx512reg<zmm12>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm12>
+// CHECK-NEXT:      %467 = x86.rss.vfmadd231ps %440, %465, %462 : (!x86.avx512reg<zmm13>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm13>
+// CHECK-NEXT:      %468 = x86.rss.vfmadd231ps %441, %465, %463 : (!x86.avx512reg<zmm14>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm14>
+// CHECK-NEXT:      %469 = x86.rss.vfmadd231ps %442, %465, %464 : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm15>
 // CHECK-NEXT:      %470 = x86.dm.vbroadcastss [%433 + 512] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %471 = x86.rss.vfmadd231ps %443, %461, %470 : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm16>
-// CHECK-NEXT:      %472 = x86.rss.vfmadd231ps %444, %462, %470 : (!x86.avx512reg<zmm17>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm17>
-// CHECK-NEXT:      %473 = x86.rss.vfmadd231ps %445, %463, %470 : (!x86.avx512reg<zmm18>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm18>
-// CHECK-NEXT:      %474 = x86.rss.vfmadd231ps %446, %464, %470 : (!x86.avx512reg<zmm19>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm19>
+// CHECK-NEXT:      %471 = x86.rss.vfmadd231ps %443, %470, %461 : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm16>
+// CHECK-NEXT:      %472 = x86.rss.vfmadd231ps %444, %470, %462 : (!x86.avx512reg<zmm17>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm17>
+// CHECK-NEXT:      %473 = x86.rss.vfmadd231ps %445, %470, %463 : (!x86.avx512reg<zmm18>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm18>
+// CHECK-NEXT:      %474 = x86.rss.vfmadd231ps %446, %470, %464 : (!x86.avx512reg<zmm19>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm19>
 // CHECK-NEXT:      %475 = x86.dm.vbroadcastss [%433 + 1024] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %476 = x86.rss.vfmadd231ps %447, %461, %475 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm20>
-// CHECK-NEXT:      %477 = x86.rss.vfmadd231ps %448, %462, %475 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm21>
-// CHECK-NEXT:      %478 = x86.rss.vfmadd231ps %449, %463, %475 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm22>
-// CHECK-NEXT:      %479 = x86.rss.vfmadd231ps %450, %464, %475 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm23>
+// CHECK-NEXT:      %476 = x86.rss.vfmadd231ps %447, %475, %461 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm20>
+// CHECK-NEXT:      %477 = x86.rss.vfmadd231ps %448, %475, %462 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm21>
+// CHECK-NEXT:      %478 = x86.rss.vfmadd231ps %449, %475, %463 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm22>
+// CHECK-NEXT:      %479 = x86.rss.vfmadd231ps %450, %475, %464 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm23>
 // CHECK-NEXT:      %480 = x86.dm.vbroadcastss [%433 + 1536] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %481 = x86.rss.vfmadd231ps %451, %461, %480 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm24>
-// CHECK-NEXT:      %482 = x86.rss.vfmadd231ps %452, %462, %480 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm25>
-// CHECK-NEXT:      %483 = x86.rss.vfmadd231ps %453, %463, %480 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm26>
-// CHECK-NEXT:      %484 = x86.rss.vfmadd231ps %454, %464, %480 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm27>
+// CHECK-NEXT:      %481 = x86.rss.vfmadd231ps %451, %480, %461 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm24>
+// CHECK-NEXT:      %482 = x86.rss.vfmadd231ps %452, %480, %462 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm25>
+// CHECK-NEXT:      %483 = x86.rss.vfmadd231ps %453, %480, %463 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm26>
+// CHECK-NEXT:      %484 = x86.rss.vfmadd231ps %454, %480, %464 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm27>
 // CHECK-NEXT:      %485 = x86.dm.vbroadcastss [%433 + 2048] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
 // CHECK-NEXT:      %486 = x86.ri.add %433, 4 : (!x86.reg64<rsi>) -> !x86.reg64<rsi>
 // CHECK-NEXT:      %487 = x86.ri.add %432, 280 : (!x86.reg64<rdi>) -> !x86.reg64<rdi>
-// CHECK-NEXT:      %488 = x86.rss.vfmadd231ps %455, %461, %485 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm28>
-// CHECK-NEXT:      %489 = x86.rss.vfmadd231ps %456, %462, %485 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm29>
-// CHECK-NEXT:      %490 = x86.rss.vfmadd231ps %457, %463, %485 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm30>
-// CHECK-NEXT:      %491 = x86.rss.vfmadd231ps %458, %464, %485 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm31>
+// CHECK-NEXT:      %488 = x86.rss.vfmadd231ps %455, %485, %461 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm28>
+// CHECK-NEXT:      %489 = x86.rss.vfmadd231ps %456, %485, %462 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm29>
+// CHECK-NEXT:      %490 = x86.rss.vfmadd231ps %457, %485, %463 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm30>
+// CHECK-NEXT:      %491 = x86.rss.vfmadd231ps %458, %485, %464 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm31>
 // CHECK-NEXT:      %492 = x86.dm.vmovups [%487] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm1>
 // CHECK-NEXT:      %493 = x86.dm.vmovups [%487 + 64] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm2>
 // CHECK-NEXT:      %494 = x86.dm.vmovups [%487 + 128] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm3>
 // CHECK-NEXT:      %495 = x86.dm.vmovups [%487 + 192] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm4>
 // CHECK-NEXT:      %496 = x86.dm.vbroadcastss [%486] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %497 = x86.rss.vfmadd231ps %466, %492, %496 : (!x86.avx512reg<zmm12>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm12>
-// CHECK-NEXT:      %498 = x86.rss.vfmadd231ps %467, %493, %496 : (!x86.avx512reg<zmm13>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm13>
-// CHECK-NEXT:      %499 = x86.rss.vfmadd231ps %468, %494, %496 : (!x86.avx512reg<zmm14>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm14>
-// CHECK-NEXT:      %500 = x86.rss.vfmadd231ps %469, %495, %496 : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm15>
+// CHECK-NEXT:      %497 = x86.rss.vfmadd231ps %466, %496, %492 : (!x86.avx512reg<zmm12>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm12>
+// CHECK-NEXT:      %498 = x86.rss.vfmadd231ps %467, %496, %493 : (!x86.avx512reg<zmm13>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm13>
+// CHECK-NEXT:      %499 = x86.rss.vfmadd231ps %468, %496, %494 : (!x86.avx512reg<zmm14>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm14>
+// CHECK-NEXT:      %500 = x86.rss.vfmadd231ps %469, %496, %495 : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm15>
 // CHECK-NEXT:      %501 = x86.dm.vbroadcastss [%486 + 512] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %502 = x86.rss.vfmadd231ps %471, %492, %501 : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm16>
-// CHECK-NEXT:      %503 = x86.rss.vfmadd231ps %472, %493, %501 : (!x86.avx512reg<zmm17>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm17>
-// CHECK-NEXT:      %504 = x86.rss.vfmadd231ps %473, %494, %501 : (!x86.avx512reg<zmm18>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm18>
-// CHECK-NEXT:      %505 = x86.rss.vfmadd231ps %474, %495, %501 : (!x86.avx512reg<zmm19>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm19>
+// CHECK-NEXT:      %502 = x86.rss.vfmadd231ps %471, %501, %492 : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm16>
+// CHECK-NEXT:      %503 = x86.rss.vfmadd231ps %472, %501, %493 : (!x86.avx512reg<zmm17>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm17>
+// CHECK-NEXT:      %504 = x86.rss.vfmadd231ps %473, %501, %494 : (!x86.avx512reg<zmm18>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm18>
+// CHECK-NEXT:      %505 = x86.rss.vfmadd231ps %474, %501, %495 : (!x86.avx512reg<zmm19>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm19>
 // CHECK-NEXT:      %506 = x86.dm.vbroadcastss [%486 + 1024] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %507 = x86.rss.vfmadd231ps %476, %492, %506 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm20>
-// CHECK-NEXT:      %508 = x86.rss.vfmadd231ps %477, %493, %506 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm21>
-// CHECK-NEXT:      %509 = x86.rss.vfmadd231ps %478, %494, %506 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm22>
-// CHECK-NEXT:      %510 = x86.rss.vfmadd231ps %479, %495, %506 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm23>
+// CHECK-NEXT:      %507 = x86.rss.vfmadd231ps %476, %506, %492 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm20>
+// CHECK-NEXT:      %508 = x86.rss.vfmadd231ps %477, %506, %493 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm21>
+// CHECK-NEXT:      %509 = x86.rss.vfmadd231ps %478, %506, %494 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm22>
+// CHECK-NEXT:      %510 = x86.rss.vfmadd231ps %479, %506, %495 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm23>
 // CHECK-NEXT:      %511 = x86.dm.vbroadcastss [%486 + 1536] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %512 = x86.rss.vfmadd231ps %481, %492, %511 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm24>
-// CHECK-NEXT:      %513 = x86.rss.vfmadd231ps %482, %493, %511 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm25>
-// CHECK-NEXT:      %514 = x86.rss.vfmadd231ps %483, %494, %511 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm26>
-// CHECK-NEXT:      %515 = x86.rss.vfmadd231ps %484, %495, %511 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm27>
+// CHECK-NEXT:      %512 = x86.rss.vfmadd231ps %481, %511, %492 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm24>
+// CHECK-NEXT:      %513 = x86.rss.vfmadd231ps %482, %511, %493 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm25>
+// CHECK-NEXT:      %514 = x86.rss.vfmadd231ps %483, %511, %494 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm26>
+// CHECK-NEXT:      %515 = x86.rss.vfmadd231ps %484, %511, %495 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm27>
 // CHECK-NEXT:      %516 = x86.dm.vbroadcastss [%486 + 2048] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
 // CHECK-NEXT:      %517 = x86.ri.add %486, 4 : (!x86.reg64<rsi>) -> !x86.reg64<rsi>
 // CHECK-NEXT:      %518 = x86.ri.add %487, 280 : (!x86.reg64<rdi>) -> !x86.reg64<rdi>
-// CHECK-NEXT:      %519 = x86.rss.vfmadd231ps %488, %492, %516 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm28>
-// CHECK-NEXT:      %520 = x86.rss.vfmadd231ps %489, %493, %516 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm29>
-// CHECK-NEXT:      %521 = x86.rss.vfmadd231ps %490, %494, %516 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm30>
-// CHECK-NEXT:      %522 = x86.rss.vfmadd231ps %491, %495, %516 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm31>
+// CHECK-NEXT:      %519 = x86.rss.vfmadd231ps %488, %516, %492 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm28>
+// CHECK-NEXT:      %520 = x86.rss.vfmadd231ps %489, %516, %493 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm29>
+// CHECK-NEXT:      %521 = x86.rss.vfmadd231ps %490, %516, %494 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm30>
+// CHECK-NEXT:      %522 = x86.rss.vfmadd231ps %491, %516, %495 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm31>
 // CHECK-NEXT:      %523 = x86.dm.vmovups [%518] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm1>
 // CHECK-NEXT:      %524 = x86.dm.vmovups [%518 + 64] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm2>
 // CHECK-NEXT:      %525 = x86.dm.vmovups [%518 + 128] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm3>
 // CHECK-NEXT:      %526 = x86.dm.vmovups [%518 + 192] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm4>
 // CHECK-NEXT:      %527 = x86.dm.vbroadcastss [%517] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %528 = x86.rss.vfmadd231ps %497, %523, %527 : (!x86.avx512reg<zmm12>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm12>
-// CHECK-NEXT:      %529 = x86.rss.vfmadd231ps %498, %524, %527 : (!x86.avx512reg<zmm13>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm13>
-// CHECK-NEXT:      %530 = x86.rss.vfmadd231ps %499, %525, %527 : (!x86.avx512reg<zmm14>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm14>
-// CHECK-NEXT:      %531 = x86.rss.vfmadd231ps %500, %526, %527 : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm15>
+// CHECK-NEXT:      %528 = x86.rss.vfmadd231ps %497, %527, %523 : (!x86.avx512reg<zmm12>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm12>
+// CHECK-NEXT:      %529 = x86.rss.vfmadd231ps %498, %527, %524 : (!x86.avx512reg<zmm13>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm13>
+// CHECK-NEXT:      %530 = x86.rss.vfmadd231ps %499, %527, %525 : (!x86.avx512reg<zmm14>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm14>
+// CHECK-NEXT:      %531 = x86.rss.vfmadd231ps %500, %527, %526 : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm15>
 // CHECK-NEXT:      %532 = x86.dm.vbroadcastss [%517 + 512] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %533 = x86.rss.vfmadd231ps %502, %523, %532 : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm16>
-// CHECK-NEXT:      %534 = x86.rss.vfmadd231ps %503, %524, %532 : (!x86.avx512reg<zmm17>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm17>
-// CHECK-NEXT:      %535 = x86.rss.vfmadd231ps %504, %525, %532 : (!x86.avx512reg<zmm18>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm18>
-// CHECK-NEXT:      %536 = x86.rss.vfmadd231ps %505, %526, %532 : (!x86.avx512reg<zmm19>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm19>
+// CHECK-NEXT:      %533 = x86.rss.vfmadd231ps %502, %532, %523 : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm16>
+// CHECK-NEXT:      %534 = x86.rss.vfmadd231ps %503, %532, %524 : (!x86.avx512reg<zmm17>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm17>
+// CHECK-NEXT:      %535 = x86.rss.vfmadd231ps %504, %532, %525 : (!x86.avx512reg<zmm18>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm18>
+// CHECK-NEXT:      %536 = x86.rss.vfmadd231ps %505, %532, %526 : (!x86.avx512reg<zmm19>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm19>
 // CHECK-NEXT:      %537 = x86.dm.vbroadcastss [%517 + 1024] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %538 = x86.rss.vfmadd231ps %507, %523, %537 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm20>
-// CHECK-NEXT:      %539 = x86.rss.vfmadd231ps %508, %524, %537 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm21>
-// CHECK-NEXT:      %540 = x86.rss.vfmadd231ps %509, %525, %537 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm22>
-// CHECK-NEXT:      %541 = x86.rss.vfmadd231ps %510, %526, %537 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm23>
+// CHECK-NEXT:      %538 = x86.rss.vfmadd231ps %507, %537, %523 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm20>
+// CHECK-NEXT:      %539 = x86.rss.vfmadd231ps %508, %537, %524 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm21>
+// CHECK-NEXT:      %540 = x86.rss.vfmadd231ps %509, %537, %525 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm22>
+// CHECK-NEXT:      %541 = x86.rss.vfmadd231ps %510, %537, %526 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm23>
 // CHECK-NEXT:      %542 = x86.dm.vbroadcastss [%517 + 1536] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %543 = x86.rss.vfmadd231ps %512, %523, %542 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm24>
-// CHECK-NEXT:      %544 = x86.rss.vfmadd231ps %513, %524, %542 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm25>
-// CHECK-NEXT:      %545 = x86.rss.vfmadd231ps %514, %525, %542 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm26>
-// CHECK-NEXT:      %546 = x86.rss.vfmadd231ps %515, %526, %542 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm27>
+// CHECK-NEXT:      %543 = x86.rss.vfmadd231ps %512, %542, %523 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm24>
+// CHECK-NEXT:      %544 = x86.rss.vfmadd231ps %513, %542, %524 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm25>
+// CHECK-NEXT:      %545 = x86.rss.vfmadd231ps %514, %542, %525 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm26>
+// CHECK-NEXT:      %546 = x86.rss.vfmadd231ps %515, %542, %526 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm27>
 // CHECK-NEXT:      %547 = x86.dm.vbroadcastss [%517 + 2048] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
 // CHECK-NEXT:      %548 = x86.ri.add %517, 4 : (!x86.reg64<rsi>) -> !x86.reg64<rsi>
 // CHECK-NEXT:      %549 = x86.ri.add %518, 280 : (!x86.reg64<rdi>) -> !x86.reg64<rdi>
-// CHECK-NEXT:      %550 = x86.rss.vfmadd231ps %519, %523, %547 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm28>
-// CHECK-NEXT:      %551 = x86.rss.vfmadd231ps %520, %524, %547 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm29>
-// CHECK-NEXT:      %552 = x86.rss.vfmadd231ps %521, %525, %547 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm30>
-// CHECK-NEXT:      %553 = x86.rss.vfmadd231ps %522, %526, %547 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm31>
+// CHECK-NEXT:      %550 = x86.rss.vfmadd231ps %519, %547, %523 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm28>
+// CHECK-NEXT:      %551 = x86.rss.vfmadd231ps %520, %547, %524 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm29>
+// CHECK-NEXT:      %552 = x86.rss.vfmadd231ps %521, %547, %525 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm30>
+// CHECK-NEXT:      %553 = x86.rss.vfmadd231ps %522, %547, %526 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm31>
 // CHECK-NEXT:      %554 = x86.dm.vmovups [%549] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm1>
 // CHECK-NEXT:      %555 = x86.dm.vmovups [%549 + 64] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm2>
 // CHECK-NEXT:      %556 = x86.dm.vmovups [%549 + 128] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm3>
 // CHECK-NEXT:      %557 = x86.dm.vmovups [%549 + 192] : (!x86.reg64<rdi>) -> !x86.avx512reg<zmm4>
 // CHECK-NEXT:      %558 = x86.dm.vbroadcastss [%548] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %559 = x86.rss.vfmadd231ps %528, %554, %558 : (!x86.avx512reg<zmm12>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm12>
-// CHECK-NEXT:      %560 = x86.rss.vfmadd231ps %529, %555, %558 : (!x86.avx512reg<zmm13>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm13>
-// CHECK-NEXT:      %561 = x86.rss.vfmadd231ps %530, %556, %558 : (!x86.avx512reg<zmm14>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm14>
-// CHECK-NEXT:      %562 = x86.rss.vfmadd231ps %531, %557, %558 : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm15>
+// CHECK-NEXT:      %559 = x86.rss.vfmadd231ps %528, %558, %554 : (!x86.avx512reg<zmm12>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm12>
+// CHECK-NEXT:      %560 = x86.rss.vfmadd231ps %529, %558, %555 : (!x86.avx512reg<zmm13>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm13>
+// CHECK-NEXT:      %561 = x86.rss.vfmadd231ps %530, %558, %556 : (!x86.avx512reg<zmm14>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm14>
+// CHECK-NEXT:      %562 = x86.rss.vfmadd231ps %531, %558, %557 : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm15>
 // CHECK-NEXT:      %563 = x86.dm.vbroadcastss [%548 + 512] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %564 = x86.rss.vfmadd231ps %533, %554, %563 : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm16>
-// CHECK-NEXT:      %565 = x86.rss.vfmadd231ps %534, %555, %563 : (!x86.avx512reg<zmm17>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm17>
-// CHECK-NEXT:      %566 = x86.rss.vfmadd231ps %535, %556, %563 : (!x86.avx512reg<zmm18>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm18>
-// CHECK-NEXT:      %567 = x86.rss.vfmadd231ps %536, %557, %563 : (!x86.avx512reg<zmm19>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm19>
+// CHECK-NEXT:      %564 = x86.rss.vfmadd231ps %533, %563, %554 : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm16>
+// CHECK-NEXT:      %565 = x86.rss.vfmadd231ps %534, %563, %555 : (!x86.avx512reg<zmm17>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm17>
+// CHECK-NEXT:      %566 = x86.rss.vfmadd231ps %535, %563, %556 : (!x86.avx512reg<zmm18>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm18>
+// CHECK-NEXT:      %567 = x86.rss.vfmadd231ps %536, %563, %557 : (!x86.avx512reg<zmm19>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm19>
 // CHECK-NEXT:      %568 = x86.dm.vbroadcastss [%548 + 1024] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %569 = x86.rss.vfmadd231ps %538, %554, %568 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm20>
-// CHECK-NEXT:      %570 = x86.rss.vfmadd231ps %539, %555, %568 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm21>
-// CHECK-NEXT:      %571 = x86.rss.vfmadd231ps %540, %556, %568 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm22>
-// CHECK-NEXT:      %572 = x86.rss.vfmadd231ps %541, %557, %568 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm23>
+// CHECK-NEXT:      %569 = x86.rss.vfmadd231ps %538, %568, %554 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm20>
+// CHECK-NEXT:      %570 = x86.rss.vfmadd231ps %539, %568, %555 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm21>
+// CHECK-NEXT:      %571 = x86.rss.vfmadd231ps %540, %568, %556 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm22>
+// CHECK-NEXT:      %572 = x86.rss.vfmadd231ps %541, %568, %557 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm23>
 // CHECK-NEXT:      %573 = x86.dm.vbroadcastss [%548 + 1536] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
-// CHECK-NEXT:      %574 = x86.rss.vfmadd231ps %543, %554, %573 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm24>
-// CHECK-NEXT:      %575 = x86.rss.vfmadd231ps %544, %555, %573 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm25>
-// CHECK-NEXT:      %576 = x86.rss.vfmadd231ps %545, %556, %573 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm26>
-// CHECK-NEXT:      %577 = x86.rss.vfmadd231ps %546, %557, %573 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm27>
+// CHECK-NEXT:      %574 = x86.rss.vfmadd231ps %543, %573, %554 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm24>
+// CHECK-NEXT:      %575 = x86.rss.vfmadd231ps %544, %573, %555 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm25>
+// CHECK-NEXT:      %576 = x86.rss.vfmadd231ps %545, %573, %556 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm26>
+// CHECK-NEXT:      %577 = x86.rss.vfmadd231ps %546, %573, %557 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm27>
 // CHECK-NEXT:      %578 = x86.dm.vbroadcastss [%548 + 2048] : (!x86.reg64<rsi>) -> !x86.avx512reg<zmm0>
 // CHECK-NEXT:      %579 = x86.ri.add %548, 4 : (!x86.reg64<rsi>) -> !x86.reg64<rsi>
 // CHECK-NEXT:      %580 = x86.ri.add %549, 280 : (!x86.reg64<rdi>) -> !x86.reg64<rdi>
-// CHECK-NEXT:      %581 = x86.rss.vfmadd231ps %550, %554, %578 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm1>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm28>
-// CHECK-NEXT:      %582 = x86.rss.vfmadd231ps %551, %555, %578 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm2>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm29>
-// CHECK-NEXT:      %583 = x86.rss.vfmadd231ps %552, %556, %578 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm3>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm30>
-// CHECK-NEXT:      %584 = x86.rss.vfmadd231ps %553, %557, %578 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm4>, !x86.avx512reg<zmm0>) -> !x86.avx512reg<zmm31>
+// CHECK-NEXT:      %581 = x86.rss.vfmadd231ps %550, %578, %554 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm1>) -> !x86.avx512reg<zmm28>
+// CHECK-NEXT:      %582 = x86.rss.vfmadd231ps %551, %578, %555 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm2>) -> !x86.avx512reg<zmm29>
+// CHECK-NEXT:      %583 = x86.rss.vfmadd231ps %552, %578, %556 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm3>) -> !x86.avx512reg<zmm30>
+// CHECK-NEXT:      %584 = x86.rss.vfmadd231ps %553, %578, %557 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm0>, !x86.avx512reg<zmm4>) -> !x86.avx512reg<zmm31>
 // CHECK-NEXT:      %585 = x86.si.cmp %460, 128 : (!x86.reg64<r12>) -> !x86.rflags<rflags>
 // CHECK-NEXT:      x86.c.jl %585 : !x86.rflags<rflags>, ^bb13(%580 : !x86.reg64<rdi>, %579 : !x86.reg64<rsi>, %434 : !x86.reg64<rdx>, %435 : !x86.reg64<rbp>, %436 : !x86.reg64<rsp>, %437 : !x86.reg64<r11>, %438 : !x86.reg64<r10>, %559 : !x86.avx512reg<zmm12>, %560 : !x86.avx512reg<zmm13>, %561 : !x86.avx512reg<zmm14>, %562 : !x86.avx512reg<zmm15>, %564 : !x86.avx512reg<zmm16>, %565 : !x86.avx512reg<zmm17>, %566 : !x86.avx512reg<zmm18>, %567 : !x86.avx512reg<zmm19>, %569 : !x86.avx512reg<zmm20>, %570 : !x86.avx512reg<zmm21>, %571 : !x86.avx512reg<zmm22>, %572 : !x86.avx512reg<zmm23>, %574 : !x86.avx512reg<zmm24>, %575 : !x86.avx512reg<zmm25>, %576 : !x86.avx512reg<zmm26>, %577 : !x86.avx512reg<zmm27>, %581 : !x86.avx512reg<zmm28>, %582 : !x86.avx512reg<zmm29>, %583 : !x86.avx512reg<zmm30>, %584 : !x86.avx512reg<zmm31>, %460 : !x86.reg64<r12>), ^bb14(%580 : !x86.reg64<rdi>, %579 : !x86.reg64<rsi>, %434 : !x86.reg64<rdx>, %435 : !x86.reg64<rbp>, %436 : !x86.reg64<rsp>, %437 : !x86.reg64<r11>, %438 : !x86.reg64<r10>, %559 : !x86.avx512reg<zmm12>, %560 : !x86.avx512reg<zmm13>, %561 : !x86.avx512reg<zmm14>, %562 : !x86.avx512reg<zmm15>, %564 : !x86.avx512reg<zmm16>, %565 : !x86.avx512reg<zmm17>, %566 : !x86.avx512reg<zmm18>, %567 : !x86.avx512reg<zmm19>, %569 : !x86.avx512reg<zmm20>, %570 : !x86.avx512reg<zmm21>, %571 : !x86.avx512reg<zmm22>, %572 : !x86.avx512reg<zmm23>, %574 : !x86.avx512reg<zmm24>, %575 : !x86.avx512reg<zmm25>, %576 : !x86.avx512reg<zmm26>, %577 : !x86.avx512reg<zmm27>, %581 : !x86.avx512reg<zmm28>, %582 : !x86.avx512reg<zmm29>, %583 : !x86.avx512reg<zmm30>, %584 : !x86.avx512reg<zmm31>, %460 : !x86.reg64<r12>)
 // CHECK-NEXT:    ^bb14(%586: !x86.reg64<rdi>, %587: !x86.reg64<rsi>, %588: !x86.reg64<rdx>, %589: !x86.reg64<rbp>, %590: !x86.reg64<rsp>, %591: !x86.reg64<r11>, %592: !x86.reg64<r10>, %593: !x86.avx512reg<zmm12>, %594: !x86.avx512reg<zmm13>, %595: !x86.avx512reg<zmm14>, %596: !x86.avx512reg<zmm15>, %597: !x86.avx512reg<zmm16>, %598: !x86.avx512reg<zmm17>, %599: !x86.avx512reg<zmm18>, %600: !x86.avx512reg<zmm19>, %601: !x86.avx512reg<zmm20>, %602: !x86.avx512reg<zmm21>, %603: !x86.avx512reg<zmm22>, %604: !x86.avx512reg<zmm23>, %605: !x86.avx512reg<zmm24>, %606: !x86.avx512reg<zmm25>, %607: !x86.avx512reg<zmm26>, %608: !x86.avx512reg<zmm27>, %609: !x86.avx512reg<zmm28>, %610: !x86.avx512reg<zmm29>, %611: !x86.avx512reg<zmm30>, %612: !x86.avx512reg<zmm31>, %613: !x86.reg64<r12>):
@@ -1156,21 +1156,21 @@
 // CHECK-NEXT:      %711 = x86.rsm.vfmadd231ps %685, %701, [%644 + 1548] {broadcast} : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm1>, !x86.reg64<rsi>) -> !x86.avx512reg<zmm15>
 // CHECK-NEXT:      %712 = x86.rsm.vfmadd231ps %687, %701, [%644 + 2060] {broadcast} : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm1>, !x86.reg64<rsi>) -> !x86.avx512reg<zmm16>
 // CHECK-NEXT:      %713 = x86.ri.add %644, 16 : (!x86.reg64<rsi>) -> !x86.reg64<rsi>
-// CHECK-NEXT:      %714 = x86.dss.vaddps %696, %690 : (!x86.avx512reg<zmm22>, !x86.avx512reg<zmm27>) -> !x86.avx512reg<zmm27>
-// CHECK-NEXT:      %715 = x86.dss.vaddps %697, %691 : (!x86.avx512reg<zmm23>, !x86.avx512reg<zmm28>) -> !x86.avx512reg<zmm28>
-// CHECK-NEXT:      %716 = x86.dss.vaddps %698, %692 : (!x86.avx512reg<zmm24>, !x86.avx512reg<zmm29>) -> !x86.avx512reg<zmm29>
-// CHECK-NEXT:      %717 = x86.dss.vaddps %699, %693 : (!x86.avx512reg<zmm25>, !x86.avx512reg<zmm30>) -> !x86.avx512reg<zmm30>
-// CHECK-NEXT:      %718 = x86.dss.vaddps %700, %694 : (!x86.avx512reg<zmm26>, !x86.avx512reg<zmm31>) -> !x86.avx512reg<zmm31>
-// CHECK-NEXT:      %719 = x86.dss.vaddps %702, %714 : (!x86.avx512reg<zmm17>, !x86.avx512reg<zmm27>) -> !x86.avx512reg<zmm27>
-// CHECK-NEXT:      %720 = x86.dss.vaddps %703, %715 : (!x86.avx512reg<zmm18>, !x86.avx512reg<zmm28>) -> !x86.avx512reg<zmm28>
-// CHECK-NEXT:      %721 = x86.dss.vaddps %704, %716 : (!x86.avx512reg<zmm19>, !x86.avx512reg<zmm29>) -> !x86.avx512reg<zmm29>
-// CHECK-NEXT:      %722 = x86.dss.vaddps %705, %717 : (!x86.avx512reg<zmm20>, !x86.avx512reg<zmm30>) -> !x86.avx512reg<zmm30>
-// CHECK-NEXT:      %723 = x86.dss.vaddps %706, %718 : (!x86.avx512reg<zmm21>, !x86.avx512reg<zmm31>) -> !x86.avx512reg<zmm31>
-// CHECK-NEXT:      %724 = x86.dss.vaddps %708, %719 : (!x86.avx512reg<zmm12>, !x86.avx512reg<zmm27>) -> !x86.avx512reg<zmm27>
-// CHECK-NEXT:      %725 = x86.dss.vaddps %709, %720 : (!x86.avx512reg<zmm13>, !x86.avx512reg<zmm28>) -> !x86.avx512reg<zmm28>
-// CHECK-NEXT:      %726 = x86.dss.vaddps %710, %721 : (!x86.avx512reg<zmm14>, !x86.avx512reg<zmm29>) -> !x86.avx512reg<zmm29>
-// CHECK-NEXT:      %727 = x86.dss.vaddps %711, %722 : (!x86.avx512reg<zmm15>, !x86.avx512reg<zmm30>) -> !x86.avx512reg<zmm30>
-// CHECK-NEXT:      %728 = x86.dss.vaddps %712, %723 : (!x86.avx512reg<zmm16>, !x86.avx512reg<zmm31>) -> !x86.avx512reg<zmm31>
+// CHECK-NEXT:      %714 = x86.dss.vaddps %690, %696 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm22>) -> !x86.avx512reg<zmm27>
+// CHECK-NEXT:      %715 = x86.dss.vaddps %691, %697 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm23>) -> !x86.avx512reg<zmm28>
+// CHECK-NEXT:      %716 = x86.dss.vaddps %692, %698 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm24>) -> !x86.avx512reg<zmm29>
+// CHECK-NEXT:      %717 = x86.dss.vaddps %693, %699 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm25>) -> !x86.avx512reg<zmm30>
+// CHECK-NEXT:      %718 = x86.dss.vaddps %694, %700 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm26>) -> !x86.avx512reg<zmm31>
+// CHECK-NEXT:      %719 = x86.dss.vaddps %714, %702 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm17>) -> !x86.avx512reg<zmm27>
+// CHECK-NEXT:      %720 = x86.dss.vaddps %715, %703 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm18>) -> !x86.avx512reg<zmm28>
+// CHECK-NEXT:      %721 = x86.dss.vaddps %716, %704 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm19>) -> !x86.avx512reg<zmm29>
+// CHECK-NEXT:      %722 = x86.dss.vaddps %717, %705 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm20>) -> !x86.avx512reg<zmm30>
+// CHECK-NEXT:      %723 = x86.dss.vaddps %718, %706 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm21>) -> !x86.avx512reg<zmm31>
+// CHECK-NEXT:      %724 = x86.dss.vaddps %719, %708 : (!x86.avx512reg<zmm27>, !x86.avx512reg<zmm12>) -> !x86.avx512reg<zmm27>
+// CHECK-NEXT:      %725 = x86.dss.vaddps %720, %709 : (!x86.avx512reg<zmm28>, !x86.avx512reg<zmm13>) -> !x86.avx512reg<zmm28>
+// CHECK-NEXT:      %726 = x86.dss.vaddps %721, %710 : (!x86.avx512reg<zmm29>, !x86.avx512reg<zmm14>) -> !x86.avx512reg<zmm29>
+// CHECK-NEXT:      %727 = x86.dss.vaddps %722, %711 : (!x86.avx512reg<zmm30>, !x86.avx512reg<zmm15>) -> !x86.avx512reg<zmm30>
+// CHECK-NEXT:      %728 = x86.dss.vaddps %723, %712 : (!x86.avx512reg<zmm31>, !x86.avx512reg<zmm16>) -> !x86.avx512reg<zmm31>
 // CHECK-NEXT:      %729 = x86.si.cmp %657, 128 : (!x86.reg64<r12>) -> !x86.rflags<rflags>
 // CHECK-NEXT:      x86.c.jl %729 : !x86.rflags<rflags>, ^bb17(%707 : !x86.reg64<rdi>, %713 : !x86.reg64<rsi>, %645 : !x86.reg64<rdx>, %646 : !x86.reg64<rbp>, %647 : !x86.reg64<rsp>, %648 : !x86.reg64<r11>, %649 : !x86.reg64<r10>, %650 : !x86.avx512maskreg<k1>, %724 : !x86.avx512reg<zmm27>, %725 : !x86.avx512reg<zmm28>, %726 : !x86.avx512reg<zmm29>, %727 : !x86.avx512reg<zmm30>, %728 : !x86.avx512reg<zmm31>, %657 : !x86.reg64<r12>), ^bb18(%707 : !x86.reg64<rdi>, %713 : !x86.reg64<rsi>, %645 : !x86.reg64<rdx>, %646 : !x86.reg64<rbp>, %647 : !x86.reg64<rsp>, %648 : !x86.reg64<r11>, %649 : !x86.reg64<r10>, %650 : !x86.avx512maskreg<k1>, %724 : !x86.avx512reg<zmm27>, %725 : !x86.avx512reg<zmm28>, %726 : !x86.avx512reg<zmm29>, %727 : !x86.avx512reg<zmm30>, %728 : !x86.avx512reg<zmm31>, %657 : !x86.reg64<r12>)
 // CHECK-NEXT:    ^bb18(%730: !x86.reg64<rdi>, %731: !x86.reg64<rsi>, %732: !x86.reg64<rdx>, %733: !x86.reg64<rbp>, %734: !x86.reg64<rsp>, %735: !x86.reg64<r11>, %736: !x86.reg64<r10>, %737: !x86.avx512maskreg<k1>, %738: !x86.avx512reg<zmm27>, %739: !x86.avx512reg<zmm28>, %740: !x86.avx512reg<zmm29>, %741: !x86.avx512reg<zmm30>, %742: !x86.avx512reg<zmm31>, %743: !x86.reg64<r12>):

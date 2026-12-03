@@ -151,6 +151,7 @@ wildcard_constraints:
     executable="time|test",
     machine="|".join(MACHINES),
     variant="|".join(BUILD_VARIANTS),
+    other="|".join(BUILD_VARIANTS),
     nanokernel="|".join(NANOKERNEL_VARIANTS)
 
 VARIANTS_ARITH = "naive_mlir|vector_intrinsic|transform_mlir"
@@ -594,6 +595,56 @@ rule libxsmm_s:
     shell:
         "{params.cc} -O3 -DNDEBUG {input} -S -target {params.target_triple} -march={params.compiler_march} -o {output}"
 
+# Assembly in one canonical spelling: assembled with llvm-mc, stripped of
+# symbols, and disassembled in Intel syntax, so that `.S` files written by
+# different tools in different syntaxes can be compared as text.  Without
+# symbols, objdump names every branch target <L0>, <L1>, ...
+rule normalize_asm:
+    input: machine_file(ext='S')
+    output: machine_file(ext='normalized.s')
+    params:
+        target_triple=target_triple,
+    shell:
+        """
+        llvm-mc -triple={params.target_triple} -filetype=obj -o {output}.o {input}
+        llvm-objcopy --strip-all {output}.o
+        llvm-objdump -d --no-show-raw-insn --no-addresses --symbolize-operands -M intel {output}.o \
+            | tail -n +6 > {output}
+        rm {output}.o
+        """
+
+# The differences between two variants' normalized assembly, without context
+# lines, so that the diff does not depend on the code around each change.
+rule asm_diff:
+    input:
+        a=machine_file(ext='normalized.s'),
+        b=machine_file(variant='{other}', ext='normalized.s'),
+    output: machine_file(ext='vs.{other}.diff')
+    shell:
+        # diff exits 1 when the files differ, which is a result here, not an error.
+        "diff -U0 --label {wildcards.other} --label {wildcards.variant} {input.b} {input.a} > {output} || [ $? -eq 1 ]"
+
+# Fails, printing the diff of the diffs, unless xdsl_libxsmm differs from
+# libxsmm only the way the reference diff does: libxsmm's C wrapper saves every
+# callee-saved register, stores its arguments to the stack and reloads them,
+# and ends in vzeroupper.  Which registers xDSL saves depends on the kernel,
+# as do the hunks' line numbers, so those lines may differ from the reference.
+rule asm_same_as_libxsmm:
+    input:
+        diff=machine_file(variant='xdsl_libxsmm', ext='vs.libxsmm.diff'),
+        reference="tests/libxsmm/xdsl_libxsmm.vs.libxsmm.diff",
+    output: machine_file(variant='xdsl_libxsmm', ext='vs.libxsmm.same')
+    shell:
+        r"""
+        unexpected=$(diff {input.reference} {input.diff} | grep '^[<>]' \
+            | grep -v '^[<>] \(@@\|-[[:space:]]*\(push\|pop\)[[:space:]]\)' || true)
+        if [ -n "$unexpected" ]; then
+            diff {input.reference} {input.diff} || true
+            exit 1
+        fi
+        touch {output}
+        """
+
 rule executable:
     input:
         asm=machine_file(ext='S'),
@@ -677,6 +728,15 @@ LIBXTCMM_COMPILE_SMOKE = machine_file(
     variant="libxtcmm", dtype="f32", machine="tower", ext="S"
 )
 
+# xdsl_libxsmm must emit libxsmm's instructions.  Generating needs no AVX-512
+# host: full vector tiles, masked remainders, single elements, K loops, and N
+# blocking.
+SAME_AS_LIBXSMM = expand(
+    "build/tower/matmul_colmaj/{shape}/xdsl_libxsmm.{dtype}.vs.libxsmm.same",
+    shape=["1x1x1", "8x6x4", "3x5x7", "16x16x16", "17x13x9", "40x30x100", "5x50x3"],
+    dtype=["f32", "f64"],
+)
+
 TESTSET_MAC = [
     # Validate CI test set neon executables
     *testset_ci(machine="neon", ext="test.log"),
@@ -725,6 +785,7 @@ TESTSET_CI = [
         variant="transform_xdsl", dtype="f64", machine="tower", ext="S"
     ),
     LIBXTCMM_COMPILE_SMOKE,
+    *SAME_AS_LIBXSMM,
     # Validate CI test set x86 executables
     *testset_ci(machine="ci", ext="test.log"),
     machine_file(
