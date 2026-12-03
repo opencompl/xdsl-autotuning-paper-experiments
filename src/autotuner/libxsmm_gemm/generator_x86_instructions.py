@@ -241,8 +241,6 @@ def libxsmm_x86_instruction_vec_compute_3reg_mask_sae_imm8(
             src1_val = generated_code.insert(x86.ops.GetAVXRegisterOp(src1_reg)).result
 
     # build vXYZpd/ps/sd/ss instruction pure register use
-    # libxsmm prints AT&T `src0, src1, dst`, so in Intel operand order src1 comes
-    # before src0.
     if generated_code.arch > Arch.LIBXSMM_X86_SSE42:
         # if ( ( ((i_vec_instr >> 16) & 0x08) == 0x08 ) and (i_imm8 != LIBXSMM_X86_IMM_UNDEF) ) {
         if imm8 is not None:

@@ -78,8 +78,7 @@ class AccumulatorAddOp(
     DSS_Operation[X86VectorRegisterType, X86VectorRegisterType, X86VectorRegisterType]
 ):
     """
-    A vector add whose destination reuses the accumulator, its first source,
-    as libxsmm's `vaddpd acc, acc, src` does.
+    A vector add whose destination reuses first source register as the accumulator.
     """
 
     def get_register_constraints(self) -> RegisterConstraints:
