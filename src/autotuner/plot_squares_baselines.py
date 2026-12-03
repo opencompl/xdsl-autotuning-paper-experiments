@@ -47,6 +47,7 @@ from autotuner.plot_style import (
     GRID,
     INK_MUTED,
     PAGE_WIDTH,
+    LineStyle,
     save,
     use_paper_style,
     variant_style,
@@ -118,15 +119,38 @@ MARGIN_BARE = 0.065
 # The width of a panel that labels its y axis.
 PANEL_WIDTH = AXES_WIDTH + MARGIN_LEFT + MARGIN_RIGHT
 
-# Stroke widths, from the first variant to the last.  LIBXSMM and the kernels
-# generated from its schedule agree almost everywhere, so each of those curves
-# is drawn thinner than the one it lands on: where they coincide the earlier
-# curves stay visible as a halo around the later ones instead of being painted
-# over.  The narrowing bottoms out at ``THINNEST``, so the vendor libraries
-# past that family are all drawn at one hairline width.
-WIDEST = 1.8
-NARROWING = 0.28
-THINNEST = 0.6
+# This figure's own strokes, overriding the shared palette's color and dash
+# pattern: (color, linestyle, linewidth).  The baselines are thin solid lines,
+# LIBXSMM and XTC in blues and the vendor libraries in greys, so they read as
+# the backdrop; ours are dashed in greens between #b2df8a and #33a02c, each
+# with its own dash pattern.  All strokes are thin, so curves a fraction of a
+# percent apart still draw side by side rather than on top of each other.
+# CompXSMM+narrow, generally the fastest of ours, is the darkest green, the
+# widest stroke, and drawn on top.
+STROKES: dict[str, tuple[str, LineStyle, float]] = {
+    "libxsmm": ("#1f78b4", "-", 0.5),
+    "libxtcmm": ("#a6cee3", "-", 0.5),
+    "mkl": ("#cacaca", "-", 0.5),
+    "aocl": ("#827b7b", "-", 0.5),
+    "xdsl_libxsmm": ("#99d277", (0, (1, 1.5)), 0.6),
+    "compxsmm": ("#66b952", (0, (4, 1.5, 1, 1.5)), 0.6),
+    "compxsmm_manual": ("#7fc664", (0, (2, 1.5)), 0.6),
+    "compxsmm_llvm": ("#4cad3f", (0, (4, 1.5, 1, 1.5, 1, 1.5)), 0.6),
+    "compxsmm_plusnarrow": ("#33a02c", (0, (6, 2)), 0.9),
+}
+
+# The curve drawn above all the others.
+PROMINENT = "compxsmm_plusnarrow"
+
+
+def stroke(variant: str) -> dict[str, Any]:
+    """Plot kwargs for ``variant`` in this figure: its label and stroke."""
+    style = variant_style(variant)
+    if variant in STROKES:
+        color, linestyle, linewidth = STROKES[variant]
+        style |= {"color": color, "linestyle": linestyle, "linewidth": linewidth}
+    return style
+
 
 # Where the panel's name sits, in axes coordinates, and how much room its
 # patch leaves around the text.  The bottom right corner is the one the curves
@@ -260,11 +284,6 @@ def panel_figure(
     return fig, ax
 
 
-def line_width(index: int) -> float:
-    """The stroke width of the ``index``-th curve, in legend order."""
-    return max(WIDEST - NARROWING * index, THINNEST)
-
-
 def draw(
     ax: Axes,
     df: pd.DataFrame,
@@ -282,7 +301,7 @@ def draw(
     # dash pattern reads as another curve, and the top tick already names it.
     ax.axhline(100, linewidth=0.3, color=GRID, zorder=1)
 
-    for index, variant in enumerate(variants):
+    for variant in variants:
         group = df[df["variant"] == variant]
         assert isinstance(group, pd.DataFrame)
         if group.empty:
@@ -291,11 +310,9 @@ def draw(
         # No markers: sixty-four of them per curve would cover the curve
         # itself, so color, dash pattern and stroke width carry the
         # distinction.
-        style = variant_style(variant) | {
-            "marker": "none",
-            "linewidth": line_width(index),
-        }
-        ax.plot(group["M"], group["percent"], zorder=2, **style)
+        style = stroke(variant) | {"marker": "none"}
+        zorder = 2.5 if variant == PROMINENT else 2
+        ax.plot(group["M"], group["percent"], zorder=zorder, **style)
 
     ax.set_xticks(list(X_TICKS))
     ax.set_yticks(list(Y_TICKS))
@@ -366,17 +383,14 @@ def plot_legend(
         handles: list[Line2D] = []
         labels: list[str] = []
         for variant in group:
-            style = variant_style(variant)
+            style = stroke(variant)
             handles.append(
                 Line2D(
                     [],
                     [],
                     color=str(style["color"]),
                     linestyle=style["linestyle"],
-                    # One width for every key rather than the panels' narrowing:
-                    # a dash pattern grows with the stroke, and a thick one
-                    # would not fit a single period in a key this short.
-                    linewidth=1.0,
+                    linewidth=style.get("linewidth", 1.0),
                 )
             )
             labels.append(str(style["label"]))
