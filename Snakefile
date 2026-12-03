@@ -576,6 +576,38 @@ rule libxsmm_s:
     shell:
         "{params.cc} -O3 -DNDEBUG {input} -S -target {params.target_triple} -march={params.compiler_march} -o {output}"
 
+# Fails unless xdsl_libxsmm emits exactly libxsmm's instructions.  libxsmm
+# writes AT&T inline asm inside a C function and xDSL an Intel-syntax .S, so
+# both are assembled with llvm-mc and disassembled with llvm-objdump; stripping
+# the symbols makes objdump name every branch target <L0>, <L1>, ... on both
+# sides.  The C arguments' loads (`movq %0, %%rdi`) are dropped and a `ret`
+# added for the C wrapper; the xDSL side skips x86-prologue-epilogue-insertion,
+# whose callee-saves the C compiler does for libxsmm.
+rule compare_libxsmm:
+    input:
+        libxsmm=machine_file(variant='libxsmm',ext='c'),
+        xdsl=machine_file(variant='xdsl_libxsmm',ext='libxsmm.mlir'),
+    output: machine_file(variant='xdsl_libxsmm',ext='matches_libxsmm')
+    shell:
+        r"""
+        tmp=$(mktemp -d)
+        trap 'rm -rf "$tmp"' EXIT
+        {{
+            sed -nE 's/^ *(__asm__ __volatile__\()?"(.*)\\n\\t" *$/\2/p' {input.libxsmm} \
+                | grep -v '%[0-9]' | sed 's/%%/%/g; s/%{{/{{/g; s/%}}/}}/g'
+            echo ret
+        }} > $tmp/libxsmm.s
+        xdsl-opt {input.xdsl} -t x86-asm -o $tmp/xdsl.s
+        for side in libxsmm xdsl; do
+            llvm-mc -triple=x86_64-unknown-linux-gnu -filetype=obj -o $tmp/$side.o $tmp/$side.s
+            llvm-objcopy --strip-all $tmp/$side.o
+            llvm-objdump -d --no-show-raw-insn --no-addresses --symbolize-operands -M intel $tmp/$side.o \
+                | tail -n +6 > $tmp/$side.txt
+        done
+        diff -u $tmp/libxsmm.txt $tmp/xdsl.txt
+        touch {output}
+        """
+
 rule executable:
     input:
         asm=machine_file(ext='S'),
@@ -659,6 +691,14 @@ LIBXTCMM_COMPILE_SMOKE = machine_file(
     variant="libxtcmm", dtype="f32", machine="tower", ext="S"
 )
 
+# xdsl_libxsmm against libxsmm, which needs no AVX-512 host to generate: full
+# vector tiles, masked remainders, single elements, K loops, and N blocking.
+COMPARE_LIBXSMM = expand(
+    "build/tower/matmul_colmaj/{shape}/xdsl_libxsmm.{dtype}.matches_libxsmm",
+    shape=["1x1x1", "8x6x4", "3x5x7", "16x16x16", "17x13x9", "40x30x100", "5x50x3"],
+    dtype=["f32", "f64"],
+)
+
 TESTSET_MAC = [
     # Validate CI test set neon executables
     *testset_ci(machine="neon", ext="test.log"),
@@ -707,6 +747,7 @@ TESTSET_CI = [
         variant="transform_xdsl", dtype="f64", machine="tower", ext="S"
     ),
     LIBXTCMM_COMPILE_SMOKE,
+    *COMPARE_LIBXSMM,
     # Validate CI test set x86 executables
     *testset_ci(machine="ci", ext="test.log"),
     machine_file(
