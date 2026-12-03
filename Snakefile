@@ -365,9 +365,9 @@ rule compxsmm_s:
         xdsl-opt {input.mlir} -p '{params.passes}' -t x86-asm -o {output}
         """
 
-# The same kernel, lowered by the schedule that additionally reaches for the
-# narrow nano-kernel when an M tile is shorter than half a vector.  The IR is
-# CompXSMM's, so the two differ in nothing but that choice.
+# The same kernel, lowered by the schedule that computes the lanes an M tile
+# leaves over in its last vector in a narrow register when they fit in half a
+# vector.  The IR is CompXSMM's, so the two differ in nothing but that choice.
 
 rule compxsmm_plusnarrow_s:
     input:
@@ -791,7 +791,8 @@ TESTSET_AVX512 = [
         ],
     ),
     # Where plusnarrow parts company with the heuristic: an M tile of three f64
-    # lanes masked into a ymm, and one of a single lane in an xmm.
+    # lanes masked into a ymm, one of a single lane in an xmm, and tiles of a
+    # zmm and four lanes, filling a ymm, or three, masked into one.
     *expand(
         "build/"
         + THIS_MACHINE
@@ -799,6 +800,8 @@ TESTSET_AVX512 = [
         case=[
             Kernel3D("matmul_colmaj", 3, 9, 25),
             Kernel3D("matmul_colmaj", 1, 7, 33),
+            Kernel3D("matmul_colmaj", 12, 9, 25),
+            Kernel3D("matmul_colmaj", 11, 7, 33),
         ],
     ),
 ]

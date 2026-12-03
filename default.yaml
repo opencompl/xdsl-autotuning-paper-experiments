@@ -31,8 +31,9 @@ compxsmm-gemm-passes:
     - convert-x86-scf-to-x86
     - x86-prologue-epilogue-insertion
 
-# The same schedule, except that an M tile shorter than half a vector is lowered
-# to the narrowest register type that covers it instead of to a masked zmm.  The
+# The same schedule, except that when the lanes an M tile leaves over in its
+# last vector fit in half a vector, they are computed in the narrowest register
+# type that covers them instead of in a masked zmm.  The
 # tiling is the one `compxsmm` gets, so a figure putting the two side by side
 # prices the nano-kernel alone.
 compxsmm-plusnarrow-gemm-passes:
