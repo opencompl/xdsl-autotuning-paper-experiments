@@ -51,7 +51,7 @@ _VECTOR_TYPES: tuple[type[X86VectorRegisterType], ...] = (
 )
 
 
-def _narrow_vector_type(
+def narrow_vector_type(
     m: int,
     datatype: FloatingPointType,
     widest: type[X86VectorRegisterType],
@@ -128,7 +128,7 @@ class SkxNarrowFsdbcstNanoKernel(NanoKernel):
         isa_info: ISAInfo,
     ) -> type[X86VectorRegisterType]:
         """Return the narrowest vector register type that covers ``m``."""
-        return _narrow_vector_type(m, datatype, isa_info.vector_type)
+        return narrow_vector_type(m, datatype, isa_info.vector_type)
 
     def supports(self, descriptor: GemmDescriptor, isa_info: ISAInfo) -> bool:
         return isa_info.isa == "avx512" and isinstance(
@@ -192,7 +192,7 @@ class SkxNarrowFsdbcstNanoKernel(NanoKernel):
             rewriter,
             op,
             tile_size=op.m.value.data,
-            vector_size=_narrow_vector_type(
+            vector_size=narrow_vector_type(
                 op.m.value.data, op.datatype, AVX512RegisterType
             ).bitwidth()
             // op.datatype.bitwidth,
