@@ -14,7 +14,9 @@ from xdsl.dialects.builtin import (
     i64,
 )
 from xdsl.dialects.x86.ops import (
+    DM_Operation,
     DSS_Operation,
+    DSSI_Operation,
     X86AsmOperation,
     X86HasRegisterConstraints,
 )
@@ -109,6 +111,33 @@ class AccumulatorAddpsOp(AccumulatorAddOp):
 
     def assembly_instruction_name(self) -> str:
         return "vaddps"
+
+
+# Instructions the x86 dialect does not define yet, for loading the lanes of a
+# partial vector without a mask.
+
+
+@irdl_op_definition
+class DM_VmovsdOp(DM_Operation[X86VectorRegisterType, GeneralRegisterType]):
+    """Load one f64 into the low lane of an xmm and zero the rest."""
+
+    name = "xsmm.dm.vmovsd"
+
+
+@irdl_op_definition
+class DM_VmovssOp(DM_Operation[X86VectorRegisterType, GeneralRegisterType]):
+    """Load one f32 into the low lane of an xmm and zero the rest."""
+
+    name = "xsmm.dm.vmovss"
+
+
+@irdl_op_definition
+class DSSI_Vinsertf32x4Op(
+    DSSI_Operation[X86VectorRegisterType, X86VectorRegisterType, X86VectorRegisterType]
+):
+    """Copy a zmm with the 128-bit chunk selected by the immediate replaced by an xmm."""
+
+    name = "xsmm.dssi.vinsertf32x4"
 
 
 @irdl_op_definition
@@ -561,6 +590,15 @@ class MatmulRegOp(IRDLOperation):
 
 XSMM = Dialect(
     "xsmm",
-    [AccumulatorAddpdOp, AccumulatorAddpsOp, MatmulOp, MatmulRegOp, VectorViewOp],
+    [
+        AccumulatorAddpdOp,
+        AccumulatorAddpsOp,
+        DM_VmovsdOp,
+        DM_VmovssOp,
+        DSSI_Vinsertf32x4Op,
+        MatmulOp,
+        MatmulRegOp,
+        VectorViewOp,
+    ],
     [],
 )
