@@ -538,7 +538,7 @@ def libxsmm_generator_gemm_setup_stack_frame(
     rbp_val = generated_code.insert(
         x86.ops.DS_MovOp(rsp_val, destination=x86.registers.RBP)
     ).destination
-    rsp_val = generated_code.insert(x86.ops.RI_SubOp(rsp_val, 192)).register_out
+    rsp_val = generated_code.insert(x86.ops.RI_SubOp(rsp_val, 240)).register_out
 
     # The stack now looks like this:
     #      10th param (if applicable)                <-- RBP+80
@@ -1341,9 +1341,13 @@ def libxsmm_generator_gemm_footer_mloop(
         if GEMMFlag.DECOMPRESS_A_VIA_BITMASK in desc.flags:
             raise NotImplementedError
         else:
-            a_val = generated_code.insert(
-                x86.ops.RI_SubOp(a_val, a_offset)
-            ).register_out
+            # libxsmm_generator_gemm_x86_advance_ptr_by_ld advances by -a_offset,
+            # with an add when that is >= 0, so a zero offset becomes `add 0`.
+            if a_offset <= 0:
+                a_op = x86.ops.RI_AddOp(a_val, -a_offset)
+            else:
+                a_op = x86.ops.RI_SubOp(a_val, a_offset)
+            a_val = generated_code.insert(a_op).register_out
 
     # loop handling
 

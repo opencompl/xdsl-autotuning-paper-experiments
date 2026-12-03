@@ -6,12 +6,12 @@
 // CHECK-NEXT:    x86_func.ret
 // CHECK-NEXT:  }
 
-// CHECK-REGALLOC:       .intel_syntax noprefix
+// CHECK-REGALLOC:  .intel_syntax noprefix
 // CHECK-REGALLOC-NEXT:  .text
 // CHECK-REGALLOC-NEXT:  .globl matmul
 // CHECK-REGALLOC-NEXT:  matmul:
-// CHECK-REGALLOC-NEXT:      vmovapd zmm26, [rdx]
-// CHECK-REGALLOC-NEXT:      vmovapd zmm28, [rdx+64]
+// CHECK-REGALLOC-NEXT:      vmovapd zmm27, [rdx]
+// CHECK-REGALLOC-NEXT:      vmovapd zmm26, [rdx+64]
 // CHECK-REGALLOC-NEXT:      vmovapd zmm0, [rdx+128]
 // CHECK-REGALLOC-NEXT:      vmovapd zmm1, [rdx+192]
 // CHECK-REGALLOC-NEXT:      vmovapd zmm2, [rdx+256]
@@ -41,194 +41,194 @@
 // CHECK-REGALLOC-NEXT:      mov rax, 0
 // CHECK-REGALLOC-NEXT:  scf_body_0_for:
 // CHECK-REGALLOC-NEXT:      add rax, 4
-// CHECK-REGALLOC-NEXT:      vmovapd zmm30, [rdi]
-// CHECK-REGALLOC-NEXT:      vmovapd zmm27, [rdi+64]
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm26, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm28, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+192]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm0, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm1, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+384]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm2, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm3, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+576]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm4, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm5, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+768]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm6, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm7, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+960]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm8, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm9, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+1152]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm10, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm11, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+1344]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm12, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm13, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+1536]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm14, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm15, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+1728]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm16, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm17, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+1920]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm18, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm19, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+2112]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm20, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm21, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+2304]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm22, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm23, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+2496]
-// CHECK-REGALLOC-NEXT:      add rsi, 8
-// CHECK-REGALLOC-NEXT:      add rdi, 128
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm24, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm25, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vmovapd zmm27, [rdi]
+// CHECK-REGALLOC-NEXT:      vmovapd zmm28, [rdi]
 // CHECK-REGALLOC-NEXT:      vmovapd zmm29, [rdi+64]
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm26, zmm27, zmm30
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm28, zmm29, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm27, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm26, zmm30, zmm29
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+192]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm0, zmm27, zmm30
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm1, zmm29, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm0, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm1, zmm30, zmm29
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+384]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm2, zmm27, zmm30
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm3, zmm29, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm2, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm3, zmm30, zmm29
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+576]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm4, zmm27, zmm30
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm5, zmm29, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm4, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm5, zmm30, zmm29
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+768]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm6, zmm27, zmm30
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm7, zmm29, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm6, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm7, zmm30, zmm29
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+960]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm8, zmm27, zmm30
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm9, zmm29, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm8, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm9, zmm30, zmm29
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+1152]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm10, zmm27, zmm30
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm11, zmm29, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm10, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm11, zmm30, zmm29
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+1344]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm12, zmm27, zmm30
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm13, zmm29, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm12, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm13, zmm30, zmm29
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+1536]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm14, zmm27, zmm30
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm15, zmm29, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm14, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm15, zmm30, zmm29
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+1728]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm16, zmm27, zmm30
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm17, zmm29, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm16, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm17, zmm30, zmm29
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+1920]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm18, zmm27, zmm30
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm19, zmm29, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm18, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm19, zmm30, zmm29
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+2112]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm20, zmm27, zmm30
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm21, zmm29, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm20, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm21, zmm30, zmm29
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+2304]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm22, zmm27, zmm30
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm23, zmm29, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm22, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm23, zmm30, zmm29
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+2496]
 // CHECK-REGALLOC-NEXT:      add rsi, 8
 // CHECK-REGALLOC-NEXT:      add rdi, 128
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm24, zmm27, zmm30
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm25, zmm29, zmm30
-// CHECK-REGALLOC-NEXT:      vmovapd zmm29, [rdi]
-// CHECK-REGALLOC-NEXT:      vmovapd zmm30, [rdi+64]
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm26, zmm29, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm28, zmm30, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+192]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm0, zmm29, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm1, zmm30, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+384]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm2, zmm29, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm3, zmm30, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+576]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm4, zmm29, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm5, zmm30, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+768]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm6, zmm29, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm7, zmm30, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+960]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm8, zmm29, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm9, zmm30, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+1152]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm10, zmm29, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm11, zmm30, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+1344]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm12, zmm29, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm13, zmm30, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+1536]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm14, zmm29, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm15, zmm30, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+1728]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm16, zmm29, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm17, zmm30, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+1920]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm18, zmm29, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm19, zmm30, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+2112]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm20, zmm29, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm21, zmm30, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+2304]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm22, zmm29, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm23, zmm30, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+2496]
-// CHECK-REGALLOC-NEXT:      add rsi, 8
-// CHECK-REGALLOC-NEXT:      add rdi, 128
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm24, zmm29, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm25, zmm30, zmm27
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm24, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm25, zmm30, zmm29
 // CHECK-REGALLOC-NEXT:      vmovapd zmm30, [rdi]
-// CHECK-REGALLOC-NEXT:      vmovapd zmm27, [rdi+64]
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm26, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm28, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+192]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm0, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm1, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+384]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm2, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm3, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+576]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm4, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm5, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+768]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm6, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm7, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+960]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm8, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm9, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+1152]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm10, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm11, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+1344]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm12, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm13, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+1536]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm14, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm15, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+1728]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm16, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm17, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+1920]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm18, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm19, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+2112]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm20, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm21, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+2304]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm22, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm23, zmm27, zmm29
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm29, [rsi+2496]
+// CHECK-REGALLOC-NEXT:      vmovapd zmm29, [rdi+64]
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm27, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm26, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+192]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm0, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm1, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+384]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm2, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm3, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+576]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm4, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm5, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+768]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm6, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm7, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+960]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm8, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm9, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1152]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm10, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm11, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1344]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm12, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm13, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1536]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm14, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm15, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1728]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm16, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm17, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1920]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm18, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm19, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+2112]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm20, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm21, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+2304]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm22, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm23, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+2496]
 // CHECK-REGALLOC-NEXT:      add rsi, 8
 // CHECK-REGALLOC-NEXT:      add rdi, 128
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm24, zmm30, zmm29
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm25, zmm27, zmm29
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm24, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm25, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vmovapd zmm28, [rdi]
+// CHECK-REGALLOC-NEXT:      vmovapd zmm29, [rdi+64]
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm27, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm26, zmm30, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+192]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm0, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm1, zmm30, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+384]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm2, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm3, zmm30, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+576]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm4, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm5, zmm30, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+768]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm6, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm7, zmm30, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+960]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm8, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm9, zmm30, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+1152]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm10, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm11, zmm30, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+1344]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm12, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm13, zmm30, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+1536]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm14, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm15, zmm30, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+1728]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm16, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm17, zmm30, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+1920]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm18, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm19, zmm30, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+2112]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm20, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm21, zmm30, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+2304]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm22, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm23, zmm30, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm30, [rsi+2496]
+// CHECK-REGALLOC-NEXT:      add rsi, 8
+// CHECK-REGALLOC-NEXT:      add rdi, 128
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm24, zmm30, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm25, zmm30, zmm29
+// CHECK-REGALLOC-NEXT:      vmovapd zmm30, [rdi]
+// CHECK-REGALLOC-NEXT:      vmovapd zmm29, [rdi+64]
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm27, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm26, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+192]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm0, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm1, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+384]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm2, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm3, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+576]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm4, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm5, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+768]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm6, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm7, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+960]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm8, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm9, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1152]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm10, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm11, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1344]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm12, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm13, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1536]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm14, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm15, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1728]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm16, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm17, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1920]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm18, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm19, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+2112]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm20, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm21, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+2304]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm22, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm23, zmm28, zmm29
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+2496]
+// CHECK-REGALLOC-NEXT:      add rsi, 8
+// CHECK-REGALLOC-NEXT:      add rdi, 128
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm24, zmm28, zmm30
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm25, zmm28, zmm29
 // CHECK-REGALLOC-NEXT:      cmp rax, 24
 // CHECK-REGALLOC-NEXT:      jl scf_body_0_for
-// CHECK-REGALLOC-NEXT:      vmovapd [rdx], zmm26
-// CHECK-REGALLOC-NEXT:      vmovapd [rdx+64], zmm28
+// CHECK-REGALLOC-NEXT:      vmovapd [rdx], zmm27
+// CHECK-REGALLOC-NEXT:      vmovapd [rdx+64], zmm26
 // CHECK-REGALLOC-NEXT:      vmovapd [rdx+128], zmm0
 // CHECK-REGALLOC-NEXT:      vmovapd [rdx+192], zmm1
 // CHECK-REGALLOC-NEXT:      vmovapd [rdx+256], zmm2
@@ -293,177 +293,177 @@
 // CHECK-REGALLOC-NEXT:      mov rcx, 0
 // CHECK-REGALLOC-NEXT:  scf_body_1_for:
 // CHECK-REGALLOC-NEXT:      add rcx, 4
-// CHECK-REGALLOC-NEXT:      vmovapd zmm28, [rdi]
-// CHECK-REGALLOC-NEXT:      vmovapd zmm26, [rdi+64]
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm25, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm24, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+192]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm23, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm22, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+384]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm21, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm20, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+576]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm19, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm18, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+768]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm17, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm16, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+960]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm15, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm14, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+1152]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm13, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm12, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+1344]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm11, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm10, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+1536]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm9, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm8, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+1728]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm7, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm6, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+1920]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm5, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm4, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+2112]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm3, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm2, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+2304]
+// CHECK-REGALLOC-NEXT:      vmovapd zmm26, [rdi]
+// CHECK-REGALLOC-NEXT:      vmovapd zmm27, [rdi+64]
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm25, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm24, zmm28, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+192]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm23, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm22, zmm28, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+384]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm21, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm20, zmm28, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+576]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm19, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm18, zmm28, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+768]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm17, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm16, zmm28, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+960]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm15, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm14, zmm28, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1152]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm13, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm12, zmm28, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1344]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm11, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm10, zmm28, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1536]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm9, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm8, zmm28, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1728]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm7, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm6, zmm28, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1920]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm5, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm4, zmm28, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+2112]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm3, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm2, zmm28, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+2304]
 // CHECK-REGALLOC-NEXT:      add rsi, 8
 // CHECK-REGALLOC-NEXT:      add rdi, 128
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm1, zmm28, zmm27
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm1, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm0, zmm28, zmm27
+// CHECK-REGALLOC-NEXT:      vmovapd zmm28, [rdi]
+// CHECK-REGALLOC-NEXT:      vmovapd zmm27, [rdi+64]
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm25, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm24, zmm26, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+192]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm23, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm22, zmm26, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+384]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm21, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm20, zmm26, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+576]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm19, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm18, zmm26, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+768]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm17, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm16, zmm26, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+960]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm15, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm14, zmm26, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+1152]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm13, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm12, zmm26, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+1344]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm11, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm10, zmm26, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+1536]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm9, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm8, zmm26, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+1728]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm7, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm6, zmm26, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+1920]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm5, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm4, zmm26, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+2112]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm3, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm2, zmm26, zmm27
+// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+2304]
+// CHECK-REGALLOC-NEXT:      add rsi, 8
+// CHECK-REGALLOC-NEXT:      add rdi, 128
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm1, zmm26, zmm28
 // CHECK-REGALLOC-NEXT:      vfmadd231pd zmm0, zmm26, zmm27
 // CHECK-REGALLOC-NEXT:      vmovapd zmm26, [rdi]
 // CHECK-REGALLOC-NEXT:      vmovapd zmm27, [rdi+64]
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm25, zmm26, zmm28
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm24, zmm27, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm25, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm24, zmm28, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+192]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm23, zmm26, zmm28
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm22, zmm27, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm23, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm22, zmm28, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+384]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm21, zmm26, zmm28
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm20, zmm27, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm21, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm20, zmm28, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+576]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm19, zmm26, zmm28
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm18, zmm27, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm19, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm18, zmm28, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+768]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm17, zmm26, zmm28
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm16, zmm27, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm17, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm16, zmm28, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+960]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm15, zmm26, zmm28
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm14, zmm27, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm15, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm14, zmm28, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1152]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm13, zmm26, zmm28
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm12, zmm27, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm13, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm12, zmm28, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1344]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm11, zmm26, zmm28
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm10, zmm27, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm11, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm10, zmm28, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1536]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm9, zmm26, zmm28
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm8, zmm27, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm9, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm8, zmm28, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1728]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm7, zmm26, zmm28
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm6, zmm27, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm7, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm6, zmm28, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+1920]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm5, zmm26, zmm28
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm4, zmm27, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm5, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm4, zmm28, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+2112]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm3, zmm26, zmm28
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm2, zmm27, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm3, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm2, zmm28, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm28, [rsi+2304]
 // CHECK-REGALLOC-NEXT:      add rsi, 8
 // CHECK-REGALLOC-NEXT:      add rdi, 128
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm1, zmm26, zmm28
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm0, zmm27, zmm28
-// CHECK-REGALLOC-NEXT:      vmovapd zmm27, [rdi]
-// CHECK-REGALLOC-NEXT:      vmovapd zmm28, [rdi+64]
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm1, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm0, zmm28, zmm27
+// CHECK-REGALLOC-NEXT:      vmovapd zmm28, [rdi]
+// CHECK-REGALLOC-NEXT:      vmovapd zmm27, [rdi+64]
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm25, zmm27, zmm26
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm24, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm25, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm24, zmm26, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+192]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm23, zmm27, zmm26
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm22, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm23, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm22, zmm26, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+384]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm21, zmm27, zmm26
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm20, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm21, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm20, zmm26, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+576]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm19, zmm27, zmm26
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm18, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm19, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm18, zmm26, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+768]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm17, zmm27, zmm26
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm16, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm17, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm16, zmm26, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+960]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm15, zmm27, zmm26
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm14, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm15, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm14, zmm26, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+1152]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm13, zmm27, zmm26
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm12, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm13, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm12, zmm26, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+1344]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm11, zmm27, zmm26
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm10, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm11, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm10, zmm26, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+1536]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm9, zmm27, zmm26
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm8, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm9, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm8, zmm26, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+1728]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm7, zmm27, zmm26
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm6, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm7, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm6, zmm26, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+1920]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm5, zmm27, zmm26
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm4, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm5, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm4, zmm26, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+2112]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm3, zmm27, zmm26
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm2, zmm28, zmm26
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm3, zmm26, zmm28
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm2, zmm26, zmm27
 // CHECK-REGALLOC-NEXT:      vbroadcastsd zmm26, [rsi+2304]
 // CHECK-REGALLOC-NEXT:      add rsi, 8
 // CHECK-REGALLOC-NEXT:      add rdi, 128
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm1, zmm27, zmm26
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm0, zmm28, zmm26
-// CHECK-REGALLOC-NEXT:      vmovapd zmm28, [rdi]
-// CHECK-REGALLOC-NEXT:      vmovapd zmm26, [rdi+64]
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm25, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm24, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+192]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm23, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm22, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+384]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm21, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm20, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+576]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm19, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm18, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+768]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm17, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm16, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+960]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm15, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm14, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+1152]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm13, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm12, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+1344]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm11, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm10, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+1536]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm9, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm8, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+1728]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm7, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm6, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+1920]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm5, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm4, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+2112]
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm3, zmm28, zmm27
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm2, zmm26, zmm27
-// CHECK-REGALLOC-NEXT:      vbroadcastsd zmm27, [rsi+2304]
-// CHECK-REGALLOC-NEXT:      add rsi, 8
-// CHECK-REGALLOC-NEXT:      add rdi, 128
-// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm1, zmm28, zmm27
+// CHECK-REGALLOC-NEXT:      vfmadd231pd zmm1, zmm26, zmm28
 // CHECK-REGALLOC-NEXT:      vfmadd231pd zmm0, zmm26, zmm27
 // CHECK-REGALLOC-NEXT:      cmp rcx, 24
 // CHECK-REGALLOC-NEXT:      jl scf_body_1_for

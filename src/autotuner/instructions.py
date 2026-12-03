@@ -265,8 +265,8 @@ def add_accumulator_vectors(
     rewriter: PatternRewriter,
     insert_point: InsertPoint,
     datatype: builtin.Float32Type | builtin.Float64Type,
-    source: VectorValue,
     accumulator: VectorValue,
+    source: VectorValue,
     destination: x86.registers.X86VectorRegisterType,
 ) -> VectorValue:
     """Add into an accumulator with an explicit source/destination reuse constraint."""
@@ -277,7 +277,7 @@ def add_accumulator_vectors(
             add_op_type = AccumulatorAddpdOp
 
     result = rewriter.insert(
-        add_op_type(source, accumulator, destination=destination),
+        add_op_type(accumulator, source, destination=destination),
         insertion_point=insert_point,
     ).destination
     return cast(VectorValue, result)

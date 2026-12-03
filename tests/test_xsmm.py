@@ -16,7 +16,7 @@ def test_accumulator_add_register_constraints(
     source = create_ssa_value(register_type)
     accumulator = create_ssa_value(register_type)
 
-    op = op_type(source, accumulator, destination=register_type)
+    op = op_type(accumulator, source, destination=register_type)
     ins, outs, inouts = op.get_register_constraints()
 
     assert tuple(ins) == (source,)

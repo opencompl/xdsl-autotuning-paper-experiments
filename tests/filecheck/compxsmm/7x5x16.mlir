@@ -6,7 +6,7 @@
 // CHECK-NEXT:    x86_func.ret
 // CHECK-NEXT:  }
 
-// CHECK-REGALLOC:       .intel_syntax noprefix
+// CHECK-REGALLOC:  .intel_syntax noprefix
 // CHECK-REGALLOC-NEXT:  .text
 // CHECK-REGALLOC-NEXT:  .globl matmul
 // CHECK-REGALLOC-NEXT:  matmul:
@@ -130,21 +130,21 @@
 // CHECK-REGALLOC-NEXT:      vfmadd231pd zmm6, zmm20, [rsi+504]{1to8}
 // CHECK-REGALLOC-NEXT:      vfmadd231pd zmm5, zmm20, [rsi+632]{1to8}
 // CHECK-REGALLOC-NEXT:      add rsi, 128
-// CHECK-REGALLOC-NEXT:      vaddpd zmm4, zmm19, zmm4
-// CHECK-REGALLOC-NEXT:      vaddpd zmm3, zmm18, zmm3
-// CHECK-REGALLOC-NEXT:      vaddpd zmm2, zmm17, zmm2
-// CHECK-REGALLOC-NEXT:      vaddpd zmm1, zmm16, zmm1
-// CHECK-REGALLOC-NEXT:      vaddpd zmm0, zmm15, zmm0
-// CHECK-REGALLOC-NEXT:      vaddpd zmm4, zmm14, zmm4
-// CHECK-REGALLOC-NEXT:      vaddpd zmm3, zmm13, zmm3
-// CHECK-REGALLOC-NEXT:      vaddpd zmm2, zmm12, zmm2
-// CHECK-REGALLOC-NEXT:      vaddpd zmm1, zmm11, zmm1
-// CHECK-REGALLOC-NEXT:      vaddpd zmm0, zmm10, zmm0
-// CHECK-REGALLOC-NEXT:      vaddpd zmm4, zmm9, zmm4
-// CHECK-REGALLOC-NEXT:      vaddpd zmm3, zmm8, zmm3
-// CHECK-REGALLOC-NEXT:      vaddpd zmm2, zmm7, zmm2
-// CHECK-REGALLOC-NEXT:      vaddpd zmm1, zmm6, zmm1
-// CHECK-REGALLOC-NEXT:      vaddpd zmm0, zmm5, zmm0
+// CHECK-REGALLOC-NEXT:      vaddpd zmm4, zmm4, zmm19
+// CHECK-REGALLOC-NEXT:      vaddpd zmm3, zmm3, zmm18
+// CHECK-REGALLOC-NEXT:      vaddpd zmm2, zmm2, zmm17
+// CHECK-REGALLOC-NEXT:      vaddpd zmm1, zmm1, zmm16
+// CHECK-REGALLOC-NEXT:      vaddpd zmm0, zmm0, zmm15
+// CHECK-REGALLOC-NEXT:      vaddpd zmm4, zmm4, zmm14
+// CHECK-REGALLOC-NEXT:      vaddpd zmm3, zmm3, zmm13
+// CHECK-REGALLOC-NEXT:      vaddpd zmm2, zmm2, zmm12
+// CHECK-REGALLOC-NEXT:      vaddpd zmm1, zmm1, zmm11
+// CHECK-REGALLOC-NEXT:      vaddpd zmm0, zmm0, zmm10
+// CHECK-REGALLOC-NEXT:      vaddpd zmm4, zmm4, zmm9
+// CHECK-REGALLOC-NEXT:      vaddpd zmm3, zmm3, zmm8
+// CHECK-REGALLOC-NEXT:      vaddpd zmm2, zmm2, zmm7
+// CHECK-REGALLOC-NEXT:      vaddpd zmm1, zmm1, zmm6
+// CHECK-REGALLOC-NEXT:      vaddpd zmm0, zmm0, zmm5
 // CHECK-REGALLOC-NEXT:      vmovupd [rdx] {k1}, zmm4
 // CHECK-REGALLOC-NEXT:      vmovupd [rdx+56] {k1}, zmm3
 // CHECK-REGALLOC-NEXT:      vmovupd [rdx+112] {k1}, zmm2

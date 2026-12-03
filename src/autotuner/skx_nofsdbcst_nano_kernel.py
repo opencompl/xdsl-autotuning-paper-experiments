@@ -235,10 +235,10 @@ class SkxNofsdbcstNanoKernel(NanoKernel):
                         insert_point,
                         op.datatype,
                         accumulators[accumulator_index],
-                        a_vectors[m],
                         # The tail is the broadcast's last reader, so the
                         # view may take over its register.
                         view_vector(rewriter, insert_point, b_vector, m_types[m]),
+                        a_vectors[m],
                     )
 
         for n in range(tile.n):

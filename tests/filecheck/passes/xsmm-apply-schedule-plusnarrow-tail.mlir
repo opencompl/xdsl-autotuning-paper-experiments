@@ -18,25 +18,25 @@
 // CHECK-NEXT:   vmovupd zmm2 {k1}{z}, [rdx+64]
 // CHECK-NEXT:   vmovupd zmm1, [rdx+96]
 // CHECK-NEXT:   vmovupd zmm0 {k1}{z}, [rdx+160]
-// CHECK-NEXT:   vmovupd zmm5, [rdi]
-// CHECK-NEXT:   vmovupd ymm6, [rdi+64]
+// CHECK-NEXT:   vmovupd zmm4, [rdi]
+// CHECK-NEXT:   vmovupd ymm5, [rdi+64]
+// CHECK-NEXT:   vbroadcastsd zmm6, [rsi]
+// CHECK-NEXT:   vfmadd231pd zmm3, zmm6, zmm4
+// CHECK-NEXT:   vfmadd231pd ymm2, ymm6, ymm5
+// CHECK-NEXT:   vbroadcastsd zmm6, [rsi+16]
+// CHECK-NEXT:   add rsi, 8
+// CHECK-NEXT:   add rdi, 96
+// CHECK-NEXT:   vfmadd231pd zmm1, zmm6, zmm4
+// CHECK-NEXT:   vfmadd231pd ymm0, ymm6, ymm5
+// CHECK-NEXT:   vmovupd zmm6, [rdi]
+// CHECK-NEXT:   vmovupd ymm5, [rdi+64]
 // CHECK-NEXT:   vbroadcastsd zmm4, [rsi]
-// CHECK-NEXT:   vfmadd231pd zmm3, zmm5, zmm4
-// CHECK-NEXT:   vfmadd231pd ymm2, ymm6, ymm4
+// CHECK-NEXT:   vfmadd231pd zmm3, zmm4, zmm6
+// CHECK-NEXT:   vfmadd231pd ymm2, ymm4, ymm5
 // CHECK-NEXT:   vbroadcastsd zmm4, [rsi+16]
 // CHECK-NEXT:   add rsi, 8
 // CHECK-NEXT:   add rdi, 96
-// CHECK-NEXT:   vfmadd231pd zmm1, zmm5, zmm4
-// CHECK-NEXT:   vfmadd231pd ymm0, ymm6, ymm4
-// CHECK-NEXT:   vmovupd zmm6, [rdi]
-// CHECK-NEXT:   vmovupd ymm4, [rdi+64]
-// CHECK-NEXT:   vbroadcastsd zmm5, [rsi]
-// CHECK-NEXT:   vfmadd231pd zmm3, zmm6, zmm5
-// CHECK-NEXT:   vfmadd231pd ymm2, ymm4, ymm5
-// CHECK-NEXT:   vbroadcastsd zmm5, [rsi+16]
-// CHECK-NEXT:   add rsi, 8
-// CHECK-NEXT:   add rdi, 96
-// CHECK-NEXT:   vfmadd231pd zmm1, zmm6, zmm5
+// CHECK-NEXT:   vfmadd231pd zmm1, zmm4, zmm6
 // CHECK-NEXT:   vfmadd231pd ymm0, ymm4, ymm5
 // CHECK-NEXT:   vmovupd [rdx], zmm3
 // CHECK-NEXT:   vmovupd [rdx+64] {k1}, zmm2
@@ -56,25 +56,25 @@
 // CHECK-NEXT:   vmovupd zmm2 {k1}{z}, [rdx+64]
 // CHECK-NEXT:   vmovupd zmm1, [rdx+88]
 // CHECK-NEXT:   vmovupd zmm0 {k1}{z}, [rdx+152]
-// CHECK-NEXT:   vmovupd zmm5, [rdi]
-// CHECK-NEXT:   vmovupd ymm6 {k1}{z}, [rdi+64]
+// CHECK-NEXT:   vmovupd zmm4, [rdi]
+// CHECK-NEXT:   vmovupd ymm5 {k1}{z}, [rdi+64]
+// CHECK-NEXT:   vbroadcastsd zmm6, [rsi]
+// CHECK-NEXT:   vfmadd231pd zmm3, zmm6, zmm4
+// CHECK-NEXT:   vfmadd231pd ymm2, ymm6, ymm5
+// CHECK-NEXT:   vbroadcastsd zmm6, [rsi+16]
+// CHECK-NEXT:   add rsi, 8
+// CHECK-NEXT:   add rdi, 88
+// CHECK-NEXT:   vfmadd231pd zmm1, zmm6, zmm4
+// CHECK-NEXT:   vfmadd231pd ymm0, ymm6, ymm5
+// CHECK-NEXT:   vmovupd zmm6, [rdi]
+// CHECK-NEXT:   vmovupd ymm5 {k1}{z}, [rdi+64]
 // CHECK-NEXT:   vbroadcastsd zmm4, [rsi]
-// CHECK-NEXT:   vfmadd231pd zmm3, zmm5, zmm4
-// CHECK-NEXT:   vfmadd231pd ymm2, ymm6, ymm4
+// CHECK-NEXT:   vfmadd231pd zmm3, zmm4, zmm6
+// CHECK-NEXT:   vfmadd231pd ymm2, ymm4, ymm5
 // CHECK-NEXT:   vbroadcastsd zmm4, [rsi+16]
 // CHECK-NEXT:   add rsi, 8
 // CHECK-NEXT:   add rdi, 88
-// CHECK-NEXT:   vfmadd231pd zmm1, zmm5, zmm4
-// CHECK-NEXT:   vfmadd231pd ymm0, ymm6, ymm4
-// CHECK-NEXT:   vmovupd zmm6, [rdi]
-// CHECK-NEXT:   vmovupd ymm4 {k1}{z}, [rdi+64]
-// CHECK-NEXT:   vbroadcastsd zmm5, [rsi]
-// CHECK-NEXT:   vfmadd231pd zmm3, zmm6, zmm5
-// CHECK-NEXT:   vfmadd231pd ymm2, ymm4, ymm5
-// CHECK-NEXT:   vbroadcastsd zmm5, [rsi+16]
-// CHECK-NEXT:   add rsi, 8
-// CHECK-NEXT:   add rdi, 88
-// CHECK-NEXT:   vfmadd231pd zmm1, zmm6, zmm5
+// CHECK-NEXT:   vfmadd231pd zmm1, zmm4, zmm6
 // CHECK-NEXT:   vfmadd231pd ymm0, ymm4, ymm5
 // CHECK-NEXT:   vmovupd [rdx], zmm3
 // CHECK-NEXT:   vmovupd [rdx+64] {k1}, zmm2
@@ -100,25 +100,25 @@
 // WIDE-NEXT:   vmovupd zmm2 {k1}{z}, [rdx+64]
 // WIDE-NEXT:   vmovupd zmm1, [rdx+96]
 // WIDE-NEXT:   vmovupd zmm0 {k1}{z}, [rdx+160]
-// WIDE-NEXT:   vmovupd zmm5, [rdi]
-// WIDE-NEXT:   vmovupd zmm6 {k1}{z}, [rdi+64]
+// WIDE-NEXT:   vmovupd zmm4, [rdi]
+// WIDE-NEXT:   vmovupd zmm5 {k1}{z}, [rdi+64]
+// WIDE-NEXT:   vbroadcastsd zmm6, [rsi]
+// WIDE-NEXT:   vfmadd231pd zmm3, zmm6, zmm4
+// WIDE-NEXT:   vfmadd231pd zmm2, zmm6, zmm5
+// WIDE-NEXT:   vbroadcastsd zmm6, [rsi+16]
+// WIDE-NEXT:   add rsi, 8
+// WIDE-NEXT:   add rdi, 96
+// WIDE-NEXT:   vfmadd231pd zmm1, zmm6, zmm4
+// WIDE-NEXT:   vfmadd231pd zmm0, zmm6, zmm5
+// WIDE-NEXT:   vmovupd zmm6, [rdi]
+// WIDE-NEXT:   vmovupd zmm5 {k1}{z}, [rdi+64]
 // WIDE-NEXT:   vbroadcastsd zmm4, [rsi]
-// WIDE-NEXT:   vfmadd231pd zmm3, zmm5, zmm4
-// WIDE-NEXT:   vfmadd231pd zmm2, zmm6, zmm4
+// WIDE-NEXT:   vfmadd231pd zmm3, zmm4, zmm6
+// WIDE-NEXT:   vfmadd231pd zmm2, zmm4, zmm5
 // WIDE-NEXT:   vbroadcastsd zmm4, [rsi+16]
 // WIDE-NEXT:   add rsi, 8
 // WIDE-NEXT:   add rdi, 96
-// WIDE-NEXT:   vfmadd231pd zmm1, zmm5, zmm4
-// WIDE-NEXT:   vfmadd231pd zmm0, zmm6, zmm4
-// WIDE-NEXT:   vmovupd zmm6, [rdi]
-// WIDE-NEXT:   vmovupd zmm4 {k1}{z}, [rdi+64]
-// WIDE-NEXT:   vbroadcastsd zmm5, [rsi]
-// WIDE-NEXT:   vfmadd231pd zmm3, zmm6, zmm5
-// WIDE-NEXT:   vfmadd231pd zmm2, zmm4, zmm5
-// WIDE-NEXT:   vbroadcastsd zmm5, [rsi+16]
-// WIDE-NEXT:   add rsi, 8
-// WIDE-NEXT:   add rdi, 96
-// WIDE-NEXT:   vfmadd231pd zmm1, zmm6, zmm5
+// WIDE-NEXT:   vfmadd231pd zmm1, zmm4, zmm6
 // WIDE-NEXT:   vfmadd231pd zmm0, zmm4, zmm5
 // WIDE-NEXT:   vmovupd [rdx], zmm3
 // WIDE-NEXT:   vmovupd [rdx+64] {k1}, zmm2
@@ -138,25 +138,25 @@
 // WIDE-NEXT:   vmovupd zmm2 {k1}{z}, [rdx+64]
 // WIDE-NEXT:   vmovupd zmm1, [rdx+88]
 // WIDE-NEXT:   vmovupd zmm0 {k1}{z}, [rdx+152]
-// WIDE-NEXT:   vmovupd zmm5, [rdi]
-// WIDE-NEXT:   vmovupd zmm6 {k1}{z}, [rdi+64]
+// WIDE-NEXT:   vmovupd zmm4, [rdi]
+// WIDE-NEXT:   vmovupd zmm5 {k1}{z}, [rdi+64]
+// WIDE-NEXT:   vbroadcastsd zmm6, [rsi]
+// WIDE-NEXT:   vfmadd231pd zmm3, zmm6, zmm4
+// WIDE-NEXT:   vfmadd231pd zmm2, zmm6, zmm5
+// WIDE-NEXT:   vbroadcastsd zmm6, [rsi+16]
+// WIDE-NEXT:   add rsi, 8
+// WIDE-NEXT:   add rdi, 88
+// WIDE-NEXT:   vfmadd231pd zmm1, zmm6, zmm4
+// WIDE-NEXT:   vfmadd231pd zmm0, zmm6, zmm5
+// WIDE-NEXT:   vmovupd zmm6, [rdi]
+// WIDE-NEXT:   vmovupd zmm5 {k1}{z}, [rdi+64]
 // WIDE-NEXT:   vbroadcastsd zmm4, [rsi]
-// WIDE-NEXT:   vfmadd231pd zmm3, zmm5, zmm4
-// WIDE-NEXT:   vfmadd231pd zmm2, zmm6, zmm4
+// WIDE-NEXT:   vfmadd231pd zmm3, zmm4, zmm6
+// WIDE-NEXT:   vfmadd231pd zmm2, zmm4, zmm5
 // WIDE-NEXT:   vbroadcastsd zmm4, [rsi+16]
 // WIDE-NEXT:   add rsi, 8
 // WIDE-NEXT:   add rdi, 88
-// WIDE-NEXT:   vfmadd231pd zmm1, zmm5, zmm4
-// WIDE-NEXT:   vfmadd231pd zmm0, zmm6, zmm4
-// WIDE-NEXT:   vmovupd zmm6, [rdi]
-// WIDE-NEXT:   vmovupd zmm4 {k1}{z}, [rdi+64]
-// WIDE-NEXT:   vbroadcastsd zmm5, [rsi]
-// WIDE-NEXT:   vfmadd231pd zmm3, zmm6, zmm5
-// WIDE-NEXT:   vfmadd231pd zmm2, zmm4, zmm5
-// WIDE-NEXT:   vbroadcastsd zmm5, [rsi+16]
-// WIDE-NEXT:   add rsi, 8
-// WIDE-NEXT:   add rdi, 88
-// WIDE-NEXT:   vfmadd231pd zmm1, zmm6, zmm5
+// WIDE-NEXT:   vfmadd231pd zmm1, zmm4, zmm6
 // WIDE-NEXT:   vfmadd231pd zmm0, zmm4, zmm5
 // WIDE-NEXT:   vmovupd [rdx], zmm3
 // WIDE-NEXT:   vmovupd [rdx+64] {k1}, zmm2

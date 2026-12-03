@@ -4,6 +4,7 @@ import glob
 import os
 import shutil
 
+from autotuner.build import tool_path
 from autotuner.x86_mir import LLC_FLAGS, SPILL_ANNOTATION
 from autotuner.datasets import (
     NANOKERNEL_VARIANTS,
@@ -39,7 +40,14 @@ else:
 
 # Machine-specific parameters
 
-CC_ASM = config.get("cc_asm", config["cc"])
+# Resolve lazily: a rule only requires its own tools, and a changed Nix/Docker
+# symlink target changes the recorded params even when PATH stays the same.
+def cc(_wildcards):
+    return tool_path(config["cc"])
+
+
+def cc_asm(_wildcards):
+    return tool_path(config.get("cc_asm", config["cc"]))
 
 # MLIR/LLVM tools used to lower libxtcmm's transform-dialect IR. XTC resolves
 # these from XTC_MLIR_PREFIX/XTC_LLVM_PREFIX, set by the Nix and Docker environments.
@@ -143,6 +151,7 @@ wildcard_constraints:
     executable="time|test",
     machine="|".join(MACHINES),
     variant="|".join(BUILD_VARIANTS),
+    other="|".join(BUILD_VARIANTS),
     nanokernel="|".join(NANOKERNEL_VARIANTS)
 
 VARIANTS_ARITH = "naive_mlir|vector_intrinsic|transform_mlir"
@@ -170,8 +179,9 @@ rule merge_transform:
 rule execute_transform:
     input: machine_file(ext='transform.mlir')
     output: machine_file(ext='transformed.mlir')
+    params: mlir_opt=lambda _: tool_path("mlir-opt")
     shell:
-        """mlir-opt {input} \
+        """{params.mlir_opt} {input} \
             --transform-interpreter \
             --mlir-print-op-generic \
         | xdsl-opt \
@@ -182,8 +192,9 @@ rule execute_transform:
 rule vector_to_arith:
     input: machine_file(variant='transform_mlir',ext='transformed.mlir')
     output: machine_file(variant='transform_mlir',ext='arith.mlir')
+    params: mlir_opt=lambda _: tool_path("mlir-opt")
     shell:
-        """mlir-opt {input} \
+        """{params.mlir_opt} {input} \
             --canonicalize \
             --lower-affine \
             --convert-vector-to-scf \
@@ -212,16 +223,18 @@ rule backend_xdsl:
 rule memref_mlir:
     input: machine_file(variant='tensor',ext='mlir')
     output: machine_file(variant='memref',ext='mlir')
+    params: mlir_opt=lambda _: tool_path("mlir-opt")
     shell:
-        """mlir-opt {input} \
+        """{params.mlir_opt} {input} \
             --one-shot-bufferize='bufferize-function-boundaries function-boundary-type-conversion=identity-layout-map' \
             -o {output}"""
 
 rule naive_mlir:
     input: machine_file(variant='memref',ext='mlir')
     output: machine_file(variant='naive_mlir',ext='arith.mlir')
+    params: mlir_opt=lambda _: tool_path("mlir-opt")
     shell:
-        """mlir-opt {input} \
+        """{params.mlir_opt} {input} \
             --convert-linalg-to-loops \
             --convert-scf-to-cf \
             --buffer-results-to-out-params \
@@ -232,8 +245,9 @@ rule arith_to_llvm:
         variant = VARIANTS_ARITH
     input: machine_file(ext='arith.mlir')
     output: machine_file(ext='llvm.mlir')
+    params: mlir_opt=lambda _: tool_path("mlir-opt")
     shell:
-        """mlir-opt {input} \
+        """{params.mlir_opt} {input} \
             --convert-func-to-llvm=use-bare-ptr-memref-call-conv \
             --finalize-memref-to-llvm \
             --canonicalize --cse --sccp \
@@ -250,8 +264,9 @@ rule mlir_to_ll:
         variant = VARIANTS_ARITH
     input: machine_file(ext='llvm.mlir')
     output: machine_file(ext='ll')
+    params: mlir_translate=lambda _: tool_path("mlir-translate")
     shell:
-        "mlir-translate --mlir-to-llvmir {input} -o {output}"
+        "{params.mlir_translate} --mlir-to-llvmir {input} -o {output}"
 
 rule asm_ll:
     wildcard_constraints:
@@ -261,7 +276,7 @@ rule asm_ll:
     params:
         target_triple=target_triple,
         compiler_march=compiler_march,
-        cc=CC_ASM,
+        cc=cc_asm,
     shell:
         "{params.cc} -O3 -S -fenable-matrix -Wno-override-module -target {params.target_triple} -march={params.compiler_march} -o {output} {input}"
 
@@ -271,7 +286,7 @@ rule asm_c:
     params:
         target_triple=target_triple,
         compiler_march=compiler_march,
-        cc=CC_ASM,
+        cc=cc_asm,
         dtype=lambda wildcards: {"f32": "float", "f64": "double"}[wildcards.dtype],
     shell:
         "{params.cc} -O3 -DCROWS={wildcards.m} -DCCOLS={wildcards.n} -DINNER={wildcards.k} -DDTYPE={params.dtype} -S -target {params.target_triple} -march={params.compiler_march} -o {output} {input}"
@@ -279,6 +294,7 @@ rule asm_c:
 rule libxsmm_c:
     output: machine_file(kernel='matmul_colmaj',variant='libxsmm',ext='c')
     params:
+        generator=lambda _: tool_path("libxsmm_gemm_generator"),
         libxsmm_arch=libxsmm_arch,
         dtype=lambda wildcards: {"f32": "SP", "f64": "DP"}[wildcards.dtype],
     shell:
@@ -287,7 +303,7 @@ rule libxsmm_c:
         #     ^          ^          ^        <- leading dimensions
         # libxsmm is column-major, so this is our ABI too: it emits
         # `void matmul(A, B, C)` directly, with no wrapper.
-        libxsmm_gemm_generator dense {output} matmul \
+        {params.generator} dense {output} matmul \
             {wildcards.m} {wildcards.n} {wildcards.k} \
             {wildcards.m} {wildcards.k} {wildcards.m} \
             1 1 \
@@ -393,6 +409,7 @@ rule compxsmm_llvm_s:
         asm=machine_file(variant='compxsmm_llvm',ext='S'),
     params:
         passes=lambda wc: ",".join(config["compxsmm-llvm-gemm-passes"][machine_isa(wc)]),
+        llc=lambda _: tool_path("llc"),
         llc_flags=" ".join(LLC_FLAGS),
         spill=SPILL_ANNOTATION,
         target_triple=target_triple,
@@ -400,7 +417,7 @@ rule compxsmm_llvm_s:
     shell:
         """
         xdsl-opt {input.mlir} -p '{params.passes}' -t x86-mir -o {output.mir}
-        llc {params.llc_flags} -mtriple={params.target_triple} -mcpu={params.compiler_march} {output.mir} -o {output.asm}
+        {params.llc} {params.llc_flags} -mtriple={params.target_triple} -mcpu={params.compiler_march} {output.mir} -o {output.asm}
         if grep -Eq '{params.spill}' {output.asm}; then
             echo "llc spilled registers in {output.asm}" >&2
             exit 1
@@ -487,8 +504,10 @@ rule libxtcmm_s:
         passes=lambda wc: ",".join(config["libxtcmm-gemm-passes"][machine_isa(wc)]),
         triple=target_triple,
         march=compiler_march,
-        mlir_bin=xtc_mlir_bin,
-        llvm_bin=xtc_llvm_bin,
+        mlir_opt=lambda wc: tool_path(str(xtc_mlir_bin(wc) / "mlir-opt")),
+        mlir_translate=lambda wc: tool_path(str(xtc_mlir_bin(wc) / "mlir-translate")),
+        opt=lambda wc: tool_path(str(xtc_llvm_bin(wc) / "opt")),
+        llc=lambda wc: tool_path(str(xtc_llvm_bin(wc) / "llc")),
     shell:
         """
         # libxtcmm lowers with the Nix/Docker mlir-opt, mlir-translate, opt and
@@ -496,12 +515,12 @@ rule libxtcmm_s:
         # this rule is selected, which gives a clear error if they are unavailable.
         # Replay XTC's own lowering here: apply the transform + lower to the llvm
         # dialect (mlir-opt), then mlir-translate/opt/llc with XTC's options.
-        {params.mlir_bin}/mlir-opt {input.mlir} \
+        {params.mlir_opt} {input.mlir} \
             -pass-pipeline="builtin.module({params.passes})" -o {output}.llvm.mlir
-        {params.mlir_bin}/mlir-translate --mlir-to-llvmir {output}.llvm.mlir -o {output}.ll
-        {params.llvm_bin}/opt -O2 --fp-contract=fast \
+        {params.mlir_translate} --mlir-to-llvmir {output}.llvm.mlir -o {output}.ll
+        {params.opt} -O2 --fp-contract=fast \
             -mtriple={params.triple} -mcpu={params.march} {output}.ll -o {output}.bc
-        {params.llvm_bin}/llc -O2 -filetype=asm \
+        {params.llc} -O2 -filetype=asm \
             -mtriple={params.triple} -mcpu={params.march} {output}.bc -o {output}
         """
 
@@ -511,7 +530,7 @@ rule mkl_s:
     params:
         target_triple=target_triple,
         compiler_march=compiler_march,
-        cc=config["cc"],
+        cc=cc,
         dtype_flag=lambda w: "-DMKL_DTYPE_IS_FLOAT=1" if w.dtype=="f32" else "-DMKL_DTYPE_IS_DOUBLE=1",
     shell:
         "{params.cc} -O3 kernels/matmul_colmaj/mkl.c {MKL_CFLAGS} -DMKL_M={wildcards.m} -DMKL_N={wildcards.n} -DMKL_K={wildcards.k} {params.dtype_flag} -S -target {params.target_triple} -march={params.compiler_march} -o {output}"
@@ -522,7 +541,7 @@ rule aocl_s:
     params:
         target_triple=target_triple,
         compiler_march=compiler_march,
-        cc=config["cc"],
+        cc=cc,
         dtype_flag=lambda w: "-DAOCL_DTYPE_IS_FLOAT=1" if w.dtype=="f32" else "-DAOCL_DTYPE_IS_DOUBLE=1",
     shell:
         "{params.cc} -O3 kernels/matmul_colmaj/aocl.c {AOCL_CFLAGS} -DAOCL_M={wildcards.m} -DAOCL_N={wildcards.n} -DAOCL_K={wildcards.k} {params.dtype_flag} -S -target {params.target_triple} -march={params.compiler_march} -o {output}"
@@ -534,7 +553,7 @@ rule llvm_intrinsics_s:
         target_triple=target_triple,
         compiler_march=compiler_march,
         compiler_mtune=compiler_mtune,
-        cc=CC_ASM,
+        cc=cc_asm,
         dtype=lambda wildcards: {"f32": "float", "f64": "double"}[wildcards.dtype],
     shell:
         "{params.cc} -O3 -c kernels/matmul_colmaj/llvm_intrinsics.c -DM={wildcards.m} -DN={wildcards.n} -DK={wildcards.k} -DDTYPE={params.dtype} -S -fenable-matrix -target {params.target_triple} -march={params.compiler_march} -mtune={params.compiler_mtune} -o {output} -ffp-contract=fast -ffast-math -mprefer-vector-width=512"
@@ -561,7 +580,7 @@ rule tvm_s:
     params:
         target_triple=target_triple,
         compiler_march=compiler_march,
-        cc=config["cc"],
+        cc=cc,
         dtype=lambda wildcards: {"f32": "MM_DTYPE_float", "f64": "MM_DTYPE_double"}[wildcards.dtype],
     shell:
                 "{params.cc} -O3 -c {input} -DKERNEL_FUNC=matmul -DPACKED_FUNC={TVM_FUNC_NAME} -DMM_M={wildcards.m} -DMM_N={wildcards.n} -DMM_K={wildcards.k} -DMM_DTYPE={params.dtype} -S -target {params.target_triple} -march={params.compiler_march} -o {output}"
@@ -572,9 +591,59 @@ rule libxsmm_s:
     params:
         target_triple=target_triple,
         compiler_march=compiler_march,
-        cc=config["cc"],
+        cc=cc,
     shell:
         "{params.cc} -O3 -DNDEBUG {input} -S -target {params.target_triple} -march={params.compiler_march} -o {output}"
+
+# Assembly in one canonical spelling: assembled with llvm-mc, stripped of
+# symbols, and disassembled in Intel syntax, so that `.S` files written by
+# different tools in different syntaxes can be compared as text.  Without
+# symbols, objdump names every branch target <L0>, <L1>, ...
+rule normalize_asm:
+    input: machine_file(ext='S')
+    output: machine_file(ext='normalized.s')
+    params:
+        target_triple=target_triple,
+    shell:
+        """
+        llvm-mc -triple={params.target_triple} -filetype=obj -o {output}.o {input}
+        llvm-objcopy --strip-all {output}.o
+        llvm-objdump -d --no-show-raw-insn --no-addresses --symbolize-operands -M intel {output}.o \
+            | tail -n +6 > {output}
+        rm {output}.o
+        """
+
+# The differences between two variants' normalized assembly, without context
+# lines, so that the diff does not depend on the code around each change.
+rule asm_diff:
+    input:
+        a=machine_file(ext='normalized.s'),
+        b=machine_file(variant='{other}', ext='normalized.s'),
+    output: machine_file(ext='vs.{other}.diff')
+    shell:
+        # diff exits 1 when the files differ, which is a result here, not an error.
+        "diff -U0 --label {wildcards.other} --label {wildcards.variant} {input.b} {input.a} > {output} || [ $? -eq 1 ]"
+
+# Fails, printing the diff of the diffs, unless xdsl_libxsmm differs from
+# libxsmm only the way the reference diff does: libxsmm's C wrapper saves every
+# callee-saved register, stores its arguments to the stack and reloads them,
+# and ends in vzeroupper.  Which registers xDSL saves depends on the kernel,
+# as do the hunks' line numbers, so those lines may differ from the reference.
+rule asm_same_as_libxsmm:
+    input:
+        diff=machine_file(variant='xdsl_libxsmm', ext='vs.libxsmm.diff'),
+        reference="tests/libxsmm/xdsl_libxsmm.vs.libxsmm.diff",
+    output: machine_file(variant='xdsl_libxsmm', ext='vs.libxsmm.same')
+    shell:
+        r"""
+        unexpected=$(diff {input.reference} {input.diff} | grep '^[<>]' \
+            | grep -v '^[<>] \(@@\|-[[:space:]]*\(push\|pop\)[[:space:]]\)' || true)
+        if [ -n "$unexpected" ]; then
+            diff {input.reference} {input.diff} || true
+            exit 1
+        fi
+        touch {output}
+        """
 
 rule executable:
     input:
@@ -587,7 +656,7 @@ rule executable:
         compiler_march=compiler_march,
         machine_libs_opts=machine_libs_opts,
         machine_freq=machine_freq,
-        cc=config["cc"],
+        cc=cc,
         dtype=lambda wildcards: {"f32": "float", "f64": "double"}[wildcards.dtype],
         use_papi=machine_use_papi,
         mkl_libs=lambda wc: MKL_LIBS if wc.variant == "mkl" else "",
@@ -659,6 +728,15 @@ LIBXTCMM_COMPILE_SMOKE = machine_file(
     variant="libxtcmm", dtype="f32", machine="tower", ext="S"
 )
 
+# xdsl_libxsmm must emit libxsmm's instructions.  Generating needs no AVX-512
+# host: full vector tiles, masked remainders, single elements, K loops, and N
+# blocking.
+SAME_AS_LIBXSMM = expand(
+    "build/tower/matmul_colmaj/{shape}/xdsl_libxsmm.{dtype}.vs.libxsmm.same",
+    shape=["1x1x1", "8x6x4", "3x5x7", "16x16x16", "17x13x9", "40x30x100", "5x50x3"],
+    dtype=["f32", "f64"],
+)
+
 TESTSET_MAC = [
     # Validate CI test set neon executables
     *testset_ci(machine="neon", ext="test.log"),
@@ -707,6 +785,7 @@ TESTSET_CI = [
         variant="transform_xdsl", dtype="f64", machine="tower", ext="S"
     ),
     LIBXTCMM_COMPILE_SMOKE,
+    *SAME_AS_LIBXSMM,
     # Validate CI test set x86 executables
     *testset_ci(machine="ci", ext="test.log"),
     machine_file(
