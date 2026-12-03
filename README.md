@@ -192,6 +192,40 @@ missing rather than starting measurements. PNGs are written under
 `src/eval/machines.py`; result files must use the current `machine` field
 rather than the legacy `target` field.
 
+### Matrix-multiplication summary statistics
+
+Generate `data/matmul-statistics.jsonl` for every machine with square-matmul
+measurements in `data/`, without building or running benchmarks:
+
+```sh
+make matmul-statistics
+```
+
+The target reads `data/*/*.squares.jsonl`, independently of the selected `MACHINE`.
+It writes one JSONL record per machine, datatype, and implementation, containing
+only `machine`, `dtype`, `variant`, `best_observed_percent`, and
+`best_baseline_percent`. FP32 and FP64 are separate, with no pooled rows. Each
+case has equal weight after taking its fastest repeat. Percentages are rounded
+to two decimal places only when writing the file. The script assumes complete,
+valid measurements for each machine.
+
+To select particular datasets or an output location, invoke the script directly:
+
+```sh
+uv run matmul-statistics data/rapper/f32.squares.jsonl data/rapper/f64.squares.jsonl \
+  --output matmul-statistics.jsonl
+```
+
+- `best_observed_percent`: 100 times the geometric mean of best time / implementation
+  time, where the best is taken across **all supplied implementations at each case**.
+  A score of 100 means fastest or tied on every case, not 100% of hardware peak.
+- `best_baseline_percent`: the same calculation, but the best time is chosen from
+  only `libxsmm`, `libxtcmm` (XTC), `mkl`, and `aocl` **at each case**. The winning
+  baseline can change between cases; this does not choose one baseline for the
+  whole sweep or average comparisons against individual baselines. A score of
+  105 means 1.05x the per-case best baseline's throughput in geometric mean.
+  Unlike the all-implementations score, this score can exceed 100.
+
 ## Building The Docker Container
 
 Run `make docker-build`.
