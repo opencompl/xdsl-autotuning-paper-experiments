@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from autotuner.datasets import (
+from eval.datasets import (
     NANOKERNEL_GRID_K,
     NANOKERNEL_GRID_M,
     NANOKERNEL_GRID_N,

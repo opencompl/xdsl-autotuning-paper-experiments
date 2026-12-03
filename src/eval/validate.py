@@ -3,9 +3,9 @@
     uv run validate-dataset --machine rapper
     uv run validate-dataset --machine rapper f64.squares
 
-Two phases, the way `autotuner.evaluate` has three:
+Two phases, the way `eval.evaluate` has three:
 
-1. `autotuner.build` compiles the same kernels the datasets measure, linked
+1. `eval.build` compiles the same kernels the datasets measure, linked
    against `test.c` rather than `time.c`, across every core;
 2. every test is run, also across every core -- unlike a measurement, a
    comparison against the reference does not care what else the machine is
@@ -38,10 +38,10 @@ from rich.progress import (
 )
 from rich.table import Table
 
-from autotuner import build as builder
-from autotuner.build import BuildFailed, selected_samples, workers
-from autotuner.datasets import ExpSample, Sample
-from autotuner.machines import MACHINES, Machine
+from eval import build as builder
+from eval.build import BuildFailed, selected_samples, workers
+from eval.datasets import ExpSample, Sample
+from eval.machines import MACHINES, Machine
 
 # How many failing kernels are named before the rest are counted.
 FAILURES_SHOWN = 20

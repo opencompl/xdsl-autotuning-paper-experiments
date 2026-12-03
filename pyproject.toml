@@ -41,16 +41,17 @@ tvm = { index = "corse" }
 
 [project.scripts]
 hello = "autotuner.main:main"
-evaluate = "autotuner.evaluate:main"
-build-dataset = "autotuner.build:main"
-validate-dataset = "autotuner.validate:main"
-plot-ttile-squares = "autotuner.plot_ttile_squares:main"
-plot-ttile-combined = "autotuner.plot_ttile_combined:main"
-plot-baselines = "autotuner.plot_baselines:main"
-plot-heatmap = "autotuner.plot_heatmap:main"
-plot-squares = "autotuner.plot_squares:main"
-plot-grid = "autotuner.plot_grid:main"
-plot-exp = "autotuner.plot_exp:main"
+evaluate = "eval.evaluate:main"
+build-dataset = "eval.build:main"
+validate-dataset = "eval.validate:main"
+plot-ttile-squares = "plotting.plot_ttile_squares:main"
+plot-ttile-combined = "plotting.plot_ttile_combined:main"
+plot-baselines = "plotting.plot_baselines:main"
+plot-heatmap = "plotting.plot_heatmap:main"
+plot-squares = "plotting.plot_squares:main"
+plot-grid = "plotting.plot_grid:main"
+plot-exp = "plotting.plot_exp:main"
+matmul-statistics = "plotting.matmul_statistics:main"
 libxsmm-gemm = "autotuner.libxsmm_gemm.libxsmm_generator_gemm_driver:main"
 libxsmm-exp = "autotuner.libxsmm_gemm.libxsmm_generator_exp_driver:main"
 compxsmm-gemm = "autotuner.compxsmm_gemm.compxsmm_generator_gemm_driver:main"
@@ -62,7 +63,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/autotuner"]
+packages = ["src/autotuner", "src/plotting", "src/eval"]
 
 [tool.pyright]
 include = ["src", "tests"]
