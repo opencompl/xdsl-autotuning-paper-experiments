@@ -27,11 +27,11 @@ def summarize_matmul(df: pd.DataFrame) -> pd.DataFrame:
                 {
                     "machine": machine,
                     "dtype": dtype,
-                    "variant": variant,
                     "best_observed_percent": 100
                     * geometric_mean(best / times[variant]),
                     "best_baseline_percent": 100
                     * geometric_mean(best_baseline / times[variant]),
+                    "variant": variant,
                 }
             )
     return pd.DataFrame(rows)

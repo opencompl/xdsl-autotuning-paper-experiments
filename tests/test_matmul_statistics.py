@@ -81,6 +81,7 @@ def test_cli_combines_files_and_exports_the_same_statistics(
     )
     main()
     exported = pd.read_json(output, lines=True)
+    assert exported.columns[-1] == "variant"
     pd.testing.assert_frame_equal(
         exported, summarize_matmul(df).round(2), rtol=1e-12, atol=1e-12
     )
