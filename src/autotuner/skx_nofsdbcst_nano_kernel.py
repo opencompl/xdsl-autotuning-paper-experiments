@@ -1,6 +1,10 @@
 from typing_extensions import override
 from xdsl.dialects import builtin
-from xdsl.dialects.x86.registers import AVX512MaskRegisterType, GeneralRegisterType
+from xdsl.dialects.x86.registers import (
+    AVX512MaskRegisterType,
+    GeneralRegisterType,
+    X86VectorRegisterType,
+)
 from xdsl.pattern_rewriter import PatternRewriter
 from xdsl.rewriter import InsertPoint
 from xdsl.utils.exceptions import PassFailedException
@@ -11,6 +15,7 @@ from autotuner.instructions import (
     broadcast_scalar,
     load_vector,
     multiply_add_registers,
+    view_vector,
 )
 from autotuner.nano_kernel import (
     FloatingPointType,
@@ -29,6 +34,7 @@ from autotuner.skx_nano_kernel_utils import (
     values_from_op,
     vector_register,
 )
+from autotuner.skx_narrow_fsdbcst_nano_kernel import narrow_vector_type
 
 
 class SkxNofsdbcstNanoKernel(NanoKernel):
@@ -114,6 +120,18 @@ class SkxNofsdbcstNanoKernel(NanoKernel):
             mask=int(tile.m % vector_length != 0),
         )
 
+    def tail_vector_type(
+        self,
+        m: int,
+        datatype: FloatingPointType,
+        isa_info: ISAInfo,
+    ) -> type[X86VectorRegisterType]:
+        """Return the register type the last M vector of an ``m`` tile runs in.
+
+        A full vector, like every other one, with the lanes past ``m`` masked.
+        """
+        return isa_info.vector_type
+
     @override
     def attach_mask(
         self,
@@ -155,6 +173,23 @@ class SkxNofsdbcstNanoKernel(NanoKernel):
         a = values.a
         b = values.b
 
+        # The last M vector holds the tail lanes, in a register of its own
+        # width; the C accumulators stay full vectors outside this kernel, so
+        # its accumulators are viewed at that width only while it runs.
+        tail_type = self.tail_vector_type(tile.m, op.datatype, isa_info)
+        tail_lanes = tile.m - (m_vectors - 1) * vector_length
+        tail_mask = (
+            values.mask
+            if tail_lanes < tail_type.bitwidth() // op.datatype.bitwidth
+            else None
+        )
+        m_types = (vector_type,) * (m_vectors - 1) + (tail_type,)
+        for n in range(tile.n):
+            index = m_vectors - 1 + m_vectors * n
+            accumulators[index] = view_vector(
+                rewriter, insert_point, accumulators[index], tail_type
+            )
+
         for _ in range(tile.k):
             a_vectors = tuple(
                 load_vector(
@@ -164,10 +199,10 @@ class SkxNofsdbcstNanoKernel(NanoKernel):
                     a,
                     m * vector_length * element_size,
                     vector_register(
-                        1 + m, vector_type, disable_regalloc=disable_regalloc
+                        1 + m, m_types[m], disable_regalloc=disable_regalloc
                     ),
                     aligned=bool(op.aligned_a.value.data),
-                    mask=values.mask if m == m_vectors - 1 else None,
+                    mask=tail_mask if m == m_vectors - 1 else None,
                 )
                 for m in range(m_vectors)
             )
@@ -201,8 +236,16 @@ class SkxNofsdbcstNanoKernel(NanoKernel):
                         op.datatype,
                         accumulators[accumulator_index],
                         a_vectors[m],
-                        b_vector,
+                        # The tail is the broadcast's last reader, so the
+                        # view may take over its register.
+                        view_vector(rewriter, insert_point, b_vector, m_types[m]),
                     )
+
+        for n in range(tile.n):
+            index = m_vectors - 1 + m_vectors * n
+            accumulators[index] = view_vector(
+                rewriter, insert_point, accumulators[index], vector_type
+            )
 
         result = MatmulRegValues(
             a,
@@ -211,3 +254,38 @@ class SkxNofsdbcstNanoKernel(NanoKernel):
             tuple(accumulators),
         )
         rewriter.replace(op, [], result.vals)
+
+
+class SkxNarrowTailNofsdbcstNanoKernel(SkxNofsdbcstNanoKernel):
+    """``nofsdbcst`` with the tail M vector in the narrowest register covering it.
+
+    An M tile spanning several vectors with a few lanes left over ends in a
+    masked zmm under ``nofsdbcst``: the 36 f32 lanes of a 36-row tile are two
+    full zmm and a zmm with 12 of its 16 lanes masked off.  This kernel runs
+    that last vector in the narrowest register covering the leftover -- an xmm
+    for those four lanes -- the way AOCL's kernels do, so on machines that
+    split a 512-bit operation into two 256-bit halves its FMAs cost half as
+    much.  The full vectors, the tiling, the register count and the mask are
+    those of ``nofsdbcst``.
+
+    Outside this kernel the tail accumulators remain zmm, loaded and stored
+    under the same mask as before; they are viewed at the narrow width only for
+    its FMAs, which zero the lanes above it.  The B broadcast is still one zmm,
+    of which the tail FMA reads the low part.
+    """
+
+    @property
+    def name(self) -> str:
+        return "libxsmm-skx-nofsdbcst-narrowtail"
+
+    @override
+    def tail_vector_type(
+        self,
+        m: int,
+        datatype: FloatingPointType,
+        isa_info: ISAInfo,
+    ) -> type[X86VectorRegisterType]:
+        vector_length = isa_info.vector_type.bitwidth() // datatype.bitwidth
+        return narrow_vector_type(
+            m % vector_length or vector_length, datatype, isa_info.vector_type
+        )

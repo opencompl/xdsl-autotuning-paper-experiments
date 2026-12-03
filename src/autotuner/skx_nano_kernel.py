@@ -29,7 +29,10 @@ from autotuner.skx_nano_kernel_utils import (
     tile_sizes_from_op,
 )
 from autotuner.skx_narrow_fsdbcst_nano_kernel import SkxNarrowFsdbcstNanoKernel
-from autotuner.skx_nofsdbcst_nano_kernel import SkxNofsdbcstNanoKernel
+from autotuner.skx_nofsdbcst_nano_kernel import (
+    SkxNarrowTailNofsdbcstNanoKernel,
+    SkxNofsdbcstNanoKernel,
+)
 
 
 @dataclass(frozen=True)
@@ -225,6 +228,7 @@ SKX_NANO_KERNELS: Mapping[str, NanoKernel] = {
         SkxFsdbcstNanoKernel(),
         SkxNofsdbcstNanoKernel(),
         SkxNarrowFsdbcstNanoKernel(),
+        SkxNarrowTailNofsdbcstNanoKernel(),
     )
 }
 
