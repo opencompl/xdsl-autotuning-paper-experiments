@@ -64,6 +64,11 @@ dataset_validate:
 dataset:
 	uv run evaluate $(if $(MACHINE),--machine $(MACHINE),)
 
+# Summarize all measured machines without building or running any benchmarks.
+.PHONY: matmul-statistics
+matmul-statistics:
+	uv run matmul-statistics data/*/*.squares.jsonl --output data/matmul-statistics.jsonl
+
 # Prevent Make from deleting this intermediate file
 .PRECIOUS: data/$(MACHINE)/f64.bars.jsonl
 data/$(MACHINE)/f64.bars.jsonl:

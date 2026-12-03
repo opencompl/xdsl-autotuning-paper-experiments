@@ -192,6 +192,52 @@ missing rather than starting measurements. PNGs are written under
 `src/eval/machines.py`; result files must use the current `machine` field
 rather than the legacy `target` field.
 
+### Matrix-multiplication summary statistics
+
+Generate `data/matmul-statistics.jsonl` for every machine with square-matmul
+measurements in `data/`, without building or running benchmarks:
+
+```sh
+make matmul-statistics
+```
+
+The target reads `data/*/*.squares.jsonl`, independently of the selected `MACHINE`.
+Each JSONL record contains `machine`, `dtype`, `variant`, `cases`,
+`best_observed_percent`, and `best_baseline_percent`. It includes one record per
+implementation and precision, plus `dtype=all` pooling the supplied precisions.
+
+To select particular datasets or an output location, invoke the script directly:
+
+```sh
+uv run matmul-statistics data/rapper/f32.squares.jsonl data/rapper/f64.squares.jsonl \
+  --output matmul-statistics.jsonl
+```
+
+Pass additional machines' square JSONL files in the same command to compare
+architectures; each machine is summarized separately. The command prints a table
+and optionally writes JSONL (15 decimal places) or CSV, selected by the output
+filename's `.jsonl` or `.csv` extension. Neither format uses the table's rounded
+display values.
+
+- `best_observed_percent`: 100 times the geometric mean of best time / implementation
+  time, where the best is taken across **all supplied implementations at each case**.
+  A score of 100 means fastest or tied on every case, not 100% of hardware peak.
+- `best_baseline_percent`: the same calculation, but the best time is chosen from
+  only `libxsmm`, `libxtcmm` (XTC), `mkl`, and `aocl` **at each case**. The winning
+  baseline can change between cases; this does not choose one baseline for the
+  whole sweep or average comparisons against individual baselines. A score of
+  105 means 1.05x the per-case best baseline's throughput in geometric mean.
+  Unlike the all-implementations score, this score can exceed 100.
+
+As in the plots, each implementation uses its fastest repeat for each
+`(machine, dtype, M, N, K)`. Every case has equal weight; supplying both complete
+64-size sweeps therefore gives 128 cases and equal weight to FP32 and FP64.
+Only supplied cases are included, so use the full sweeps for paper headlines.
+Every implementation on a machine must cover the same cases, and all four
+baselines must be present. Missing, nonfinite, or nonpositive timings are errors,
+not silently dropped cases. Use measurements from one experiment configuration
+per machine; do not pool unrelated reruns as additional repeats.
+
 ## Building The Docker Container
 
 Run `make docker-build`.
