@@ -211,10 +211,10 @@ def test_polynomial_requires_constant_bindings_and_explicit_permissions() -> Non
         polynomial.verify()
     polynomial.properties["coefficients"] = constants.coefficients
 
-    polynomial.operands = (x, x, constants.registers[1])
+    polynomial.set_operands((x, x, constants.registers[1]))
     with pytest.raises(VerifyException, match="come from polynomial_constants"):
         polynomial.verify()
-    polynomial.operands = (x, *constants.registers)
+    polynomial.set_operands((x, *constants.registers))
 
     polynomial.properties["fastmath"] = FastMathFlagsAttr("none")
     with pytest.raises(VerifyException, match="requires reassoc and contract"):

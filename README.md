@@ -196,8 +196,9 @@ M-region blocking, register-block load/compute/store, and per-vector polynomial
 emission. It preserves coefficients, register assignments, the 16-vector unroll
 cap, and the per-constant jump/inline-data/load startup sequence. Loop entry uses
 SSA fallthrough, emitting no instruction, as in LIBXSMM and the matmul port.
-Missing x86 ops live in this repository's
-`autotuner.dialects.x86_ext`, without changing the xDSL pin.
+Machine instructions, including RIP-relative constant loads, come from the pinned
+xDSL revision. Only the LIBXSMM-specific jump/inline-data packet remains in
+`autotuner.dialects.x86_ext`.
 
 CompXSMM emits `xsmm.exp`, then lowers it to the same blocking through
 `x86_scf.for` loops and `xsmm.polynomial`. The polynomial contains an ordinary
@@ -215,7 +216,7 @@ uv run xdsl-opt /tmp/exp.mlir \
 # Leave all non-ABI registers unallocated, then run xDSL's allocator.
 uv run compxsmm-exp /tmp/exp.mlir exp_kernel 256 --degree 5 --disable-regalloc
 uv run xdsl-opt /tmp/exp.mlir \
-  -p 'x86-regalloc-verify-liveness,xsmm-apply-exp-schedule{disable-regalloc=true},x86-regalloc-verify-liveness,xsmm-expand-polynomial,x86-regalloc-verify-liveness,xsmm-expand-horner,xsmm-expand-polynomial-constants,x86-regalloc-verify-liveness,x86-allocate-registers-with-masks,x86-regalloc-verify-liveness,convert-x86-scf-to-x86,x86-prologue-epilogue-insertion' \
+  -p 'x86-set-arch{arch=avx512},x86-regalloc-verify-liveness,xsmm-apply-exp-schedule{disable-regalloc=true},x86-regalloc-verify-liveness,xsmm-expand-polynomial,x86-regalloc-verify-liveness,xsmm-expand-horner,xsmm-expand-polynomial-constants,x86-regalloc-verify-liveness,x86-allocate-registers,x86-regalloc-verify-liveness,convert-x86-scf-to-x86,x86-prologue-epilogue-insertion' \
   -t x86-asm -o /tmp/exp-allocated.S
 ```
 
@@ -244,10 +245,10 @@ taskset -c 2 uv run evaluate --machine tower f32.exp_schedules
 make plots/f32.exp_schedules.tower.pdf plots/tower/f32.exp_schedules.png
 ```
 
-The local `x86-allocate-registers-with-masks` pass uses the unchanged xDSL
-allocator and AVX-512 GP/vector pool, adding `k1`–`k7` for the quintic's blend.
-The pinned xDSL pool omits masks; `k0` cannot encode a writemask. No xDSL fork
-or dependency change is required. Allocation is followed by liveness verification.
+`x86-set-arch{arch=avx512}` selects xDSL's AVX-512 register pool, including
+`k1`–`k7` for the quintic's blend (`k0` cannot encode a writemask). The standard
+`x86-allocate-registers` pass handles all three register banks; allocation is
+followed by liveness verification.
 
 `kernels/exp/init.c` returns the assembled callback for correctness tests. The
 timing harness instead relocates the JIT bytes and assembled kernels into its shared

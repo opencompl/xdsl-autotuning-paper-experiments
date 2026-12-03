@@ -20,11 +20,11 @@ x86_func.func @constants(%x: !z0, %out: !x86.reg64<rdi>) {
 
 // CHECK:      %before = x86.di.mov 7
 // CHECK-NEXT: x86_ext.inline_constant ".Lconstants_c0", 1069547520 : i64
-// CHECK-NEXT: %[[C0:.*]] = x86_ext.dm.vmovups_rip ".Lconstants_c0" : !x86.avx512reg<zmm3>
+// CHECK-NEXT: %[[C0:.*]] = x86.dm.vmovups [rip + ".Lconstants_c0"] : () -> !x86.avx512reg<zmm3>
 // CHECK-NEXT: x86_ext.inline_constant ".Lconstants_c1", 3204448256 : i64
-// CHECK-NEXT: %[[C1:.*]] = x86_ext.dm.vmovups_rip ".Lconstants_c1" : !x86.avx512reg<zmm6>
+// CHECK-NEXT: %[[C1:.*]] = x86.dm.vmovups [rip + ".Lconstants_c1"] : () -> !x86.avx512reg<zmm6>
 // CHECK-NEXT: x86_ext.inline_constant ".Lconstants_c2", 0 : i64
-// CHECK-NEXT: %[[C2:.*]] = x86_ext.dm.vmovups_rip ".Lconstants_c2" : !x86.avx512reg<zmm5>
+// CHECK-NEXT: %[[C2:.*]] = x86.dm.vmovups [rip + ".Lconstants_c2"] : () -> !x86.avx512reg<zmm5>
 // CHECK-NEXT: %between = x86.di.mov 11
 // CHECK-NEXT: %p = xsmm.horner %x coefficients(%[[C0]], %[[C1]], %[[C2]]) {datatype = f32}
 
@@ -33,17 +33,17 @@ x86_func.func @constants(%x: !z0, %out: !x86.reg64<rdi>) {
 // ASM-NEXT: .Lconstants_c0:
 // ASM-NEXT: .long 0x3fc00000,
 // ASM-NEXT: .Lconstants_c0_end:
-// ASM-NEXT: vmovups zmm3, [rip + .Lconstants_c0]
+// ASM-NEXT: vmovups zmm3, [rip+.Lconstants_c0]
 // ASM-NEXT: jmp .Lconstants_c1_end
 // ASM-NEXT: .Lconstants_c1:
 // ASM-NEXT: .long 0xbf000000,
 // ASM-NEXT: .Lconstants_c1_end:
-// ASM-NEXT: vmovups zmm6, [rip + .Lconstants_c1]
+// ASM-NEXT: vmovups zmm6, [rip+.Lconstants_c1]
 // ASM-NEXT: jmp .Lconstants_c2_end
 // ASM-NEXT: .Lconstants_c2:
 // ASM-NEXT: .long 0x00000000,
 // ASM-NEXT: .Lconstants_c2_end:
-// ASM-NEXT: vmovups zmm5, [rip + .Lconstants_c2]
+// ASM-NEXT: vmovups zmm5, [rip+.Lconstants_c2]
 // ASM-NEXT: mov r11, 11
 // ASM-NEXT: vmovdqu64 zmm1, zmm0
 // ASM-NEXT: vfmadd213ps zmm1, zmm5, zmm6

@@ -27,7 +27,7 @@ x86_func.func @quintic(%r: !v, %out: !x86.reg64<rdi>) {
 
 // ROUNDTRIP: xsmm.polynomial %r coefficients [1.000000e+00 : f32, 2.000000e+00 : f32, 3.000000e+00 : f32, 4.000000e+00 : f32, 5.000000e+00 : f32, 6.000000e+00 : f32] bindings(%c0, %c1, %c2, %c3, %c4, %c5)
 // HORNER:      %before = x86.di.mov 7
-// HORNER-NEXT: %[[SEED:.*]] = x86_ext.ds.vmovdqu64 %c5
+// HORNER-NEXT: %[[SEED:.*]] = x86.ds.vmovdqu64 %c5
 // HORNER-NEXT: %[[P:.*]] = xsmm.horner %r accumulator(%[[SEED]]) coefficients(%c0, %c1, %c2, %c3, %c4)
 // HORNER-NEXT: x86.ms.vmovups [%out], %[[P]]
 // ASM:      mov r10, 7

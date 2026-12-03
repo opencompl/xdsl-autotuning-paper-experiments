@@ -11,7 +11,7 @@ from xdsl.dialects.x86_func import FuncOp
 from xdsl.ir import Block, BlockArgument, SSAValue
 from xdsl.rewriter import InsertPoint
 
-from autotuner.dialects.x86_ext import DM_VmovupsRipOp, InlineConstantOp
+from autotuner.dialects.x86_ext import InlineConstantOp
 from autotuner.libxsmm_gemm.generator_common import (
     GPRegMapping,
     LoopLabelTracker,
@@ -38,9 +38,12 @@ def libxsmm_x86_instruction_full_vec_load_of_constants(
         suffix += 1
         label = f"{base}_{suffix}"
     generated_code.insert(InlineConstantOp(label, bits))
-    return generated_code.insert(
-        DM_VmovupsRipOp(label, destination=vec_reg)
-    ).destination
+    return SSAValue.get(
+        generated_code.insert(
+            x86.ops.DM_VmovupsOp(memory_symbol=label, destination=vec_reg)
+        ),
+        type=AVX512RegisterType,
+    )
 
 
 def libxsmm_x86_instruction_open_stream_gemm(

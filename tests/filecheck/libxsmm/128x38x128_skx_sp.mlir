@@ -1,7 +1,7 @@
-// RUN: libxsmm-gemm dense %t matmul 128 38 128  128 128 128  1 1  1 1  skx  nopf  SP && xdsl-opt %t -f mlir | filecheck %s
-// RUN: libxsmm-gemm dense %t matmul 128 38 128  128 128 128  1 1  1 1  skx  nopf  SP && xdsl-opt %t -f mlir -p x86-prologue-epilogue-insertion -t x86-asm | filecheck %s --check-prefixes CHECK-MANUAL,CHECK-LIBXSMM
-// RUN: compxsmm-gemm dense %t matmul 128 38 128  128 128 128  1 1  1 1  skx  nopf  SP && xdsl-opt %t -f mlir -p COMPXSMM_MANUAL_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefixes CHECK-MANUAL,CHECK-COMPXSMM
-// RUN: compxsmm-gemm dense %t matmul 128 38 128  128 128 128  1 1  1 1  skx  nopf  SP --disable-regalloc && xdsl-opt %t -f mlir -p COMPXSMM_AUTO_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefix CHECK-REGALLOC
+// RUN: libxsmm-gemm dense %t matmul 128 38 128  128 128 128  1 1  1 1  skx  nopf  SP && xdsl-opt -f mlir < %t | filecheck %s
+// RUN: libxsmm-gemm dense %t matmul 128 38 128  128 128 128  1 1  1 1  skx  nopf  SP && xdsl-opt -f mlir < %t -p x86-prologue-epilogue-insertion -t x86-asm | filecheck %s --check-prefixes CHECK-MANUAL,CHECK-LIBXSMM
+// RUN: compxsmm-gemm dense %t matmul 128 38 128  128 128 128  1 1  1 1  skx  nopf  SP && xdsl-opt -f mlir < %t -p COMPXSMM_MANUAL_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefixes CHECK-MANUAL,CHECK-COMPXSMM
+// RUN: compxsmm-gemm dense %t matmul 128 38 128  128 128 128  1 1  1 1  skx  nopf  SP --disable-regalloc && xdsl-opt -f mlir < %t -p COMPXSMM_AUTO_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefix CHECK-REGALLOC
 
 // CHECK-MANUAL:       .intel_syntax noprefix
 // CHECK-MANUAL-NEXT:  .text

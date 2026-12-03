@@ -8,7 +8,7 @@ remains an independent instruction-level baseline.
 from collections.abc import Sequence
 
 from xdsl.dialects import x86, x86_func
-from xdsl.dialects.builtin import FloatAttr, UnitAttr, f32
+from xdsl.dialects.builtin import FloatAttr, f32
 from xdsl.dialects.x86.registers import AVX512MaskRegisterType, AVX512RegisterType
 from xdsl.ir import SSAValue
 
@@ -116,17 +116,21 @@ def generate_exp3(
     vec_z: AVX512RegisterType,
     coeffs: Exp3Coefficients,
 ) -> SSAValue[AVX512RegisterType]:
-    x = code.insert(
-        x86_ext.RSS_Vfmadd213psOp(x, coeffs.log2e, coeffs.halves)
-    ).register_out
-    rounded = x86_ext.DSI_VrndscalepsOp(x, 1, destination=vec_y)
-    rounded.attributes["sae"] = UnitAttr()
-    y = code.insert(rounded).destination
-    y = code.insert(x86_ext.DSS_VsubpsOp(x, y, destination=vec_y)).destination
+    x = SSAValue.get(
+        code.insert(x86.ops.RSS_Vfmadd213psOp(x, coeffs.log2e, coeffs.halves)),
+        type=AVX512RegisterType,
+    )
+    y = code.insert(
+        x86.ops.DSI_VrndscalepsOp(x, 1, sae=True, destination=vec_y)
+    ).destination
+    y = code.insert(x86.ops.DSS_VsubpsOp(x, y, destination=vec_y)).destination
     constants = coeffs.c0.owner
     assert isinstance(constants, PolynomialConstantsOp)
     z = code.insert(PolynomialOp(y, constants, destination=vec_z)).result
-    return code.insert(x86_ext.DSS_VscalefpsOp(z, x, destination=x.type)).destination
+    return SSAValue.get(
+        code.insert(x86.ops.DSS_VscalefpsOp(z, x, destination=x.type)),
+        type=AVX512RegisterType,
+    )
 
 
 def generate_exp5(
@@ -138,38 +142,45 @@ def generate_exp5(
     coeffs: Exp5Coefficients,
 ) -> SSAValue[AVX512RegisterType]:
     mask = code.insert(
-        x86_ext.DSSI_VcmppsOp(src, coeffs.logfmin, 1, destination=aux_mask)
+        x86.ops.DSSI_VcmppsOp(src, coeffs.logfmin, 1, destination=aux_mask)
     ).destination
-    src = code.insert(
-        x86_ext.DSS_VminpsOp(coeffs.logfmax, src, destination=src.type)
-    ).destination
-    src = code.insert(
-        x86_ext.DSS_VmaxpsOp(coeffs.logfmin, src, destination=src.type)
-    ).destination
-    aux1 = code.insert(x86_ext.DS_Vmovdqu64Op(src, destination=vec_aux1)).destination
-    src = code.insert(
-        x86_ext.RSS_Vfmadd213psOp(src, coeffs.log2e, coeffs.halves)
-    ).register_out
-    rounded = x86_ext.DSI_VrndscalepsOp(src, 1, destination=vec_aux2)
-    rounded.attributes["sae"] = UnitAttr()
-    aux2 = code.insert(rounded).destination
-    src = code.insert(x86_ext.DS_Vmovdqu64Op(aux2, destination=src.type)).destination
-    aux1 = code.insert(x86_ext.RSS_Vfnmadd231psOp(aux1, coeffs.ln2, aux2)).register_out
-    aux2 = code.insert(x86_ext.DS_Vcvtps2dqOp(src, destination=vec_aux2)).destination
+    src = SSAValue.get(
+        code.insert(x86.ops.DSS_VminpsOp(coeffs.logfmax, src, destination=src.type)),
+        type=AVX512RegisterType,
+    )
+    src = SSAValue.get(
+        code.insert(x86.ops.DSS_VmaxpsOp(coeffs.logfmin, src, destination=src.type)),
+        type=AVX512RegisterType,
+    )
+    aux1 = code.insert(x86.ops.DS_Vmovdqu64Op(src, destination=vec_aux1)).destination
+    src = SSAValue.get(
+        code.insert(x86.ops.RSS_Vfmadd213psOp(src, coeffs.log2e, coeffs.halves)),
+        type=AVX512RegisterType,
+    )
     aux2 = code.insert(
-        x86_ext.DSS_VpadddOp(coeffs.expmask, aux2, destination=vec_aux2)
+        x86.ops.DSI_VrndscalepsOp(src, 1, sae=True, destination=vec_aux2)
     ).destination
-    aux2 = code.insert(x86_ext.DSI_VpslldOp(aux2, 23, destination=vec_aux2)).destination
+    src = SSAValue.get(
+        code.insert(x86.ops.DS_Vmovdqu64Op(aux2, destination=src.type)),
+        type=AVX512RegisterType,
+    )
+    aux1 = code.insert(x86.ops.RSS_Vfnmadd231psOp(aux1, coeffs.ln2, aux2)).register_out
+    aux2 = code.insert(x86.ops.DS_Vcvtps2dqOp(src, destination=vec_aux2)).destination
+    aux2 = code.insert(
+        x86.ops.DSS_VpadddOp(coeffs.expmask, aux2, destination=vec_aux2)
+    ).destination
+    aux2 = code.insert(x86.ops.DSI_VpslldOp(aux2, 23, destination=vec_aux2)).destination
     zero = code.insert(x86.ops.DSS_VpxordOp(src, src, destination=src.type)).destination
     aux2 = code.insert(
-        x86_ext.DSSK_VblendmpsOp(aux2, zero, mask, destination=vec_aux2)
+        x86.ops.DSSK_VblendmpsOp(aux2, zero, mask, destination=vec_aux2)
     ).destination
     constants = coeffs.c0.owner
     assert isinstance(constants, PolynomialConstantsOp)
     src = code.insert(PolynomialOp(aux1, constants, destination=src.type)).result
-    return code.insert(
-        x86_ext.DSS_VmulpsOp(aux2, src, destination=src.type)
-    ).destination
+    return SSAValue.get(
+        code.insert(x86.ops.DSS_VmulpsOp(aux2, src, destination=src.type)),
+        type=AVX512RegisterType,
+    )
 
 
 def generate_exp_block(

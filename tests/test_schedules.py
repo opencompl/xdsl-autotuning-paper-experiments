@@ -52,7 +52,7 @@ def register_webs(module: ModuleOp) -> dict[SSAValue, set[SSAValue]]:
         if isinstance(op, HasRegisterConstraints):
             groups.extend(op.get_register_constraints().inouts)
         if isinstance(op, x86_scf.ForOp):
-            groups.append((op.lb, op.body.block.args[0], op.lb_end))
+            groups.append((op.start, op.body.block.args[0], op.iv_end))
             terminator = op.body.block.last_op
             assert isinstance(terminator, x86_scf.YieldOp)
             groups.extend(
@@ -508,7 +508,7 @@ x86_func.func public @polynomial(%in: !x86.reg64<rdi>, %out: !x86.reg64<rsi>) {{
     pipeline = (
         "xsmm-expand-polynomial{schedule=estrin5},xsmm-expand-horner,"
         "xsmm-expand-polynomial-constants,x86-regalloc-verify-liveness,"
-        "x86-allocate-registers-with-masks,x86-regalloc-verify-liveness"
+        "x86-set-arch{arch=avx512},x86-allocate-registers,x86-regalloc-verify-liveness"
     )
     subprocess.run(
         ["xdsl-opt", str(source), "-p", pipeline, "-t", "x86-asm", "-o", str(assembly)],
@@ -641,7 +641,11 @@ def test_exp_pointer_results_in_native_loop(
     ]
     if not assigned:
         passes.extend(
-            ("x86-allocate-registers-with-masks", "x86-regalloc-verify-liveness")
+            (
+                "x86-set-arch{arch=avx512}",
+                "x86-allocate-registers",
+                "x86-regalloc-verify-liveness",
+            )
         )
     passes.extend(("convert-x86-scf-to-x86", "x86-prologue-epilogue-insertion"))
     subprocess.run(

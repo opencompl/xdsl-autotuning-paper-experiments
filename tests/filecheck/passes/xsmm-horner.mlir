@@ -18,14 +18,14 @@ x86_func.func @carried(%x: !z0, %acc: !z1, %c0: !z6, %c1: !z5, %out: !x86.reg64<
 }
 
 // ONE:      %before = x86.di.mov 7
-// ONE-NEXT: %[[ACC:.*]] = x86_ext.rss.vfmadd213ps %acc, %x, %c1
+// ONE-NEXT: %[[ACC:.*]] = x86.rss.vfmadd213ps %acc, %x, %c1
 // ONE-NEXT: %[[P:.*]] = xsmm.horner %x accumulator(%[[ACC]]) coefficients(%c0) {datatype = f32}
 // ONE-NEXT: x86.ms.vmovups [%out], %[[P]]
 // ONE-NEXT: x86_func.ret
 
 // ALL:      %before = x86.di.mov 7
-// ALL-NEXT: %[[ACC:.*]] = x86_ext.rss.vfmadd213ps %acc, %x, %c1
-// ALL-NEXT: %[[P:.*]] = x86_ext.rss.vfmadd213ps %[[ACC]], %x, %c0
+// ALL-NEXT: %[[ACC:.*]] = x86.rss.vfmadd213ps %acc, %x, %c1
+// ALL-NEXT: %[[P:.*]] = x86.rss.vfmadd213ps %[[ACC]], %x, %c0
 // ALL-NEXT: x86.ms.vmovups [%out], %[[P]]
 // ALL-NEXT: x86_func.ret
 
@@ -44,17 +44,17 @@ x86_func.func @cubic(%x: !z0, %c0: !z6, %c1: !z5, %c2: !z4, %c3: !z3, %out: !x86
 }
 
 // ONE:      %before = x86.di.mov 9
-// ONE-NEXT: %[[SEED:.*]] = x86_ext.ds.vmovdqu64 %x
-// ONE-NEXT: %[[ACC2:.*]] = x86_ext.rss.vfmadd213ps %[[SEED]], %c3, %c2
+// ONE-NEXT: %[[SEED:.*]] = x86.ds.vmovdqu64 %x
+// ONE-NEXT: %[[ACC2:.*]] = x86.rss.vfmadd213ps %[[SEED]], %c3, %c2
 // ONE-NEXT: %[[P2:.*]] = xsmm.horner %x accumulator(%[[ACC2]]) coefficients(%c0, %c1) {datatype = f32}
 // ONE-NEXT: x86.ms.vmovups [%out], %[[P2]]
 // ONE-NEXT: x86_func.ret
 
 // ALL:      %before = x86.di.mov 9
-// ALL-NEXT: %[[SEED:.*]] = x86_ext.ds.vmovdqu64 %x
-// ALL-NEXT: %[[ACC2:.*]] = x86_ext.rss.vfmadd213ps %[[SEED]], %c3, %c2
-// ALL-NEXT: %[[ACC1:.*]] = x86_ext.rss.vfmadd213ps %[[ACC2]], %x, %c1
-// ALL-NEXT: %[[P2:.*]] = x86_ext.rss.vfmadd213ps %[[ACC1]], %x, %c0
+// ALL-NEXT: %[[SEED:.*]] = x86.ds.vmovdqu64 %x
+// ALL-NEXT: %[[ACC2:.*]] = x86.rss.vfmadd213ps %[[SEED]], %c3, %c2
+// ALL-NEXT: %[[ACC1:.*]] = x86.rss.vfmadd213ps %[[ACC2]], %x, %c1
+// ALL-NEXT: %[[P2:.*]] = x86.rss.vfmadd213ps %[[ACC1]], %x, %c0
 // ALL-NEXT: x86.ms.vmovups [%out], %[[P2]]
 // ALL-NEXT: x86_func.ret
 
