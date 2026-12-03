@@ -197,7 +197,7 @@ cp -R --preserve=timestamps "data/$MACHINE/." "$OUT/data/"
 # list six datasets with every variant of each.  Compare it against the
 # definition rather than against `data/rapper/`, which lags it whenever a
 # sweep is widened and rapper has not been re-run since:
-#   uv run python -c 'from autotuner.datasets import dataset_samples as d; \
+#   uv run python -c 'from eval.datasets import dataset_samples as d; \
 #     print({k: sorted({s.variant for s in v}) for k, v in d("rapper").items()})'
 say "collected"
 for dataset in "$OUT"/data/*.jsonl; do

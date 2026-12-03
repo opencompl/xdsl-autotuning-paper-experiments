@@ -274,12 +274,12 @@ def libxsmm_x86_instruction_vec_compute_3reg_mask_sae_imm8(
             raise NotImplementedError
         elif issubclass(vec_instr, x86.ops.DSS_Operation):
             res = generated_code.insert(
-                vec_instr(src0_val, src1_val, destination=dst_reg)
+                vec_instr(src1_val, src0_val, destination=dst_reg)
             ).destination
         elif issubclass(vec_instr, x86.ops.RSS_Operation):
             assert dst_val is not None
             res = generated_code.insert(
-                vec_instr(dst_val, src0_val, src1_val)
+                vec_instr(dst_val, src1_val, src0_val)
             ).register_out
         else:
             assert False, f"Unsupported vec compute op: {vec_instr}"

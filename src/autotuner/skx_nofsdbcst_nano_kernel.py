@@ -200,8 +200,8 @@ class SkxNofsdbcstNanoKernel(NanoKernel):
                         insert_point,
                         op.datatype,
                         accumulators[accumulator_index],
-                        a_vectors[m],
                         b_vector,
+                        a_vectors[m],
                     )
 
         result = MatmulRegValues(

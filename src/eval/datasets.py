@@ -1,21 +1,20 @@
 """What each dataset measures, and where a sample's files live.
 
 Imported by both the Snakefile, which generates and compiles the code for these
-samples, and `autotuner.evaluate`, which times them, so the two cannot drift.
+samples, and `eval.evaluate`, which times them, so the two cannot drift.
 """
 
 from dataclasses import dataclass
 from functools import cache
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 if TYPE_CHECKING:
-    from autotuner.machines import Machine
+    from eval.machines import Machine
 
 # Matmul is column-major: M is contiguous and N is the blocked dimension.
 KERNEL = "matmul_colmaj"
 
-# A deliberately small, full-vector FP32 exp sweep. Exp samples use M as the
-# length and N = K = 1 internally; K is not part of their paths or result schema.
+# A deliberately small, full-vector FP32 exp sweep.
 EXP_LENGTHS = (16, 32, 64, 128, 256, 512, 1024)
 EXP_DEGREES = (3, 5)
 EXP_VARIANTS = ("libxsmm", "xdsl_libxsmm", "compxsmm_manual", "compxsmm")
@@ -256,7 +255,7 @@ def variants_for(machine: str) -> dict[str, list[str]]:
     if machine in VARIANTS:
         return VARIANTS[machine]
 
-    from autotuner.machines import MACHINES
+    from eval.machines import MACHINES
 
     if machine not in MACHINES:
         raise KeyError(
@@ -267,7 +266,7 @@ def variants_for(machine: str) -> dict[str, list[str]]:
     return default_variants(MACHINES[machine])
 
 
-# Path management.  The defaults are Snakemake wildcards, so the Snakefile can
+# Matmul paths. The defaults are Snakemake wildcards, so the Snakefile can
 # use these to spell out a rule's inputs and outputs as well as a real path.
 
 
@@ -281,10 +280,8 @@ def machine_base(
     m: Size = "{m}",
     n: Size = "{n}",
     k: Size = "{k}",
-    exp_degree: Size = 3,
 ) -> str:
-    shape = f"degree{exp_degree}/{m}" if kernel == "exp" else f"{m}x{n}x{k}"
-    return f"build/{machine}/{kernel}/{shape}"
+    return f"build/{machine}/{kernel}/{m}x{n}x{k}"
 
 
 def variant_filename(
@@ -302,40 +299,58 @@ def machine_file(
     k: Size = "{k}",
     variant: str = "{variant}",
     dtype: str = "{dtype}",
-    exp_degree: Size = 3,
 ) -> str:
-    base = machine_base(
-        machine=machine, kernel=kernel, m=m, n=n, k=k, exp_degree=exp_degree
-    )
+    base = machine_base(machine=machine, kernel=kernel, m=m, n=n, k=k)
     var = variant_filename(variant=variant, dtype=dtype, ext=ext)
     return f"{base}/{var}"
 
 
 @dataclass(frozen=True)
-class Sample:
-    """One shape measured with one implementation."""
+class MatmulSample:
+    """One matrix shape measured with one implementation."""
 
     m: int
     n: int
     k: int
     variant: str
     dtype: str
-    kernel: str = KERNEL
-    exp_degree: int = 3
+    kernel: ClassVar[str] = KERNEL
+
+    def base_path(self, machine: str) -> str:
+        """The directory shared by implementations of this shape."""
+        return machine_base(machine, self.kernel, self.m, self.n, self.k)
 
     def path(self, machine: str, ext: str) -> str:
         """Where this sample's ``ext`` file lives, e.g. ``time.o``."""
-        return machine_file(
-            ext,
-            machine=machine,
-            kernel=self.kernel,
-            m=self.m,
-            n=self.n,
-            k=self.k,
-            variant=self.variant,
-            dtype=self.dtype,
-            exp_degree=self.exp_degree,
+        return (
+            f"{self.base_path(machine)}/"
+            f"{variant_filename(ext, self.variant, self.dtype)}"
         )
+
+
+@dataclass(frozen=True)
+class ExpSample:
+    """One vector length and polynomial degree measured with one implementation."""
+
+    length: int
+    degree: int
+    variant: str
+    dtype: str
+    kernel: ClassVar[str] = "exp"
+
+    def base_path(self, machine: str) -> str:
+        """The directory shared by implementations of this length and degree."""
+        return f"build/{machine}/{self.kernel}/degree{self.degree}/{self.length}"
+
+    def path(self, machine: str, ext: str) -> str:
+        """Where this sample's ``ext`` file lives, e.g. ``time.o``."""
+        return (
+            f"{self.base_path(machine)}/"
+            f"{variant_filename(ext, self.variant, self.dtype)}"
+        )
+
+
+Sample = MatmulSample | ExpSample
 
 
 @cache
@@ -373,16 +388,16 @@ def dataset_samples(machine: str) -> dict[str, list[Sample]]:
     """
     variants = variants_for(machine)
 
-    def by_variant(dtype, shapes, key):
+    def by_variant(dtype, shapes, key) -> list[Sample]:
         return [
-            Sample(m, n, k, variant, dtype)
+            MatmulSample(m, n, k, variant, dtype)
             for variant in variants[key]
             for m, n, k in shapes
         ]
 
-    def by_shape(dtype, shapes, key):
+    def by_shape(dtype, shapes, key) -> list[Sample]:
         return [
-            Sample(m, n, k, variant, dtype)
+            MatmulSample(m, n, k, variant, dtype)
             for m, n, k in shapes
             for variant in variants[key]
         ]
@@ -393,13 +408,13 @@ def dataset_samples(machine: str) -> dict[str, list[Sample]]:
     # square sweeps vary all three dimensions together.
     return {
         "f32.exp": [
-            Sample(length, 1, 1, variant, "f32", kernel="exp", exp_degree=degree)
+            ExpSample(length, degree, variant, "f32")
             for degree in EXP_DEGREES
             for length in EXP_LENGTHS
             for variant in variants.get("f32.exp", [])
         ],
         "f32.exp_schedules": [
-            Sample(length, 1, 1, variant, "f32", kernel="exp", exp_degree=5)
+            ExpSample(length, 5, variant, "f32")
             for length in EXP_LENGTHS
             for variant in variants.get("f32.exp_schedules", [])
         ],
@@ -421,7 +436,7 @@ def dataset_samples(machine: str) -> dict[str, list[Sample]]:
         # Not `by_shape`: which shapes are measured depends on the variant, so
         # the variants cannot share one shape list.
         "f64.nanokernel_grid": [
-            Sample(m, n, k, variant, "f64")
+            MatmulSample(m, n, k, variant, "f64")
             for variant in variants["f64.nanokernel_grid"]
             for m, n, k in nanokernel_grid_shapes(variant)
         ],

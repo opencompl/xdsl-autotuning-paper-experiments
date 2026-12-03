@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from autotuner.machines import (
+from eval.machines import (
     MACHINES,
     PROFILE_ENV_VAR,
     STATIC_MACHINES,

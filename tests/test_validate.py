@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from autotuner import validate
-from autotuner.datasets import Sample
+from eval import validate
+from eval.datasets import ExpSample, MatmulSample, Sample
 
-SAMPLE = Sample(3, 5, 7, "libxsmm", "f64")
+SAMPLE = MatmulSample(3, 5, 7, "libxsmm", "f64")
 
 
 def completed(returncode: int, stdout: str = "", stderr: str = ""):
@@ -35,7 +35,7 @@ def binary(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
 
 def test_the_binary_is_the_one_the_datasets_name() -> None:
-    # The tests are linked by `autotuner.build`; spelling the path differently
+    # The tests are linked by `eval.build`; spelling the path differently
     # here would run nothing and validate nothing.
     assert str(validate.binary(SAMPLE, "rapper")) == SAMPLE.path("rapper", "test.o")
 
@@ -108,7 +108,7 @@ def test_the_tests_are_built_against_the_test_harness(
     monkeypatch.setattr(
         validate,
         "selected_samples",
-        lambda *_: [SAMPLE, Sample(1, 1, 1, "aocl", "f64")],
+        lambda *_: [SAMPLE, MatmulSample(1, 1, 1, "aocl", "f64")],
     )
     monkeypatch.setattr(validate, "run", lambda *_a, **_k: [])
     asked: list[tuple] = []
@@ -123,7 +123,7 @@ def test_the_tests_are_built_against_the_test_harness(
     assert len(asked) == 1
     samples, machine, kwargs = asked[0]
     assert machine == "rapper"
-    assert samples == [SAMPLE, Sample(1, 1, 1, "aocl", "f64")]
+    assert samples == [SAMPLE, MatmulSample(1, 1, 1, "aocl", "f64")]
     assert kwargs["driver"] == "test"
 
 
@@ -133,7 +133,7 @@ def test_an_unknown_dataset_is_rejected() -> None:
 
 
 def test_every_sample_is_run_once(monkeypatch: pytest.MonkeyPatch) -> None:
-    samples = [SAMPLE, Sample(1, 1, 1, "aocl", "f64")]
+    samples = [SAMPLE, ExpSample(128, 5, "libxsmm", "f32")]
     monkeypatch.setattr(validate, "selected_samples", lambda *_: samples)
     ran: list[Sample] = []
 
@@ -147,16 +147,23 @@ def test_every_sample_is_run_once(monkeypatch: pytest.MonkeyPatch) -> None:
     assert ran == samples
 
 
+@pytest.mark.parametrize(
+    ("sample", "shape"),
+    [(SAMPLE, "3x5x7"), (ExpSample(128, 5, "libxsmm", "f32"), "128 elements degree 5")],
+)
 def test_a_failing_kernel_makes_the_run_fail(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture,
+    sample: Sample,
+    shape: str,
 ) -> None:
     monkeypatch.setattr(sys, "argv", ["validate-dataset", "--machine", "rapper"])
-    monkeypatch.setattr(validate, "selected_samples", lambda *_: [SAMPLE])
+    monkeypatch.setattr(validate, "selected_samples", lambda *_: [sample])
     monkeypatch.setattr(validate.builder, "build", lambda *_a, **_k: None)
     monkeypatch.setattr(
         validate,
         "run",
-        lambda *_a, **_k: [validate.Result(SAMPLE, False, "Test Failed: nope")],
+        lambda *_a, **_k: [validate.Result(sample, False, "Test Failed: nope")],
     )
 
     with pytest.raises(SystemExit) as exit:
@@ -166,7 +173,7 @@ def test_a_failing_kernel_makes_the_run_fail(
     printed = capsys.readouterr().out
     assert "1 of 1 kernels failed" in printed
     # The shape and the variant say which kernel to go and look at.
-    assert "3x5x7" in printed
+    assert shape in printed
     assert "libxsmm" in printed
 
 

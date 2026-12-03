@@ -1,7 +1,7 @@
 # Detected machine profiles
 
 The machines the paper reports are written out in
-[`src/autotuner/machines.py`](../src/autotuner/machines.py) and stay there.
+[`src/eval/machines.py`](../src/eval/machines.py) and stay there.
 Every other machine — a Grid'5000 node above all, where the hardware is
 whatever OAR handed out — is described by a `<name>.json` file in this
 directory, and `machines.load_profiles` picks it up so that `MACHINE=<name>`

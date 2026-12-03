@@ -3,8 +3,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from autotuner.plot_exp import SCHEDULE_YLIM, exp_metrics, plot_exp, plot_exp_schedules
-from autotuner.plot_style import COLUMN_WIDTH
+from plotting.plot_exp import SCHEDULE_YLIM, exp_metrics, plot_exp, plot_exp_schedules
+from plotting.plot_style import COLUMN_WIDTH
 
 
 def measurements() -> pd.DataFrame:

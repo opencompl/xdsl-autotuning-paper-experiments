@@ -51,13 +51,13 @@ tests: pytest filecheck snakemake
 CORES ?= all
 JOBS_FLAG = $(if $(filter-out all,$(CORES)),--jobs $(CORES),)
 
-# One process, one task per shape, every core busy -- see src/autotuner/build.py.
+# One process, one task per shape, every core busy -- see src/eval/build.py.
 .PHONY: dataset_code
 dataset_code:
 	uv run build-dataset $(JOBS_FLAG) $(if $(MACHINE),--machine $(MACHINE),)
 
 # Builds the same kernels against the test harness instead of the timing one,
-# then runs them all -- see src/autotuner/validate.py.
+# then runs them all -- see src/eval/validate.py.
 .PHONY: dataset_validate
 dataset_validate:
 	uv run validate-dataset $(JOBS_FLAG) $(if $(MACHINE),--machine $(MACHINE),)
@@ -128,7 +128,7 @@ PLOTS += plots/tower/baselines.png
 PLOTS += plots/baselines.rapper.pdf
 PLOTS += plots/rapper/baselines.png
 
-BASELINES_SRC = src/autotuner/plot_baselines.py src/autotuner/plot_style.py
+BASELINES_SRC = src/plotting/plot_baselines.py src/plotting/plot_style.py
 
 # A paper figure, so a PDF rather than a PNG, straight in plots/ with the
 # machine last in the name; here `%` is the machine on its own.  One machine per
@@ -155,16 +155,16 @@ MACHINE_PLOTS += $(patsubst data/%.small_matrices.jsonl,plots/%.heatmap.png,$(MA
 MACHINE_PLOTS += $(patsubst data/%/f64.squares.jsonl,plots/f64.squares.%.pdf,$(MACHINE_SQUARES))
 MACHINE_PLOTS += $(patsubst data/%/f64.nanokernel_grid.jsonl,plots/f64.nanokernel_grid.%.pdf,$(MACHINE_GRID))
 
-plots/%.ttile_squares.png: data/%.small_matrices.jsonl src/autotuner/plot_ttile_squares.py
+plots/%.ttile_squares.png: data/%.small_matrices.jsonl src/plotting/plot_ttile_squares.py
 	uv run plot-ttile-squares $< --output $@
 
-plots/%.ttile_combined.png: data/%.small_matrices.jsonl src/autotuner/plot_ttile_combined.py
+plots/%.ttile_combined.png: data/%.small_matrices.jsonl src/plotting/plot_ttile_combined.py
 	uv run plot-ttile-combined $< --output $@
 
-plots/%.heatmap.png: data/%.small_matrices.jsonl src/autotuner/plot_heatmap.py
+plots/%.heatmap.png: data/%.small_matrices.jsonl src/plotting/plot_heatmap.py
 	uv run plot-heatmap $< --output $@
 
-SQUARES_SRC = src/autotuner/plot_squares.py src/autotuner/plot_style.py
+SQUARES_SRC = src/plotting/plot_squares.py src/plotting/plot_style.py
 
 # A paper figure, so a PDF rather than a PNG: LaTeX gets the vector text.  It
 # goes straight in plots/ with the machine last in the name, the way the paper
@@ -180,7 +180,7 @@ plots/f64.squares.%.pdf: data/%/f64.squares.jsonl $(SQUARES_SRC)
 plots/f32.squares.%.pdf: data/%/f32.squares.jsonl $(SQUARES_SRC)
 	uv run plot-squares $< --output $@
 
-SQUARES_BASELINES_SRC = src/autotuner/plot_squares_baselines.py src/autotuner/plot_style.py
+SQUARES_BASELINES_SRC = src/plotting/plot_squares_baselines.py src/plotting/plot_style.py
 
 # The paper's 2x2 grid: the squares figure with MKL and AOCL in it, one panel
 # per (machine, data type), each half the page wide, plus the legend they share
@@ -218,10 +218,10 @@ plots/squares_baselines.legend.pdf: $(SQUARES_BASELINES_SRC)
 # column wide.  A PDF rather than a PNG so LaTeX gets the vector
 # text at that size.  A paper figure, so like the squares plot it goes straight
 # in plots/ with the machine last in the name; here `%` is the machine alone.
-plots/f64.nanokernel_grid.%.pdf: data/%/f64.nanokernel_grid.jsonl src/autotuner/plot_grid.py src/autotuner/plot_style.py
+plots/f64.nanokernel_grid.%.pdf: data/%/f64.nanokernel_grid.jsonl src/plotting/plot_grid.py src/plotting/plot_style.py
 	uv run plot-grid $< --output $@
 
-EXP_SRC = src/autotuner/plot_exp.py src/autotuner/plot_style.py src/autotuner/plot_data.py src/autotuner/datasets.py
+EXP_SRC = src/plotting/plot_exp.py src/plotting/plot_style.py src/plotting/plot_data.py src/eval/datasets.py
 
 plots/f32.exp.%.pdf: data/%/f32.exp.jsonl $(EXP_SRC)
 	uv run plot-exp $< --output $@
@@ -229,10 +229,10 @@ plots/f32.exp.%.pdf: data/%/f32.exp.jsonl $(EXP_SRC)
 plots/%/f32.exp.png: data/%/f32.exp.jsonl $(EXP_SRC)
 	uv run plot-exp $< --output $@
 
-plots/f32.exp_schedules.pdf: $(foreach m,$(EXP_SCHEDULE_PAPER),data/$(m)/f32.exp_schedules.jsonl) $(EXP_SRC) src/autotuner/plot_squares_baselines.py
+plots/f32.exp_schedules.pdf: $(foreach m,$(EXP_SCHEDULE_PAPER),data/$(m)/f32.exp_schedules.jsonl) $(EXP_SRC) src/plotting/plot_squares_baselines.py
 	uv run plot-exp --schedules $(filter %.jsonl,$^) --output $@
 
-plots/%/f32.exp_schedules.png: data/%/f32.exp_schedules.jsonl $(EXP_SRC) src/autotuner/plot_squares_baselines.py
+plots/%/f32.exp_schedules.png: data/%/f32.exp_schedules.jsonl $(EXP_SRC) src/plotting/plot_squares_baselines.py
 	uv run plot-exp $< --schedules --output $@
 
 .PHONY: plots

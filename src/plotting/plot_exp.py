@@ -8,9 +8,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from autotuner.datasets import EXP_DEGREES, EXP_LENGTHS
-from autotuner.plot_data import best_of_repeats
-from autotuner.plot_squares_baselines import (
+from eval.datasets import EXP_DEGREES, EXP_LENGTHS
+from plotting.plot_data import best_of_repeats
+from plotting.plot_squares_baselines import (
     MARGIN_BOTTOM,
     MARGIN_LEFT,
     MARGIN_RIGHT,
@@ -18,7 +18,7 @@ from autotuner.plot_squares_baselines import (
     label_panel,
     microarchitecture,
 )
-from autotuner.plot_style import (
+from plotting.plot_style import (
     COLUMN_WIDTH,
     PAGE_WIDTH,
     column_figure,

@@ -41,9 +41,9 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import FancyBboxPatch
 from matplotlib.transforms import Bbox
 
-from autotuner.machines import MACHINES
-from autotuner.plot_data import best_of_repeats
-from autotuner.plot_style import (
+from eval.machines import MACHINES
+from plotting.plot_data import best_of_repeats
+from plotting.plot_style import (
     GRID,
     INK_MUTED,
     PAGE_WIDTH,
@@ -52,7 +52,7 @@ from autotuner.plot_style import (
     use_paper_style,
     variant_style,
 )
-from autotuner.plot_throughput import result_machine_label
+from plotting.plot_throughput import result_machine_label
 
 # The implementations this figure puts side by side, in legend order: LIBXSMM
 # first, then everything we generate from its schedule, then the two vendor

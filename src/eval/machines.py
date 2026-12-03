@@ -4,7 +4,7 @@ Two kinds of entry live here. The machines the paper reports are written out
 below and never change, so their numbers stay reproducible. Everything else --
 above all a Grid'5000 node, where the hardware is whatever OAR handed out --
 comes from a JSON profile under `machines/`, detected on the machine itself by
-`machine-profile` (see `src/autotuner/machine_profile.py`) and committed next to
+`machine-profile` (see `src/eval/machine_profile.py`) and committed next to
 the data it produced.
 
 A profile file is named after the machine, `machines/<name>.json`, and holds:

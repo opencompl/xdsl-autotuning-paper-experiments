@@ -23,8 +23,8 @@ from pathlib import Path
 import pandas as pd
 from matplotlib.axes import Axes
 
-from autotuner.plot_data import best_of_repeats
-from autotuner.plot_style import (
+from plotting.plot_data import best_of_repeats
+from plotting.plot_style import (
     COLUMN_WIDTH,
     column_figure,
     legend_inside,

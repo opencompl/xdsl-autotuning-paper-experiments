@@ -7,7 +7,7 @@ fields that are not detected fall back.
 
 import pytest
 
-from autotuner.machine_profile import (
+from eval.machine_profile import (
     CpuInfo,
     base_frequency_ghz,
     detect_isa,
