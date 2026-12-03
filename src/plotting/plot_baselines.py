@@ -24,15 +24,15 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 
-from autotuner.plot_data import best_of_repeats
-from autotuner.plot_style import (
+from plotting.plot_data import best_of_repeats
+from plotting.plot_style import (
     COLUMN_WIDTH,
     GRID,
     save,
     use_paper_style,
     variant_style,
 )
-from autotuner.plot_throughput import result_machine_label
+from plotting.plot_throughput import result_machine_label
 
 # The implementations this figure puts side by side, in legend order: LIBXSMM
 # first, then the two compilers we generate from its schedule, then the vendor

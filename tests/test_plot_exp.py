@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from autotuner.plot_exp import exp_metrics, plot_exp
+from plotting.plot_exp import exp_metrics, plot_exp
 
 
 def measurements() -> pd.DataFrame:

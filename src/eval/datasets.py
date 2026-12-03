@@ -1,7 +1,7 @@
 """What each dataset measures, and where a sample's files live.
 
 Imported by both the Snakefile, which generates and compiles the code for these
-samples, and `autotuner.evaluate`, which times them, so the two cannot drift.
+samples, and `eval.evaluate`, which times them, so the two cannot drift.
 """
 
 from dataclasses import dataclass

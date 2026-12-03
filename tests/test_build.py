@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from autotuner import build
-from autotuner.datasets import ExpSample, MatmulSample, machine_file
+from eval import build
+from eval.datasets import ExpSample, MatmulSample, machine_file
 
 SAMPLE = MatmulSample(3, 5, 7, "compxsmm", "f64")
 

@@ -6,7 +6,7 @@
 Three phases, because each wants something different from the machine:
 
 1. generating and compiling the kernels is ordinary CPU work, so
-   `autotuner.build` runs it across every core out of one process;
+   `eval.build` runs it across every core out of one process;
 2. timing them has to be strictly serial, or the numbers measure contention;
 3. writing the jsonl is bookkeeping.
 
@@ -37,10 +37,10 @@ from rich.progress import (
     TimeRemainingColumn,
 )
 
-from autotuner import build as builder
-from autotuner.build import BuildFailed
-from autotuner.datasets import ExpSample, Sample, dataset_repeats, dataset_samples
-from autotuner.machines import MACHINES, Machine
+from eval import build as builder
+from eval.build import BuildFailed
+from eval.datasets import ExpSample, Sample, dataset_repeats, dataset_samples
+from eval.machines import MACHINES, Machine
 
 # Peak FLOP/cycle is quoted for f32; f64 halves the lanes.
 DTYPE_PEAK_DIVISOR = {"f32": 1.0, "f64": 2.0}
