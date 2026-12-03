@@ -64,14 +64,32 @@ from eval.machines import MACHINES
 C_TYPE = {"f32": "float", "f64": "double"}
 XSMM_PRECISION = {"f32": "SP", "f64": "DP"}
 
-# Which sources decide that generated code is out of date.  Directories are
-# expanded to the Python files under them; `pyproject.toml` pins xdsl itself.
+# Shared with Snakemake. Directories expand to Python sources, including the
+# installed xDSL/XTC packages so editable installs invalidate generated code too.
 GENERATOR_SOURCES: Mapping[str, tuple[str, ...]] = {
     "libxsmm": ("src/autotuner/libxsmm_gemm",),
     "compxsmm": ("src/autotuner/libxsmm_gemm", "src/autotuner/compxsmm_gemm"),
     "libxtcmm": ("src/autotuner/libxsmm_gemm", "src/autotuner/libxtcmm_gemm"),
-    # Every xdsl-opt pipeline runs project passes out of these two packages.
-    "xdsl": ("src/autotuner/passes", "src/autotuner/dialects", "pyproject.toml"),
+    # Project passes also call the shared scheduling and nano-kernel modules.
+    # libxtcmm's generator uses these directly, without going through xdsl-opt.
+    "xdsl": (
+        "src/autotuner/__init__.py",
+        "src/autotuner/passes",
+        "src/autotuner/dialects",
+        "src/autotuner/instructions.py",
+        "src/autotuner/nano_kernel.py",
+        "src/autotuner/schedules.py",
+        "src/autotuner/skx_fsdbcst_nano_kernel.py",
+        "src/autotuner/skx_nano_kernel.py",
+        "src/autotuner/skx_nano_kernel_utils.py",
+        "src/autotuner/skx_narrow_fsdbcst_nano_kernel.py",
+        "src/autotuner/skx_nofsdbcst_nano_kernel.py",
+        "src/autotuner/strategy.py",
+        "src/autotuner/tiling.py",
+        "src/autotuner/universe.py",
+        "pyproject.toml",
+        "uv.lock",
+    ),
     # The x86-mir target that hands `compxsmm_llvm` to llc.
     "mir": ("src/autotuner/x86_mir.py",),
 }
@@ -238,16 +256,22 @@ def digest(paths: Iterable[Path]) -> str:
     return running.hexdigest()
 
 
+def source_files(name: str, repo: Path = Path(".")) -> list[Path]:
+    """Sources used by a generator or lowering pipeline in either builder."""
+    roots = [repo / spelling for spelling in GENERATOR_SOURCES[name]]
+    package = {"xdsl": "xdsl", "libxtcmm": "xtc"}.get(name)
+    if package:
+        roots.extend(Path(p) for p in import_module(package).__path__)
+    return sorted(
+        file
+        for root in roots
+        for file in (root.rglob("*.py") if root.is_dir() else [root])
+    )
+
+
 def source_digests(repo: Path = Path(".")) -> dict[str, str]:
     """One digest per generator, over the sources it is compiled from."""
-    digests = {}
-    for name, roots in GENERATOR_SOURCES.items():
-        files: list[Path] = []
-        for spelling in roots:
-            where = repo / spelling
-            files.extend(sorted(where.rglob("*.py")) if where.is_dir() else [where])
-        digests[name] = digest(f for f in files if f.exists())
-    return digests
+    return {name: digest(source_files(name, repo)) for name in GENERATOR_SOURCES}
 
 
 def pkg_config(module: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
@@ -415,7 +439,7 @@ def asm_artifact(tool: Toolchain, sample: Sample) -> Artifact:
                     ),
                 ),
             )
-            return Artifact(out, steps, (digest([source]),))
+            return Artifact(out, steps, (digest([source, Path("headers/mnk.h")]),))
 
         case "llvm_intrinsics":
             source = kernel_source(sample.kernel, "llvm_intrinsics.c")
