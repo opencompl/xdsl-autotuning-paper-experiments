@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from statistics import geometric_mean
+from typing import cast
 
 import pandas as pd
 
@@ -11,12 +12,13 @@ BASELINES = ("libxsmm", "libxtcmm", "mkl", "aocl")
 
 
 def summarize_matmul(df: pd.DataFrame) -> pd.DataFrame:
-    """Pool precisions with equal weight per case, using each fastest repeat."""
+    """Summarize each machine and datatype using each case's fastest repeat."""
     rows = []
     measured = best_of_repeats(df, ("machine", "dtype", *SAMPLE_KEY))
-    for machine, machine_data in measured.groupby("machine", sort=True):
+    for key, machine_data in measured.groupby(["machine", "dtype"], sort=True):
+        machine, dtype = cast(tuple[str, str], key)
         times = machine_data.pivot(
-            index=["dtype", "M", "N", "K"], columns="variant", values="time"
+            index=["M", "N", "K"], columns="variant", values="time"
         )
         best = times.min(axis=1)
         best_baseline = times[list(BASELINES)].min(axis=1)
@@ -24,6 +26,7 @@ def summarize_matmul(df: pd.DataFrame) -> pd.DataFrame:
             rows.append(
                 {
                     "machine": machine,
+                    "dtype": dtype,
                     "variant": variant,
                     "best_observed_percent": 100
                     * geometric_mean(best / times[variant]),
@@ -46,7 +49,7 @@ def main() -> None:
         [pd.read_json(path, lines=True) for path in args.input], ignore_index=True
     )
     summarize_matmul(df).to_json(
-        args.output, orient="records", lines=True, double_precision=15
+        args.output, orient="records", lines=True, double_precision=2
     )
 
 

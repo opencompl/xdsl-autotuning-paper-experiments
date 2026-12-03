@@ -202,10 +202,12 @@ make matmul-statistics
 ```
 
 The target reads `data/*/*.squares.jsonl`, independently of the selected `MACHINE`.
-It writes one JSONL record per machine and implementation, containing only
-`machine`, `variant`, `best_observed_percent`, and `best_baseline_percent`.
-FP32 and FP64 are pooled; each case has equal weight after taking its fastest
-repeat. The script assumes complete, valid measurements for each machine.
+It writes one JSONL record per machine, datatype, and implementation, containing
+only `machine`, `dtype`, `variant`, `best_observed_percent`, and
+`best_baseline_percent`. FP32 and FP64 are separate, with no pooled rows. Each
+case has equal weight after taking its fastest repeat. Percentages are rounded
+to two decimal places only when writing the file. The script assumes complete,
+valid measurements for each machine.
 
 To select particular datasets or an output location, invoke the script directly:
 

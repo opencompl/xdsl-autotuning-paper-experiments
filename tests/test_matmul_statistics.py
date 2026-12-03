@@ -40,20 +40,27 @@ def measurements() -> pd.DataFrame:
 
 
 def test_geomeans_use_paired_cases_and_fastest_repeats_per_machine() -> None:
-    result = summarize_matmul(measurements()).set_index(["machine", "variant"])
-    assert len(result) == 2 * 5
-    first = result.loc[("first", "compxsmm")]
-    # Best/time = [1, 1/3, 1/2, 3/10]; baseline-best/time = [2, 1/3, 1/2, 3/10].
+    result = summarize_matmul(measurements()).set_index(["machine", "dtype", "variant"])
+    assert len(result) == 2 * 2 * 5
+    first = result.loc[("first", "f32", "compxsmm")]
+    # FP32: best/time = [1, 1/3]; baseline-best/time = [2, 1/3].
     assert first.to_dict() == pytest.approx(
         {
-            "best_observed_percent": 100 * (1 / 20) ** 0.25,
-            "best_baseline_percent": 100 * (1 / 10) ** 0.25,
+            "best_observed_percent": 100 * (1 / 3) ** 0.5,
+            "best_baseline_percent": 100 * (2 / 3) ** 0.5,
         }
     )
-    assert result.loc[("second", "compxsmm"), "best_observed_percent"] == 100
+    # FP64: both references give [1/2, 3/10], distinct from FP32.
+    assert result.loc[("first", "f64", "compxsmm")].to_dict() == pytest.approx(
+        {
+            "best_observed_percent": 100 * (3 / 20) ** 0.5,
+            "best_baseline_percent": 100 * (3 / 20) ** 0.5,
+        }
+    )
+    assert result.loc[("second", "f32", "compxsmm"), "best_observed_percent"] == 100
     # Baseline-only scores must not be capped at 100 or include our own kernels.
-    assert result.loc[("second", "compxsmm"), "best_baseline_percent"] == (
-        pytest.approx(400 * (1 / 10) ** 0.25)
+    assert result.loc[("second", "f32", "compxsmm"), "best_baseline_percent"] == (
+        pytest.approx(400 * (2 / 3) ** 0.5)
     )
 
 
@@ -73,7 +80,15 @@ def test_cli_combines_files_and_exports_the_same_statistics(
         "sys.argv", ["matmul-statistics", *inputs, "--output", str(output)]
     )
     main()
+    exported = pd.read_json(output, lines=True)
     pd.testing.assert_frame_equal(
-        pd.read_json(output, lines=True), summarize_matmul(df), rtol=1e-12, atol=1e-12
+        exported, summarize_matmul(df).round(2), rtol=1e-12, atol=1e-12
     )
+    first = exported.set_index(["machine", "dtype", "variant"]).loc[
+        ("first", "f32", "compxsmm")
+    ]
+    assert first.to_dict() == {
+        "best_observed_percent": 57.74,
+        "best_baseline_percent": 81.65,
+    }
     assert capsys.readouterr().out == ""
