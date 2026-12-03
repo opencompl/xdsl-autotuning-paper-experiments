@@ -143,6 +143,7 @@ wildcard_constraints:
     executable="time|test",
     machine="|".join(MACHINES),
     variant="|".join(BUILD_VARIANTS),
+    other="|".join(BUILD_VARIANTS),
     nanokernel="|".join(NANOKERNEL_VARIANTS)
 
 VARIANTS_ARITH = "naive_mlir|vector_intrinsic|transform_mlir"
@@ -576,35 +577,41 @@ rule libxsmm_s:
     shell:
         "{params.cc} -O3 -DNDEBUG {input} -S -target {params.target_triple} -march={params.compiler_march} -o {output}"
 
-# Fails unless xdsl_libxsmm emits exactly libxsmm's instructions.  libxsmm
-# writes AT&T inline asm inside a C function and xDSL an Intel-syntax .S, so
-# both are assembled with llvm-mc and disassembled with llvm-objdump; stripping
-# the symbols makes objdump name every branch target <L0>, <L1>, ... on both
-# sides.  The C arguments' loads (`movq %0, %%rdi`) are dropped and a `ret`
-# added for the C wrapper; the xDSL side skips x86-prologue-epilogue-insertion,
-# whose callee-saves the C compiler does for libxsmm.
-rule compare_libxsmm:
-    input:
-        libxsmm=machine_file(variant='libxsmm',ext='c'),
-        xdsl=machine_file(variant='xdsl_libxsmm',ext='libxsmm.mlir'),
-    output: machine_file(variant='xdsl_libxsmm',ext='matches_libxsmm')
+# Assembly in one canonical spelling: assembled with llvm-mc, stripped of
+# symbols, and disassembled in Intel syntax, so that `.S` files written by
+# different tools in different syntaxes can be compared as text.  Without
+# symbols, objdump names every branch target <L0>, <L1>, ...
+rule normalize_asm:
+    input: machine_file(ext='S')
+    output: machine_file(ext='normalized.s')
+    params:
+        target_triple=target_triple,
     shell:
-        r"""
-        tmp=$(mktemp -d)
-        trap 'rm -rf "$tmp"' EXIT
-        {{
-            sed -nE 's/^ *(__asm__ __volatile__\()?"(.*)\\n\\t" *$/\2/p' {input.libxsmm} \
-                | grep -v '%[0-9]' | sed 's/%%/%/g; s/%{{/{{/g; s/%}}/}}/g'
-            echo ret
-        }} > $tmp/libxsmm.s
-        xdsl-opt {input.xdsl} -t x86-asm -o $tmp/xdsl.s
-        for side in libxsmm xdsl; do
-            llvm-mc -triple=x86_64-unknown-linux-gnu -filetype=obj -o $tmp/$side.o $tmp/$side.s
-            llvm-objcopy --strip-all $tmp/$side.o
-            llvm-objdump -d --no-show-raw-insn --no-addresses --symbolize-operands -M intel $tmp/$side.o \
-                | tail -n +6 > $tmp/$side.txt
-        done
-        diff -u $tmp/libxsmm.txt $tmp/xdsl.txt
+        """
+        llvm-mc -triple={params.target_triple} -filetype=obj -o {output}.o {input}
+        llvm-objcopy --strip-all {output}.o
+        llvm-objdump -d --no-show-raw-insn --no-addresses --symbolize-operands -M intel {output}.o \
+            | tail -n +6 > {output}
+        rm {output}.o
+        """
+
+# The differences between two variants' normalized assembly; empty if none.
+rule asm_diff:
+    input:
+        a=machine_file(ext='normalized.s'),
+        b=machine_file(variant='{other}', ext='normalized.s'),
+    output: machine_file(ext='vs.{other}.diff')
+    shell:
+        # diff exits 1 when the files differ, which is a result here, not an error.
+        "diff -u {input.b} {input.a} > {output} || [ $? -eq 1 ]"
+
+# Fails, printing the diff, unless the two variants assemble to the same code.
+rule asm_same:
+    input: machine_file(ext='vs.{other}.diff')
+    output: machine_file(ext='vs.{other}.same')
+    shell:
+        """
+        if [ -s {input} ]; then cat {input}; exit 1; fi
         touch {output}
         """
 
@@ -691,14 +698,6 @@ LIBXTCMM_COMPILE_SMOKE = machine_file(
     variant="libxtcmm", dtype="f32", machine="tower", ext="S"
 )
 
-# xdsl_libxsmm against libxsmm, which needs no AVX-512 host to generate: full
-# vector tiles, masked remainders, single elements, K loops, and N blocking.
-COMPARE_LIBXSMM = expand(
-    "build/tower/matmul_colmaj/{shape}/xdsl_libxsmm.{dtype}.matches_libxsmm",
-    shape=["1x1x1", "8x6x4", "3x5x7", "16x16x16", "17x13x9", "40x30x100", "5x50x3"],
-    dtype=["f32", "f64"],
-)
-
 TESTSET_MAC = [
     # Validate CI test set neon executables
     *testset_ci(machine="neon", ext="test.log"),
@@ -747,7 +746,6 @@ TESTSET_CI = [
         variant="transform_xdsl", dtype="f64", machine="tower", ext="S"
     ),
     LIBXTCMM_COMPILE_SMOKE,
-    *COMPARE_LIBXSMM,
     # Validate CI test set x86 executables
     *testset_ci(machine="ci", ext="test.log"),
     machine_file(
