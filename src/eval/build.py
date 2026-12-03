@@ -64,36 +64,6 @@ from eval.machines import MACHINES
 C_TYPE = {"f32": "float", "f64": "double"}
 XSMM_PRECISION = {"f32": "SP", "f64": "DP"}
 
-# Shared with Snakemake. Directories expand to Python sources, including the
-# installed xDSL/XTC packages so editable installs invalidate generated code too.
-GENERATOR_SOURCES: Mapping[str, tuple[str, ...]] = {
-    "libxsmm": ("src/autotuner/libxsmm_gemm",),
-    "compxsmm": ("src/autotuner/libxsmm_gemm", "src/autotuner/compxsmm_gemm"),
-    "libxtcmm": ("src/autotuner/libxsmm_gemm", "src/autotuner/libxtcmm_gemm"),
-    # Project passes also call the shared scheduling and nano-kernel modules.
-    # libxtcmm's generator uses these directly, without going through xdsl-opt.
-    "xdsl": (
-        "src/autotuner/__init__.py",
-        "src/autotuner/passes",
-        "src/autotuner/dialects",
-        "src/autotuner/instructions.py",
-        "src/autotuner/nano_kernel.py",
-        "src/autotuner/schedules.py",
-        "src/autotuner/skx_fsdbcst_nano_kernel.py",
-        "src/autotuner/skx_nano_kernel.py",
-        "src/autotuner/skx_nano_kernel_utils.py",
-        "src/autotuner/skx_narrow_fsdbcst_nano_kernel.py",
-        "src/autotuner/skx_nofsdbcst_nano_kernel.py",
-        "src/autotuner/strategy.py",
-        "src/autotuner/tiling.py",
-        "src/autotuner/universe.py",
-        "pyproject.toml",
-        "uv.lock",
-    ),
-    # The x86-mir target that hands `compxsmm_llvm` to llc.
-    "mir": ("src/autotuner/x86_mir.py",),
-}
-
 # The generator each "generate:*" step calls, imported once per worker.
 GENERATOR_MODULES = {
     "generate:libxsmm": "autotuner.libxsmm_gemm.libxsmm_generator_gemm_driver",
@@ -257,21 +227,36 @@ def digest(paths: Iterable[Path]) -> str:
 
 
 def source_files(name: str, repo: Path = Path(".")) -> list[Path]:
-    """Sources used by a generator or lowering pipeline in either builder."""
-    roots = [repo / spelling for spelling in GENERATOR_SOURCES[name]]
-    package = {"xdsl": "xdsl", "libxtcmm": "xtc"}.get(name)
-    if package:
+    """Package sources shared by both builders, plus backend dependencies.
+
+    Track the whole autotuner package so new helpers need no manifest edits.
+    Build recipes and configuration also matter, but plotting and timing do not.
+    """
+    roots = [repo / "src/autotuner"]
+    packages = ("xdsl", "xtc") if name == "libxtcmm" else ("xdsl",)
+    for package in packages:
         roots.extend(Path(p) for p in import_module(package).__path__)
     return sorted(
-        file
-        for root in roots
-        for file in (root.rglob("*.py") if root.is_dir() else [root])
+        [
+            repo / "pyproject.toml",
+            repo / "uv.lock",
+            repo / "src/eval/build.py",
+            repo / "src/eval/datasets.py",
+            repo / "src/eval/machines.py",
+        ]
+        + [
+            file
+            for root in roots
+            for pattern in ("*.py", "*.awk")
+            for file in root.rglob(pattern)
+            if "__pycache__" not in file.relative_to(root).parts and file.is_file()
+        ]
     )
 
 
 def source_digests(repo: Path = Path(".")) -> dict[str, str]:
-    """One digest per generator, over the sources it is compiled from."""
-    return {name: digest(source_files(name, repo)) for name in GENERATOR_SOURCES}
+    """One digest per backend, including all local package sources."""
+    return {name: digest(source_files(name, repo)) for name in ("xdsl", "libxtcmm")}
 
 
 def pkg_config(module: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
@@ -605,10 +590,7 @@ def asm_artifact(tool: Toolchain, sample: Sample) -> Artifact:
                 ),
                 *((llc, Step("check-no-spills", (str(out),))) if via_llc else ()),
             )
-            inputs = (tool.digests[generator], tool.digests["xdsl"])
-            return Artifact(
-                out, steps, inputs + ((tool.digests["mir"],) if via_llc else ())
-            )
+            return Artifact(out, steps, (tool.digests["xdsl"],))
 
         case "libxtcmm":
             mlir = here / f"libxtcmm.{dtype}.xtcmm.mlir"
@@ -686,9 +668,7 @@ def asm_artifact(tool: Toolchain, sample: Sample) -> Artifact:
                     ),
                 ),
             )
-            return Artifact(
-                out, steps, (tool.digests["libxtcmm"], tool.digests["xdsl"])
-            )
+            return Artifact(out, steps, (tool.digests["libxtcmm"],))
 
     raise BuildFailed(f"no recipe for variant {sample.variant!r}")
 

@@ -112,9 +112,7 @@ def machine_libs_opts(wildcards):
 # Use the same source closure as the content-keyed dataset builder, including
 # passes, scheduling helpers, nano-kernels and editable Python dependencies.
 XDSL_SOURCES = source_files("xdsl")
-LIBXSMM_GEMM_SOURCES = source_files("libxsmm") + XDSL_SOURCES
-COMPXSMM_GEMM_SOURCES = source_files("compxsmm") + XDSL_SOURCES
-LIBXTCMM_GEMM_SOURCES = source_files("libxtcmm") + XDSL_SOURCES
+LIBXTCMM_GEMM_SOURCES = source_files("libxtcmm")
 
 BUILD_VARIANTS = (
     "naive_c",
@@ -312,7 +310,7 @@ rule libxsmm_c:
 
 
 rule xdsl_libxsmm_mlir:
-    input: ["pyproject.toml"] + LIBXSMM_GEMM_SOURCES
+    input: XDSL_SOURCES
     output: machine_file(kernel='matmul_colmaj',variant='xdsl_libxsmm',ext='libxsmm.mlir')
     params:
         libxsmm_arch=libxsmm_arch,
@@ -335,7 +333,7 @@ rule xdsl_libxsmm_mlir:
 rule xdsl_libxsmm_s:
     input:
         mlir=machine_file(variant='xdsl_libxsmm',ext='libxsmm.mlir'),
-        sources=["pyproject.toml"] + LIBXSMM_GEMM_SOURCES,
+        sources=XDSL_SOURCES,
     output: machine_file(variant='xdsl_libxsmm',ext='S')
     params:
         passes=",".join(config["libxsmm-gemm-passes"])
@@ -345,7 +343,7 @@ rule xdsl_libxsmm_s:
         """
 
 rule compxsmm_mlir:
-    input: ["pyproject.toml"] + COMPXSMM_GEMM_SOURCES
+    input: XDSL_SOURCES
     output: machine_file(kernel='matmul_colmaj',variant='compxsmm',ext='compxsmm.mlir')
     params:
         libxsmm_arch=libxsmm_arch,
@@ -369,7 +367,7 @@ rule compxsmm_mlir:
 rule compxsmm_s:
     input:
         mlir=machine_file(variant='compxsmm',ext='compxsmm.mlir'),
-        sources=["pyproject.toml"] + COMPXSMM_GEMM_SOURCES,
+        sources=XDSL_SOURCES,
     output: machine_file(variant='compxsmm',ext='S')
     params:
         passes=lambda wc: ",".join(config["compxsmm-gemm-passes"][machine_isa(wc)])
@@ -385,7 +383,7 @@ rule compxsmm_s:
 rule compxsmm_plusnarrow_s:
     input:
         mlir=machine_file(variant='compxsmm',ext='compxsmm.mlir'),
-        sources=["pyproject.toml"] + COMPXSMM_GEMM_SOURCES,
+        sources=XDSL_SOURCES,
     output: machine_file(variant='compxsmm_plusnarrow',ext='S')
     params:
         passes=lambda wc: ",".join(config["compxsmm-plusnarrow-gemm-passes"][machine_isa(wc)])
@@ -400,7 +398,7 @@ rule compxsmm_plusnarrow_s:
 rule compxsmm_llvm_s:
     input:
         mlir=machine_file(variant='compxsmm',ext='compxsmm.mlir'),
-        sources=["pyproject.toml", "src/autotuner/x86_mir.py"] + COMPXSMM_GEMM_SOURCES,
+        sources=XDSL_SOURCES,
     output:
         mir=machine_file(variant='compxsmm_llvm',ext='mir'),
         asm=machine_file(variant='compxsmm_llvm',ext='S'),
@@ -425,7 +423,7 @@ rule compxsmm_llvm_s:
 # rather than by xDSL, so a figure can put the two side by side.
 
 rule compxsmm_manual_mlir:
-    input: ["pyproject.toml"] + COMPXSMM_GEMM_SOURCES
+    input: XDSL_SOURCES
     output: machine_file(kernel='matmul_colmaj',variant='compxsmm_manual',ext='compxsmm.mlir')
     params:
         libxsmm_arch=libxsmm_arch,
@@ -447,7 +445,7 @@ rule compxsmm_manual_mlir:
 rule compxsmm_manual_s:
     input:
         mlir=machine_file(variant='compxsmm_manual',ext='compxsmm.mlir'),
-        sources=["pyproject.toml"] + COMPXSMM_GEMM_SOURCES,
+        sources=XDSL_SOURCES,
     output: machine_file(variant='compxsmm_manual',ext='S')
     params:
         passes=lambda wc: ",".join(config["compxsmm-manual-gemm-passes"][machine_isa(wc)])
@@ -459,7 +457,7 @@ rule compxsmm_manual_s:
 rule compxsmm_nanokernel_s:
     input:
         mlir=machine_file(variant='compxsmm',ext='compxsmm.mlir'),
-        sources=["pyproject.toml"] + COMPXSMM_GEMM_SOURCES,
+        sources=XDSL_SOURCES,
     output: machine_file(variant='{nanokernel}',ext='S')
     params:
         passes=lambda wc: ",".join(
@@ -471,7 +469,7 @@ rule compxsmm_nanokernel_s:
         """
 
 rule libxtcmm_mlir:
-    input: ["pyproject.toml"] + LIBXTCMM_GEMM_SOURCES
+    input: LIBXTCMM_GEMM_SOURCES
     output: machine_file(kernel='matmul_colmaj',variant='libxtcmm',ext='xtcmm.mlir')
     params:
         libxsmm_arch=libxsmm_arch,
@@ -495,7 +493,7 @@ rule libxtcmm_mlir:
 rule libxtcmm_s:
     input:
         mlir=machine_file(variant='libxtcmm',ext='xtcmm.mlir'),
-        sources=["pyproject.toml"] + LIBXTCMM_GEMM_SOURCES,
+        sources=LIBXTCMM_GEMM_SOURCES,
     output: machine_file(variant='libxtcmm',ext='S')
     params:
         passes=lambda wc: ",".join(config["libxtcmm-gemm-passes"][machine_isa(wc)]),

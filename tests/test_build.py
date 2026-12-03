@@ -45,7 +45,14 @@ def test_generated_kernels_follow_transitive_sources(
         (directory / "lowering.py").write_text("# initial implementation\n")
         monkeypatch.setattr(import_module(package), "__path__", [str(directory)])
 
-    variants = ("compxsmm", "compxsmm_manual", "compxsmm_llvm", "libxtcmm")
+    variants = (
+        "xdsl_libxsmm",
+        "compxsmm",
+        "compxsmm_manual",
+        "compxsmm_llvm",
+        "libxsmm-skx-fsdbcst",
+        "libxtcmm",
+    )
     samples = [replace(SAMPLE, variant=variant) for variant in variants]
     samples.append(replace(SAMPLE, variant="naive_c"))
 
@@ -61,6 +68,10 @@ def test_generated_kernels_follow_transitive_sources(
         "src/autotuner/tiling.py",
         "src/autotuner/skx_fsdbcst_nano_kernel.py",
         "src/autotuner/universe.py",
+        "src/autotuner/merge_transform.awk",
+        "src/eval/build.py",
+        "src/eval/datasets.py",
+        "src/eval/machines.py",
         "uv.lock",
         "xdsl/lowering.py",
         "xtc/lowering.py",
@@ -77,6 +88,44 @@ def test_generated_kernels_follow_transitive_sources(
         }
         assert {name for name in before if before[name] != after[name]} == expected
         path.write_text(original)
+    assert keys() == before
+
+    # New files are dependencies without registering them in a source list.
+    expected = {
+        f"{variant}.f64.{extension}"
+        for variant in variants
+        for extension in ("S", "time.o")
+    }
+    for suffix in ("py", "awk"):
+        path = Path(f"src/autotuner/new_helpers/nested/helper.{suffix}")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("# newly added source\n")
+        after = keys()
+        assert {name for name in before if before[name] != after[name]} == expected
+        path.unlink()
+        assert keys() == before
+
+    # Plotting, measurement, import caches and unrelated packages do not rebuild.
+    for source in (
+        "src/plotting/plot_style.py",
+        "src/eval/evaluate.py",
+        "src/eval/validate.py",
+    ):
+        path = Path(source)
+        original = path.read_text()
+        path.write_text(original + "\n# changed implementation\n")
+        assert keys() == before
+        path.write_text(original)
+
+    for spelling in (
+        "src/autotuner/new_helpers/__pycache__/helper.py",
+        "src/autotuner/new_helpers/helper.pyc",
+        "src/plotting/new_plot.py",
+        "src/other_package/helper.py",
+    ):
+        path = Path(spelling)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("not a build dependency\n")
     assert keys() == before
 
 
