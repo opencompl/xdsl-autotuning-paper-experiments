@@ -22,14 +22,15 @@ neighbours share is both their border and their 100% line, and the space the
 gaps and the old headroom took goes into the cells instead.
 
 Each curve is one nano-kernel, pinned rather than picked by the heuristic, so
-which of them wins at a given tile shape can be read off the grid.  fsdbcst and
-narrow fsdbcst both support one f64 vector of tile M, which is the matrix's M,
-so they appear only in the top rows; the rest of the grid is nofsdbcst on its
-own.  The two one-vector kernels run the same dataflow on different register
-banks, so the top rows are where the narrow bank is paid for or is not: from a
-full M vector up the narrowest bank covering the tile *is* the full vector and
-the two differ only in fsdbcst's duplicated accumulators, while below it narrow
-fsdbcst does useful work in every lane where fsdbcst masks lanes off.
+which of them wins at a given tile shape can be read off the grid.  fsdbcst,
+fsdbcst zen4 and narrow fsdbcst support one f64 vector of tile M, which is the
+matrix's M, so they appear only in the top rows; the rest of the grid is
+nofsdbcst and nofsdbcst narrow tail.  fsdbcst and narrow fsdbcst run the same
+dataflow on different register banks, so the top rows are where the narrow
+bank is paid for or is not: from a full M vector up the narrowest bank
+covering the tile *is* the full vector and the two differ only in fsdbcst's
+duplicated accumulators, while below it narrow fsdbcst does useful work in
+every lane where fsdbcst masks lanes off.
 """
 
 from collections.abc import Sequence
@@ -41,7 +42,9 @@ import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
+from xdsl.dialects.builtin import f64
 
+from autotuner.skx_nano_kernel import AVX512Info, SkxPlusNarrowNanoKernel
 from eval.datasets import NANOKERNEL_VARIANTS
 from plotting.plot_data import best_of_repeats
 from plotting.plot_style import (
@@ -56,6 +59,21 @@ from plotting.plot_style import (
 
 # The nano-kernels this figure puts side by side, in legend order.
 VARIANTS = NANOKERNEL_VARIANTS
+
+# Behind the pinned curves, a wider solid track follows whichever of them
+# CompXSMM+narrow's heuristic picks for the panel's M, so the grid shows what
+# that choice costs against the best pinned kernel.  It is drawn from the
+# pinned measurements rather than measured on its own.
+PICK_LABEL = "CompXSMM+narrow pick"
+PICK_COLOR = "#b2df8a"
+PICK_ALPHA = 0.5
+PICK_WIDTH_SCALE = 2.5
+
+
+def picked_variant(m: int) -> str:
+    """The nano-kernel CompXSMM+narrow lowers an f64 M tile of ``m`` to."""
+    return SkxPlusNarrowNanoKernel()._select_nano_kernel(m, f64, AVX512Info()).name
+
 
 # The largest M the grid draws a row for.  The dataset sweeps further; rows
 # above this are dropped from the figure rather than from the file.
@@ -82,7 +100,7 @@ PANEL_GAP = 0.0
 MARGIN_LEFT = 0.22
 MARGIN_RIGHT = 0.04
 MARGIN_TOP = 0.24
-MARGIN_BOTTOM = 0.52
+MARGIN_BOTTOM = 0.64
 
 # The key panel's tick labels are smaller than the body text: they are
 # furniture rather than data.  The row and column sizes are larger, since they
@@ -153,12 +171,28 @@ def draw_panel(
     panel: pd.DataFrame,
     *,
     variants: Sequence[str],
+    picked: str,
     ks: Sequence[int],
     ticked: bool,
 ) -> None:
-    """Draw one K sweep, ticked only if this is the panel that carries the key."""
+    """Draw one K sweep, ticked only if this is the panel that carries the key.
+
+    ``picked`` is the variant CompXSMM+narrow picks here, traced behind the
+    others.
+    """
     ax.set_xlim(min(ks) - 0.5, max(ks) + 0.5)
     ax.set_ylim(0, Y_TOP)
+
+    pick = panel[panel["variant"] == picked].sort_values("K")
+    ax.plot(
+        pick["K"],
+        pick["percent"],
+        color=PICK_COLOR,
+        alpha=PICK_ALPHA,
+        linewidth=LINE_WIDTH * PICK_WIDTH_SCALE,
+        solid_capstyle="round",
+        zorder=1,
+    )
 
     for variant in variants:
         group = panel[panel["variant"] == variant]
@@ -285,6 +319,16 @@ def legend_below_grid(fig: Figure, variants: Sequence[str]) -> None:
             )
         )
         labels.append(str(style["label"]))
+    handles.append(
+        Line2D(
+            [],
+            [],
+            color=PICK_COLOR,
+            alpha=PICK_ALPHA,
+            linewidth=LINE_WIDTH * PICK_WIDTH_SCALE * 1.5,
+        )
+    )
+    labels.append(PICK_LABEL)
 
     height = fig.get_size_inches()[1]
     fig.legend(
@@ -292,7 +336,8 @@ def legend_below_grid(fig: Figure, variants: Sequence[str]) -> None:
         labels,
         loc="lower center",
         bbox_to_anchor=(0.5, 0.03 / height),
-        ncol=len(variants),
+        ncol=3,
+        columnspacing=0.6,
     )
 
 
@@ -328,6 +373,7 @@ def plot_grid(
                 axs[row, column],
                 panel,
                 variants=variants,
+                picked=picked_variant(m),
                 ks=ks,
                 ticked=(row, column) == (len(ms) - 1, 0),
             )

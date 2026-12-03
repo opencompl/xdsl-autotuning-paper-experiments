@@ -40,10 +40,20 @@ _STYLES: dict[str, tuple[str, str, str, LineStyle]] = {
     "compxsmm_manual": ("CompXSMM-RA", "#cab2d6", "d", (0, (2, 1))),
     "compxsmm_plusnarrow": ("CompXSMM+narrow", "#e31a1c", "v", (0, (4, 1))),
     "compxsmm_llvm": ("CompXSMM+llc", "#1b9e77", "o", (0, (1, 1))),
-    # The nano-kernels, each pinned instead of chosen by the heuristic.
+    # The nano-kernels, each pinned instead of chosen by the heuristic.  They
+    # take the colors of LIBXSMM, XTC and AOCL in the squares baselines
+    # figure, and every one has its own dash pattern so the curves that share
+    # a color stay apart.
     "libxsmm-skx-fsdbcst": ("fsdbcst", "#1f78b4", "o", "-"),
-    "libxsmm-skx-nofsdbcst": ("nofsdbcst", "#33a02c", "s", "-."),
-    "llvm-skx-narrow-fsdbcst": ("narrow fsdbcst", "#e31a1c", "^", (0, (3, 1))),
+    "libxsmm-skx-nofsdbcst": ("nofsdbcst", "#1f78b4", "s", "-."),
+    "llvm-skx-narrow-fsdbcst": ("narrow fsdbcst", "#a6cee3", "^", (0, (3, 1))),
+    "libxsmm-skx-fsdbcst-zen4": ("fsdbcst zen4", "#a6cee3", "o", (0, (1, 1))),
+    "libxsmm-skx-nofsdbcst-narrowtail": (
+        "nofsdbcst narrow tail",
+        "#827b7b",
+        "s",
+        (0, (5, 1, 1, 1, 1, 1)),
+    ),
     "aocl": ("AOCL", "#ff7f00", "s", (0, (5, 2))),
     "mkl": ("MKL", "#008300", "^", ":"),
     "llvm_intrinsics": ("LLVM intrinsics", "#1baf7a", "P", (0, (5, 1))),
