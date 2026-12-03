@@ -7,7 +7,11 @@ from xdsl.dialects import builtin, x86
 from xdsl.pattern_rewriter import PatternRewriter
 from xdsl.rewriter import InsertPoint
 
-from autotuner.dialects.xsmm import AccumulatorAddpdOp, AccumulatorAddpsOp
+from autotuner.dialects.xsmm import (
+    AccumulatorAddpdOp,
+    AccumulatorAddpsOp,
+    VectorViewOp,
+)
 
 VectorValue = ir.SSAValue[x86.registers.X86VectorRegisterType]
 PointerValue = ir.SSAValue[x86.registers.GeneralRegisterType]
@@ -276,6 +280,21 @@ def add_accumulator_vectors(
         add_op_type(source, accumulator, destination=destination),
         insertion_point=insert_point,
     ).destination
+    return cast(VectorValue, result)
+
+
+def view_vector(
+    rewriter: PatternRewriter,
+    insert_point: InsertPoint,
+    source: VectorValue,
+    vector_type: type[x86.registers.X86VectorRegisterType],
+) -> VectorValue:
+    """Read ``source`` as its register's ``vector_type`` part, at no cost."""
+    if isinstance(source.type, vector_type):
+        return source
+    result = rewriter.insert(
+        VectorViewOp(source, vector_type), insertion_point=insert_point
+    ).result
     return cast(VectorValue, result)
 
 

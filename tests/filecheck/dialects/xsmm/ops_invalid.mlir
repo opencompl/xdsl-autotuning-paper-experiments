@@ -46,3 +46,10 @@
 %a_out, %b_out, %c_out = "xsmm.matmul"(%a, %b, %c) <{m = 8 : i64, n = 1 : i64, k = 4 : i64, lda = 8 : i64, ldb = 8 : i64, ldc = 7 : i64, datatype = f64, aligned_a = true, aligned_c = true, iterator = "m", operandSegmentSizes = array<i32: 1, 1, 1, 0, 0>, resultSegmentSizes = array<i32: 1, 1, 1, 0>}> : (!x86.reg64<rdi>, !x86.reg64<rsi>, !x86.reg64<rdx>) -> (!x86.reg64<rdi>, !x86.reg64<rsi>, !x86.reg64<rdx>)
 
 // CHECK: Operation does not verify: aligned C requires ldc to be a multiple of the vector length
+
+// -----
+
+%z = "test.op"() : () -> !x86.avx512reg<zmm3>
+%y = xsmm.vector_view %z : !x86.avx512reg<zmm3> -> !x86.avx2reg<ymm4>
+
+// CHECK: Operation does not verify: !x86.avx512reg<zmm3> and !x86.avx2reg<ymm4> are different registers, so one cannot be a view of the other
