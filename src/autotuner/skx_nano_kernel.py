@@ -23,7 +23,10 @@ from autotuner.nano_kernel import (
     SupportedTile,
     TileSizes,
 )
-from autotuner.skx_fsdbcst_nano_kernel import SkxFsdbcstNanoKernel
+from autotuner.skx_fsdbcst_nano_kernel import (
+    SkxFsdbcstNanoKernel,
+    SkxZen4FsdbcstNanoKernel,
+)
 from autotuner.skx_nano_kernel_utils import (
     descriptor_from_op,
     tile_sizes_from_op,
@@ -198,10 +201,11 @@ class SkxPlusNarrowNanoKernel(SkxNanoKernel):
     is what makes the two comparable in a figure.
 
     A leftover of more than half a vector, or none, needs a full-width register
-    anyway, so those M keep LIBXSMM's choice, duplicated accumulator sets and
-    all.
+    anyway, so those M keep LIBXSMM's kernels -- except that a one-vector tile
+    goes to ``libxsmm-skx-fsdbcst-zen4``, which duplicates fewer accumulators.
     """
 
+    _fsdbcst = SkxZen4FsdbcstNanoKernel()
     _narrow = SkxNarrowFsdbcstNanoKernel()
     _narrow_tail = SkxNarrowTailNofsdbcstNanoKernel()
 

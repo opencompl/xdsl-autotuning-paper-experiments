@@ -255,3 +255,22 @@ class SkxFsdbcstNanoKernel(NanoKernel):
             ),
         )
         rewriter.replace(op, [], result.vals)
+
+
+class SkxZen4FsdbcstNanoKernel(SkxFsdbcstNanoKernel):
+    """``fsdbcst`` tuned for Zen 4.
+
+    LIBXSMM keeps up to four sets of the N accumulators, alternated over K, so
+    that enough independent FMA chains hide the FMA latency on SKX. Zen 4 runs
+    one 512-bit FMA per cycle at a latency of four, so this kernel keeps only
+    the sets it takes to have four chains: more add zeroing, a reduction tree
+    and register pressure, which for a 5x5x5 f64 GEMM fill the FP scheduler.
+    """
+
+    @property
+    def name(self) -> str:
+        return "libxsmm-skx-fsdbcst-zen4"
+
+    @staticmethod
+    def _accumulator_sets(tile: TileSizes) -> int:
+        return min(-(-4 // tile.n), tile.k)
