@@ -76,6 +76,12 @@ data/$(MACHINE)/f64.bars.jsonl:
 
 PLOTS =
 
+# Paper snapshots are independent of the datasets the current generator can
+# reproduce. Prefer them for these figures without changing `make dataset`.
+matmul_data = $(if $(wildcard data/matmul-paper/$(1)),data/matmul-paper/$(1),data/$(1))
+PAPER_MACHINES = $(notdir $(wildcard data/matmul-paper/*))
+.SECONDEXPANSION:
+
 # PLOTS += plots/neon/f64.ttile_squares.png
 # PLOTS += plots/neon/f64.ttile_combined.png
 # PLOTS += plots/neon/f64.heatmap.png
@@ -97,6 +103,7 @@ PLOTS += plots/rapper/f64.heatmap.png
 # everywhere else: a pattern rule whose prerequisite cannot be built is
 # "No rule to make target".
 PLOTS += $(foreach m,$(patsubst data/%/f64.nanokernel_grid.jsonl,%,$(wildcard data/*/f64.nanokernel_grid.jsonl)),plots/f64.nanokernel_grid.$(m).pdf)
+PLOTS += $(foreach m,$(PAPER_MACHINES),plots/f64.nanokernel_grid.$(m).pdf)
 
 # Only draw exp for machines that have collected its initial seven lengths.
 EXP_MACHINES = $(patsubst data/%/f32.exp.jsonl,%,$(wildcard data/*/f32.exp.jsonl))
@@ -112,7 +119,10 @@ PLOTS += $(foreach m,$(EXP_MACHINES),plots/f32.exp.$(m).pdf plots/$(m)/f32.exp.p
 # joins the list once it has re-run `make dataset`.
 squares_ready = $(patsubst data/%/$(1).squares.jsonl,%,\
     $(shell grep -l compxsmm_llvm data/*/$(1).squares.jsonl 2>/dev/null))
+paper_squares_ready = $(patsubst data/matmul-paper/%/$(1).squares.jsonl,%,\
+    $(shell grep -l compxsmm_llvm data/matmul-paper/*/$(1).squares.jsonl 2>/dev/null))
 PLOTS += $(foreach d,f32 f64,$(foreach m,$(call squares_ready,$(d)),plots/$(d).squares.$(m).pdf))
+PLOTS += $(foreach d,f32 f64,$(foreach m,$(call paper_squares_ready,$(d)),plots/$(d).squares.$(m).pdf))
 
 # One paper figure per machine, its two data types side by side, with the
 # machine in the file name rather than in the figure.  The PDF is what LaTeX
@@ -128,13 +138,13 @@ BASELINES_SRC = src/plotting/plot_baselines.py src/plotting/plot_style.py
 # A paper figure, so a PDF rather than a PNG, straight in plots/ with the
 # machine last in the name; here `%` is the machine on its own.  One machine per
 # figure: its two data types are the two panels, each a square sweep.
-plots/baselines.%.pdf: data/%/f32.squares.jsonl data/%/f64.squares.jsonl $(BASELINES_SRC)
-	uv run plot-baselines data/$*/f32.squares.jsonl data/$*/f64.squares.jsonl --output $@
+plots/baselines.%.pdf: $$(call matmul_data,$$*)/f32.squares.jsonl $$(call matmul_data,$$*)/f64.squares.jsonl $(BASELINES_SRC)
+	uv run plot-baselines $(filter %.jsonl,$^) --output $@
 
 # The same figure as a PNG, which is not a paper file, so it goes in the
 # machine's directory the way the other PNGs do; here `%` is the machine.
-plots/%/baselines.png: data/%/f32.squares.jsonl data/%/f64.squares.jsonl $(BASELINES_SRC)
-	uv run plot-baselines data/$*/f32.squares.jsonl data/$*/f64.squares.jsonl --output $@
+plots/%/baselines.png: $$(call matmul_data,$$*)/f32.squares.jsonl $$(call matmul_data,$$*)/f64.squares.jsonl $(BASELINES_SRC)
+	uv run plot-baselines $(filter %.jsonl,$^) --output $@
 
 plots/%.ttile_squares.png: data/%.small_matrices.jsonl src/plotting/plot_ttile_squares.py
 	uv run plot-ttile-squares $< --output $@
@@ -152,7 +162,7 @@ SQUARES_SRC = src/plotting/plot_squares.py src/plotting/plot_style.py
 # includes it; here `%` is the machine on its own.  One rule per data type
 # rather than one shared rule: a pattern rule gets a single `%`, and the
 # machine has it, so the dtype has to be spelled out in the target.
-plots/f64.squares.%.pdf: data/%/f64.squares.jsonl $(SQUARES_SRC)
+plots/f64.squares.%.pdf: $$(call matmul_data,$$*)/f64.squares.jsonl $(SQUARES_SRC)
 	uv run plot-squares $< --output $@
 
 # The f32 counterpart, drawing the same seven curves against the f32 peak, which
@@ -160,15 +170,37 @@ plots/f64.squares.%.pdf: data/%/f64.squares.jsonl $(SQUARES_SRC)
 # them rather than quietly drawing a thinner figure, so this target fails until
 # the machine has swept with CompXSMM + LLVM RA in it -- which is what the
 # readiness test above keeps out of `make plots`.
-plots/f32.squares.%.pdf: data/%/f32.squares.jsonl $(SQUARES_SRC)
+plots/f32.squares.%.pdf: $$(call matmul_data,$$*)/f32.squares.jsonl $(SQUARES_SRC)
 	uv run plot-squares $< --output $@
 
-# A grid of K sweeps over the nano-kernels: sixteen M values down the rows
+# Four panels with equal-sized axes, and a separate shared legend. Include
+# them at natural size: panels without labels have smaller outer margins.
+SQUARES_BASELINES_SRC = src/plotting/plot_squares_baselines.py src/plotting/plot_style.py src/plotting/plot_data.py
+PAPER_GRID_LEFT = rapper
+PAPER_GRID_RIGHT = chartreuse7
+PLOTS += $(foreach m,$(PAPER_GRID_LEFT) $(PAPER_GRID_RIGHT),\
+    plots/f32.squares_baselines.$(m).pdf plots/f64.squares_baselines.$(m).pdf)
+PLOTS += plots/squares_baselines.legend.pdf
+
+$(foreach m,$(PAPER_GRID_RIGHT),plots/f32.squares_baselines.$(m).pdf plots/f64.squares_baselines.$(m).pdf): YLABEL_FLAG = --no-ylabel
+
+plots/f32.squares_baselines.%.pdf: $$(call matmul_data,$$*)/f32.squares.jsonl $(SQUARES_BASELINES_SRC)
+	uv run plot-squares-baselines $< --output $@ --no-xlabel $(YLABEL_FLAG)
+
+plots/f64.squares_baselines.%.pdf: $$(call matmul_data,$$*)/f64.squares.jsonl $(SQUARES_BASELINES_SRC)
+	uv run plot-squares-baselines $< --output $@ $(YLABEL_FLAG)
+
+plots/squares_baselines.legend.pdf: $(SQUARES_BASELINES_SRC)
+	uv run plot-squares-baselines --legend-only --output $@
+
+# A grid of K sweeps over the nano-kernels: six M values down the rows
 # against seven N values across, so M keeps the y axis and the figure comes out
-# one column wide and tall.  A PDF rather than a PNG so LaTeX gets the vector
+# one column wide. A PDF rather than a PNG so LaTeX gets the vector
 # text at that size.  A paper figure, so like the squares plot it goes straight
 # in plots/ with the machine last in the name; here `%` is the machine alone.
-plots/f64.nanokernel_grid.%.pdf: data/%/f64.nanokernel_grid.jsonl src/plotting/plot_grid.py src/plotting/plot_style.py
+# Older datasets have no selection snapshot; changes to one that exists must
+# invalidate its figure just as changes to the measurements do.
+plots/f64.nanokernel_grid.%.pdf: $$(call matmul_data,$$*)/f64.nanokernel_grid.jsonl src/plotting/plot_grid.py src/plotting/plot_style.py src/plotting/plot_data.py $$(wildcard $$(call matmul_data,$$*)/f64.nanokernel_grid.plot.json)
 	uv run plot-grid $< --output $@
 
 EXP_SRC = src/plotting/plot_exp.py src/plotting/plot_style.py src/plotting/plot_data.py src/eval/datasets.py
