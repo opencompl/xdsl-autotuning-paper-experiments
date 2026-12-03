@@ -20,7 +20,10 @@ from autotuner.skx_nano_kernel import (
     get_skx_nano_kernel,
 )
 from autotuner.skx_narrow_fsdbcst_nano_kernel import SkxNarrowFsdbcstNanoKernel
-from autotuner.skx_nofsdbcst_nano_kernel import SkxNofsdbcstNanoKernel
+from autotuner.skx_nofsdbcst_nano_kernel import (
+    SkxNarrowTailNofsdbcstNanoKernel,
+    SkxNofsdbcstNanoKernel,
+)
 from autotuner.strategy import XSMM_STRATEGIES, get_xsmm_strategy
 from autotuner.tiling import BlockingRange, TilingStrategy, compute_tiling_strategy
 
@@ -57,6 +60,7 @@ def test_skx_nano_kernel_names() -> None:
         "libxsmm-skx-plusnarrow",
         "libxsmm-skx-fsdbcst",
         "libxsmm-skx-nofsdbcst",
+        "libxsmm-skx-nofsdbcst-narrowtail",
         "llvm-skx-narrow-fsdbcst",
     }
     for name, nano_kernel in SKX_NANO_KERNELS.items():
@@ -71,7 +75,8 @@ def test_unknown_skx_nano_kernel() -> None:
         assert str(error) == (
             "unknown SKX nano-kernel 'unknown'; expected one of: "
             "libxsmm-skx, libxsmm-skx-fsdbcst, libxsmm-skx-nofsdbcst, "
-            "libxsmm-skx-plusnarrow, llvm-skx-narrow-fsdbcst"
+            "libxsmm-skx-nofsdbcst-narrowtail, libxsmm-skx-plusnarrow, "
+            "llvm-skx-narrow-fsdbcst"
         )
     else:
         raise AssertionError("expected an unknown nano-kernel to be rejected")
@@ -91,7 +96,8 @@ def test_unknown_xsmm_strategy() -> None:
         assert str(error) == (
             "unknown XSMM strategy 'unknown'; expected one of: "
             "libxsmm-skx, libxsmm-skx-fsdbcst, libxsmm-skx-nofsdbcst, "
-            "libxsmm-skx-plusnarrow, llvm-skx-narrow-fsdbcst"
+            "libxsmm-skx-nofsdbcst-narrowtail, libxsmm-skx-plusnarrow, "
+            "llvm-skx-narrow-fsdbcst"
         )
     else:
         raise AssertionError("expected an unknown strategy to be rejected")
@@ -316,6 +322,24 @@ def test_skx_plusnarrow_lowers_short_m_to_the_narrow_kernel() -> None:
     assert SkxNanoKernel().register_usage(descriptor, tile, isa_info) == RegisterCount(
         general=5, vector=18, mask=1
     )
+
+
+def test_skx_narrow_tail_covers_the_leftover_lanes() -> None:
+    """The tail runs in the narrowest register covering what full vectors leave."""
+    isa_info = AVX512Info()
+    kernel = SkxNarrowTailNofsdbcstNanoKernel()
+
+    # f64: eight lanes a vector, so 10 leaves 2 (xmm), 12 leaves 4 (a whole
+    # ymm), 13 leaves 5 (past half, zmm), and 16 leaves none.
+    assert [
+        kernel.tail_vector_type(m, builtin.f64, isa_info) for m in (10, 12, 13, 16)
+    ] == [SSERegisterType, AVX2RegisterType, AVX512RegisterType, AVX512RegisterType]
+    # f32: sixteen lanes a vector, so 36 leaves 4, 40 leaves 8, 41 leaves 9.
+    assert [
+        kernel.tail_vector_type(m, builtin.f32, isa_info) for m in (36, 40, 41)
+    ] == [SSERegisterType, AVX2RegisterType, AVX512RegisterType]
+    # The C accumulators are still full vectors outside the kernel.
+    assert kernel.vector_type(12, builtin.f64, isa_info) is AVX512RegisterType
 
 
 def test_skx_plusnarrow_keeps_the_libxsmm_tiling() -> None:
