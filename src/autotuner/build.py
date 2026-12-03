@@ -271,7 +271,7 @@ def tool_path(name: str) -> str:
     found = shutil.which(name)
     if found is None:
         raise BuildFailed(f"{name} is not on PATH")
-    return found
+    return str(Path(found).resolve())
 
 
 def toolchain(
@@ -618,7 +618,7 @@ def asm_artifact(tool: Toolchain, sample: Sample) -> Artifact:
                 Step(
                     "run",
                     (
-                        str(mlir_bin / "mlir-opt"),
+                        tool_path(str(mlir_bin / "mlir-opt")),
                         str(mlir),
                         f"-pass-pipeline={pipeline}",
                         "-o",
@@ -628,7 +628,7 @@ def asm_artifact(tool: Toolchain, sample: Sample) -> Artifact:
                 Step(
                     "run",
                     (
-                        str(mlir_bin / "mlir-translate"),
+                        tool_path(str(mlir_bin / "mlir-translate")),
                         "--mlir-to-llvmir",
                         f"{out}.llvm.mlir",
                         "-o",
@@ -638,7 +638,7 @@ def asm_artifact(tool: Toolchain, sample: Sample) -> Artifact:
                 Step(
                     "run",
                     (
-                        str(llvm_bin / "opt"),
+                        tool_path(str(llvm_bin / "opt")),
                         "-O2",
                         "--fp-contract=fast",
                         f"-mtriple={tool.triple}",
@@ -651,7 +651,7 @@ def asm_artifact(tool: Toolchain, sample: Sample) -> Artifact:
                 Step(
                     "run",
                     (
-                        str(llvm_bin / "llc"),
+                        tool_path(str(llvm_bin / "llc")),
                         "-O2",
                         "-filetype=asm",
                         f"-mtriple={tool.triple}",
