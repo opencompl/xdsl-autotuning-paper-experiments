@@ -7,8 +7,14 @@ The figure fits one column of the paper template: M runs down the rows, N runs
 across the columns, and inside every panel the x axis is K.  All panels share
 their limits, so only the bottom-left one is ticked and the rest are read off
 the M and N headers around the grid.  M is the swept dimension and keeps the y
-axis, so its sixteen values take the rows and N's seven take the columns: the
-figure comes out a column wide and tall rather than a page wide and squat.
+axis, so its six values take the rows and N's seven take the columns: the
+figure comes out a column wide and a few inches tall.
+
+The sweep measures M out to four f64 vectors, further than the figure draws:
+`M_MAX` cuts the grid off at a vector and a half, past which the rows say the
+same thing at the cost of the figure's height.  The rows above it are dropped
+from the figure and not from the dataset, so taking them back is a constant
+here rather than another pass on the machine.
 
 Sharing the limits also lets the panels butt up against each other with no
 whitespace between them.  Every cell tops out at peak, so the hairline two
@@ -16,14 +22,15 @@ neighbours share is both their border and their 100% line, and the space the
 gaps and the old headroom took goes into the cells instead.
 
 Each curve is one nano-kernel, pinned rather than picked by the heuristic, so
-which of them wins at a given tile shape can be read off the grid.  fsdbcst and
-narrow fsdbcst both support one f64 vector of tile M, which is the matrix's M,
-so they appear only in the top rows; the rest of the grid is nofsdbcst on its
-own.  The two one-vector kernels run the same dataflow on different register
-banks, so the top rows are where the narrow bank is paid for or is not: from a
-full M vector up the narrowest bank covering the tile *is* the full vector and
-the two differ only in fsdbcst's duplicated accumulators, while below it narrow
-fsdbcst does useful work in every lane where fsdbcst masks lanes off.
+which of them wins at a given tile shape can be read off the grid.  fsdbcst,
+fsdbcst zen4 and narrow fsdbcst support one f64 vector of tile M, which is the
+matrix's M, so they appear only in the top rows; the rest of the grid is
+nofsdbcst and nofsdbcst narrow tail.  fsdbcst and narrow fsdbcst run the same
+dataflow on different register banks, so the top rows are where the narrow
+bank is paid for or is not: from a full M vector up the narrowest bank
+covering the tile *is* the full vector and the two differ only in fsdbcst's
+duplicated accumulators, while below it narrow fsdbcst does useful work in
+every lane where fsdbcst masks lanes off.
 """
 
 from collections.abc import Sequence
@@ -48,36 +55,61 @@ from plotting.plot_style import (
     variant_style,
 )
 
-# The nano-kernels this figure puts side by side, in legend order.
-VARIANTS = NANOKERNEL_VARIANTS
+# The nano-kernels this figure puts side by side, in legend order: the ones
+# this checkout can build, then two that committed datasets were measured with
+# on the branch that adds them.  A dataset draws the ones it has.
+VARIANTS = (
+    *NANOKERNEL_VARIANTS,
+    "libxsmm-skx-nofsdbcst-narrowtail",
+    "libxsmm-skx-fsdbcst-zen4",
+)
+
+
+# The largest M the grid draws a row for.  The dataset sweeps further; rows
+# above this are dropped from the figure rather than from the file.
+M_MAX = 12
 
 # Top of the % of peak axis, and the ticks drawn below it.  The axis stops at
 # peak, so the top of every panel *is* the 100% line and no headroom is spent
-# on a ceiling no sample reaches.
+# on a ceiling no sample reaches.  There is no middle tick: the key panel's
+# row index sits halfway up, between the two.
 Y_TOP = 100.0
-Y_TICKS = (0, 50, 100)
+Y_TICKS = (0, 100)
 
 # Panel height as a fraction of its width.  The panels are butted together, so
 # a panel is as tall as it is wide minus the headroom the old ceiling wanted:
-# the grid reads as one block of cells rather than 112 scattered plots.
+# the grid reads as one block of cells rather than forty-two scattered plots.
 PANEL_ASPECT = 0.7
 PANEL_GAP = 0.0
 
-# Margins in inches: the M header and the ticked panel's labels on the left,
-# the N header on top, the K label and the legend underneath.
-MARGIN_LEFT = 0.50
+# Margins in inches: the row indices on the left, the column indices on top,
+# the K label and the legend underneath.  The top-left corner where the two
+# meet holds the M and N names either side of a diagonal, so neither name
+# needs a strip of its own.  The key panel's y tick labels share the left
+# margin with the row indices, so it is as wide as "100%".
+MARGIN_LEFT = 0.22
 MARGIN_RIGHT = 0.04
-MARGIN_TOP = 0.34
-MARGIN_BOTTOM = 0.52
+MARGIN_TOP = 0.24
+MARGIN_BOTTOM = 0.64
 
-# The index headers are smaller than the body text: there are 32 of them, and
-# they are furniture rather than data.
+# The key panel's tick labels are smaller than the body text: they are
+# furniture rather than data.  The row and column sizes are larger, since they
+# are what every panel is read off, and the M and N names larger again.
 HEADER_SIZE = 5.0
+SIZE_LABEL_SIZE = 6.5
 INDEX_SIZE = 8.0
 
 # Curves are thinner than in a single-panel figure, where a panel is ten times
 # this wide, but not so thin that two of them stop being separable.
 LINE_WIDTH = 0.65
+
+# The key panel's tick length and label pad, in points.  The row indices are
+# set flush with the y tick labels, so they use the same offset from the grid.
+TICK_LENGTH = 1.2
+TICK_PAD = 1.0
+
+# Length of the corner's diagonal along each axis, in inches.
+CORNER_DIAGONAL = 0.21
 
 
 def percent_of_peak(df: pd.DataFrame) -> pd.DataFrame:
@@ -161,9 +193,9 @@ def draw_panel(
         return
 
     # The one key panel: a percent sign on the top tick names the y unit, so
-    # no axis label has to compete with the M header for the left margin.
+    # no axis label is needed.
     ax.set_yticklabels([f"{t}%" if t == max(Y_TICKS) else str(t) for t in Y_TICKS])
-    ax.tick_params(labelsize=HEADER_SIZE, length=1.2, width=0.3, pad=1.0)
+    ax.tick_params(labelsize=HEADER_SIZE, length=TICK_LENGTH, width=0.3, pad=TICK_PAD)
     ax.set_xlabel("K", fontsize=HEADER_SIZE, labelpad=1.0)
 
 
@@ -185,21 +217,14 @@ def label_grid(fig: Figure, axs: Any, ms: Sequence[int], ns: Sequence[int]) -> N
             str(n),
             ha="center",
             va="bottom",
-            fontsize=HEADER_SIZE,
+            fontsize=SIZE_LABEL_SIZE,
             color=INK_MUTED,
         )
-    fig.text(
-        (axs[0, 0].get_position().x0 + axs[0, -1].get_position().x1) / 2,
-        1 - 0.03 / height,
-        "N",
-        ha="center",
-        va="top",
-        fontsize=INDEX_SIZE,
-        color=INK,
-    )
 
-    # Row labels, just left of the column of y tick labels on the key panel.
-    row_label_x = (MARGIN_LEFT - 0.20) / width
+    # Row labels, right-aligned with the key panel's y tick labels: the last
+    # row's index sits between its 0 and 100%.
+    left = axs[0, 0].get_position().x0
+    row_label_x = left - (TICK_LENGTH + TICK_PAD) / 72 / width
     for row, m in enumerate(ms):
         box = axs[row, 0].get_position()
         fig.text(
@@ -208,16 +233,39 @@ def label_grid(fig: Figure, axs: Any, ms: Sequence[int], ns: Sequence[int]) -> N
             str(m),
             ha="right",
             va="center",
-            fontsize=HEADER_SIZE,
+            fontsize=SIZE_LABEL_SIZE,
             color=INK_MUTED,
         )
+
+    # The corner above the row indices and left of the column indices, split
+    # by a short diagonal running into the grid's corner: M names the rows
+    # below it, N the columns to its right.  Both sit tight against the
+    # corner, so the corner is no wider than the row indices need.
+    def corner(dx: float, dy: float) -> tuple[float, float]:
+        """A point ``dx`` inches left of and ``dy`` inches above the corner."""
+        return left - dx / width, top + dy / height
+
+    fig.add_artist(
+        Line2D(
+            *zip(corner(CORNER_DIAGONAL, CORNER_DIAGONAL), corner(0, 0)),
+            color=GRID,
+            linewidth=0.3,
+            transform=fig.transFigure,
+        )
+    )
     fig.text(
-        0.04 / width,
-        (axs[-1, 0].get_position().y0 + axs[0, 0].get_position().y1) / 2,
+        *corner(0.15, 0.045),
         "M",
-        ha="left",
+        ha="center",
         va="center",
-        rotation=90,
+        fontsize=INDEX_SIZE,
+        color=INK,
+    )
+    fig.text(
+        *corner(0.05, 0.155),
+        "N",
+        ha="center",
+        va="center",
         fontsize=INDEX_SIZE,
         color=INK,
     )
@@ -252,25 +300,33 @@ def legend_below_grid(fig: Figure, variants: Sequence[str]) -> None:
         labels,
         loc="lower center",
         bbox_to_anchor=(0.5, 0.03 / height),
-        ncol=len(variants),
+        ncol=3,
+        columnspacing=0.6,
     )
 
 
 def plot_grid(
     df: pd.DataFrame,
     *,
-    variants: Sequence[str] = VARIANTS,
+    variants: Sequence[str] | None = None,
     width: float = COLUMN_WIDTH,
+    max_m: int = M_MAX,
     output_path: Path | None = None,
 ) -> None:
-    """Plot % of peak against K for every (M, N) in the dataset."""
+    """Plot % of peak against K for every (M, N) in the dataset up to ``max_m``.
+
+    Without ``variants``, draws whichever of `VARIANTS` the dataset has.
+    """
     # The minimum is taken after the measured rows are picked out, so an
     # unmeasured 0 cannot win a sample's minimum.
     df = best_of_repeats(percent_of_peak(df))
+    if variants is None:
+        variants = [v for v in VARIANTS if v in set(df["variant"])]
     missing = [v for v in variants if v not in set(df["variant"])]
     if missing:
         raise ValueError(f"the dataset has no samples for {missing}")
 
+    df = df.query("M <= @max_m")
     ms = sorted(df["M"].unique())
     ns = sorted(df["N"].unique())
     ks = sorted(df["K"].unique())
@@ -307,13 +363,20 @@ def main():
         "--variant",
         action="append",
         default=None,
-        help=f"Variant to draw, repeatable (default: {' '.join(VARIANTS)})",
+        help="Variant to draw, repeatable (default: those of "
+        f"{' '.join(VARIANTS)} in the dataset)",
     )
     parser.add_argument(
         "--width",
         type=float,
         default=COLUMN_WIDTH,
         help="Figure width in inches (default: one column of the template)",
+    )
+    parser.add_argument(
+        "--max-m",
+        type=int,
+        default=M_MAX,
+        help=f"Largest M to draw a row for (default: {M_MAX})",
     )
     parser.add_argument(
         "--output",
@@ -326,8 +389,9 @@ def main():
     df = pd.read_json(args.input, lines=True)
     plot_grid(
         df,
-        variants=args.variant or VARIANTS,
+        variants=args.variant,
         width=args.width,
+        max_m=args.max_m,
         output_path=args.output,
     )
 

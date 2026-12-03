@@ -92,6 +92,10 @@ PLOTS += plots/rapper/f64.ttile_squares.png
 PLOTS += plots/rapper/f64.ttile_combined.png
 PLOTS += plots/rapper/f64.heatmap.png
 
+PLOTS += plots/chartreuse7/f64.ttile_squares.png
+PLOTS += plots/chartreuse7/f64.ttile_combined.png
+PLOTS += plots/chartreuse7/f64.heatmap.png
+
 # The grid is not committed until a machine has actually run it, so plot
 # whichever machines have the data.  Naming them outright breaks `make plots`
 # everywhere else: a pattern rule whose prerequisite cannot be built is
@@ -101,6 +105,11 @@ PLOTS += $(foreach m,$(patsubst data/%/f64.nanokernel_grid.jsonl,%,$(wildcard da
 # Only draw exp for machines that have collected its initial seven lengths.
 EXP_MACHINES = $(patsubst data/%/f32.exp.jsonl,%,$(wildcard data/*/f32.exp.jsonl))
 PLOTS += $(foreach m,$(EXP_MACHINES),plots/f32.exp.$(m).pdf plots/$(m)/f32.exp.png)
+EXP_SCHEDULE_MACHINES = $(patsubst data/%/f32.exp_schedules.jsonl,%,$(wildcard data/*/f32.exp_schedules.jsonl))
+PLOTS += $(foreach m,$(EXP_SCHEDULE_MACHINES),plots/$(m)/f32.exp_schedules.png)
+# The paper's schedule figure: one panel per machine, side by side in a column.
+EXP_SCHEDULE_PAPER = rapper chartreuse7
+PLOTS += plots/f32.exp_schedules.pdf
 
 # The squares figure, both data types, for the machines whose sweep has
 # actually been run with every implementation it draws.  Same reason the grid
@@ -163,9 +172,42 @@ plots/f64.squares.%.pdf: data/%/f64.squares.jsonl $(SQUARES_SRC)
 plots/f32.squares.%.pdf: data/%/f32.squares.jsonl $(SQUARES_SRC)
 	uv run plot-squares $< --output $@
 
-# A grid of K sweeps over the nano-kernels: sixteen M values down the rows
-# against seven N values across, so M keeps the y axis and the figure comes out
-# one column wide and tall.  A PDF rather than a PNG so LaTeX gets the vector
+SQUARES_BASELINES_SRC = src/plotting/plot_squares_baselines.py src/plotting/plot_style.py
+
+# The paper's 2x2 grid: the squares figure with MKL and AOCL in it, one panel
+# per (machine, data type), each half the page wide, plus the legend they share
+# as a fifth file to be set underneath them.  The grid puts the machines across
+# and the data types down -- $(PAPER_GRID_LEFT) left of $(PAPER_GRID_RIGHT),
+# f32 above f64 -- so only the left column labels the y axis and only the
+# bottom row the x axis.  A panel without a label is smaller by the room the
+# label took, around axes of the same size: include all four at their natural
+# size and they line up.
+PAPER_GRID_LEFT  = rapper
+PAPER_GRID_RIGHT = chartreuse7
+
+PLOTS += $(foreach m,$(PAPER_GRID_LEFT) $(PAPER_GRID_RIGHT),\
+    plots/f32.squares_baselines.$(m).pdf plots/f64.squares_baselines.$(m).pdf)
+PLOTS += plots/squares_baselines.legend.pdf
+
+# The right column of the grid inherits the left column's y axis, and the top
+# row the bottom row's x axis, so those panels are drawn without its labels.
+$(foreach m,$(PAPER_GRID_RIGHT),plots/f32.squares_baselines.$(m).pdf plots/f64.squares_baselines.$(m).pdf): YLABEL_FLAG = --no-ylabel
+
+plots/f32.squares_baselines.%.pdf: data/%/f32.squares.jsonl $(SQUARES_BASELINES_SRC)
+	uv run plot-squares-baselines $< --output $@ --no-xlabel $(YLABEL_FLAG)
+
+plots/f64.squares_baselines.%.pdf: data/%/f64.squares.jsonl $(SQUARES_BASELINES_SRC)
+	uv run plot-squares-baselines $< --output $@ $(YLABEL_FLAG)
+
+# The legend of the grid above, on its own so it can sit under all four panels.
+# It draws from the palette rather than from a dataset, so it has no data
+# prerequisite.
+plots/squares_baselines.legend.pdf: $(SQUARES_BASELINES_SRC)
+	uv run plot-squares-baselines --legend-only --output $@
+
+# A grid of K sweeps over the nano-kernels: six M values down the rows against
+# seven N values across, so M keeps the y axis and the figure comes out one
+# column wide.  A PDF rather than a PNG so LaTeX gets the vector
 # text at that size.  A paper figure, so like the squares plot it goes straight
 # in plots/ with the machine last in the name; here `%` is the machine alone.
 plots/f64.nanokernel_grid.%.pdf: data/%/f64.nanokernel_grid.jsonl src/plotting/plot_grid.py src/plotting/plot_style.py
@@ -178,6 +220,12 @@ plots/f32.exp.%.pdf: data/%/f32.exp.jsonl $(EXP_SRC)
 
 plots/%/f32.exp.png: data/%/f32.exp.jsonl $(EXP_SRC)
 	uv run plot-exp $< --output $@
+
+plots/f32.exp_schedules.pdf: $(foreach m,$(EXP_SCHEDULE_PAPER),data/$(m)/f32.exp_schedules.jsonl) $(EXP_SRC) src/plotting/plot_squares_baselines.py
+	uv run plot-exp --schedules $(filter %.jsonl,$^) --output $@
+
+plots/%/f32.exp_schedules.png: data/%/f32.exp_schedules.jsonl $(EXP_SRC) src/plotting/plot_squares_baselines.py
+	uv run plot-exp $< --schedules --output $@
 
 .PHONY: plots
 plots: $(PLOTS)
