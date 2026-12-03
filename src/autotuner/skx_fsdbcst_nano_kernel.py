@@ -7,6 +7,7 @@ from xdsl.utils.exceptions import PassFailedException
 
 from autotuner.dialects.xsmm import MatmulOp, MatmulRegOp
 from autotuner.instructions import (
+    PointerValue,
     VectorValue,
     add_accumulator_vectors,
     add_vectors,
@@ -173,53 +174,28 @@ class SkxFsdbcstNanoKernel(NanoKernel):
                     rewriter, insert_point, register
                 )
 
+        def load_a_column(a: PointerValue, k: int) -> VectorValue:
+            """Load the A column for K step ``k`` into its rotating register."""
+            return load_vector(
+                rewriter,
+                insert_point,
+                op.datatype,
+                a,
+                op.lda.value.data * k * element_size,
+                vector_register(k % 2, vector_type, disable_regalloc=disable_regalloc),
+                aligned=bool(op.aligned_a.value.data),
+                mask=values.mask,
+            )
+
         a_vectors: dict[int, VectorValue] = {}
         a = values.a
         for k in range(tile.k):
             if k == 0:
-                register_index = 0
-                a_vectors[register_index] = load_vector(
-                    rewriter,
-                    insert_point,
-                    op.datatype,
-                    a,
-                    0,
-                    vector_register(
-                        register_index, vector_type, disable_regalloc=disable_regalloc
-                    ),
-                    aligned=bool(op.aligned_a.value.data),
-                    mask=values.mask,
-                )
+                a_vectors[0] = load_a_column(a, 0)
                 if tile.k > 1:
-                    register_index = 1
-                    a_vectors[register_index] = load_vector(
-                        rewriter,
-                        insert_point,
-                        op.datatype,
-                        a,
-                        op.lda.value.data * element_size,
-                        vector_register(
-                            register_index,
-                            vector_type,
-                            disable_regalloc=disable_regalloc,
-                        ),
-                        aligned=bool(op.aligned_a.value.data),
-                        mask=values.mask,
-                    )
+                    a_vectors[1] = load_a_column(a, 1)
             elif k < tile.k - 1:
-                register_index = (k + 1) % 2
-                a_vectors[register_index] = load_vector(
-                    rewriter,
-                    insert_point,
-                    op.datatype,
-                    a,
-                    op.lda.value.data * (k + 1) * element_size,
-                    vector_register(
-                        register_index, vector_type, disable_regalloc=disable_regalloc
-                    ),
-                    aligned=bool(op.aligned_a.value.data),
-                    mask=values.mask,
-                )
+                a_vectors[(k + 1) % 2] = load_a_column(a, k + 1)
 
             if k == tile.k - 1:
                 a = advance_pointer(
