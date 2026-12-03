@@ -15,12 +15,12 @@
       "scaling_cur_freq": "800000",
       "scaling_governor": "performance"
     },
-    "hostname": "5e262bdfd242",
+    "hostname": "80152ea83a3a",
     "papi_error": null,
     "papi_usable": true,
     "peak_note": "given as --peak-f32 64",
     "perf_event_paranoid": "-1",
-    "uname": "Linux 5e262bdfd242 6.12.117+deb13-amd64 #1+g5k1 SMP PREEMPT_DYNAMIC Mon Nov 16 11:10:10 CET 2026 x86_64 x86_64"
+    "uname": "Linux 80152ea83a3a 6.12.117+deb13-amd64 #1+g5k1 SMP PREEMPT_DYNAMIC Mon Nov 16 11:10:10 CET 2026 x86_64 x86_64"
   },
   "machine": {
     "display_name": "Intel Xeon Platinum 8458P (chartreuse7)",
