@@ -250,6 +250,7 @@ SKX_NANO_KERNELS: Mapping[str, NanoKernel] = {
         SkxNanoKernel(),
         SkxPlusNarrowNanoKernel(),
         SkxFsdbcstNanoKernel(),
+        SkxZen4FsdbcstNanoKernel(),
         SkxNofsdbcstNanoKernel(),
         SkxNarrowFsdbcstNanoKernel(),
         SkxNarrowTailNofsdbcstNanoKernel(),
