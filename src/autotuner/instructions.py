@@ -7,7 +7,14 @@ from xdsl.dialects import builtin, x86
 from xdsl.pattern_rewriter import PatternRewriter
 from xdsl.rewriter import InsertPoint
 
-from autotuner.dialects.xsmm import AccumulatorAddpdOp, AccumulatorAddpsOp
+from autotuner.dialects.xsmm import (
+    AccumulatorAddpdOp,
+    AccumulatorAddpsOp,
+    DM_VmovsdOp,
+    DM_VmovssOp,
+    DSSI_Vinsertf32x4Op,
+    VectorViewOp,
+)
 
 VectorValue = ir.SSAValue[x86.registers.X86VectorRegisterType]
 PointerValue = ir.SSAValue[x86.registers.GeneralRegisterType]
@@ -89,6 +96,87 @@ def load_vector(
                 destination=destination,
                 mask_reg=mask,
                 z=True,
+            ),
+            insertion_point=insert_point,
+        ).destination
+    return cast(VectorValue, result)
+
+
+def can_load_unmasked(
+    lanes: int, datatype: builtin.Float32Type | builtin.Float64Type
+) -> bool:
+    """Whether `load_vector_unmasked` can load ``lanes`` lanes of a zmm.
+
+    It needs more than a ymm's worth, and the last 128-bit chunk to be whole or
+    a single scalar load: one f64, or one or two f32.
+    """
+    ymm_lanes = x86.registers.AVX2RegisterType.bitwidth() // datatype.bitwidth
+    xmm_lanes = x86.registers.SSERegisterType.bitwidth() // datatype.bitwidth
+    return lanes > ymm_lanes and (lanes % xmm_lanes) * datatype.size in (0, 4, 8)
+
+
+def load_vector_unmasked(
+    rewriter: PatternRewriter,
+    insert_point: InsertPoint,
+    datatype: builtin.Float32Type | builtin.Float64Type,
+    pointer: PointerValue,
+    offset: int,
+    destination: x86.registers.X86VectorRegisterType,
+    scratch: x86.registers.X86VectorRegisterType,
+    *,
+    lanes: int,
+) -> VectorValue:
+    """Load the ``lanes`` lowest lanes of a zmm without a mask, as LLVM does.
+
+    A ymm load, then each 128-bit chunk above it loaded into ``scratch`` -- a
+    whole xmm, or a scalar for the last few lanes -- and inserted. On Zen 4 a
+    masked load of a partial vector costs several cycles more per GEMM than
+    these, which read only the lanes they keep.
+    """
+    assert can_load_unmasked(lanes, datatype)
+    ymm_type = x86.registers.AVX2RegisterType
+    low = load_vector(
+        rewriter,
+        insert_point,
+        datatype,
+        pointer,
+        offset,
+        ymm_type.from_index(destination.index.data)
+        if isinstance(destination.index, builtin.IntAttr)
+        else ymm_type.unallocated(),
+        aligned=False,
+        mask=None,
+    )
+    result = view_vector(rewriter, insert_point, low, type(destination))
+    xmm_lanes = x86.registers.SSERegisterType.bitwidth() // datatype.bitwidth
+    ymm_lanes = ymm_type.bitwidth() // datatype.bitwidth
+    for first in range(ymm_lanes, lanes, xmm_lanes):
+        chunk_offset = offset + first * datatype.size
+        match (lanes - first) * datatype.size:
+            case 4:
+                chunk = rewriter.insert(
+                    DM_VmovssOp(pointer, chunk_offset, destination=scratch),
+                    insertion_point=insert_point,
+                ).destination
+            case 8:
+                chunk = rewriter.insert(
+                    DM_VmovsdOp(pointer, chunk_offset, destination=scratch),
+                    insertion_point=insert_point,
+                ).destination
+            case _:
+                chunk = load_vector(
+                    rewriter,
+                    insert_point,
+                    datatype,
+                    pointer,
+                    chunk_offset,
+                    scratch,
+                    aligned=False,
+                    mask=None,
+                )
+        result = rewriter.insert(
+            DSSI_Vinsertf32x4Op(
+                result, chunk, first // xmm_lanes, destination=destination
             ),
             insertion_point=insert_point,
         ).destination
@@ -276,6 +364,21 @@ def add_accumulator_vectors(
         add_op_type(accumulator, source, destination=destination),
         insertion_point=insert_point,
     ).destination
+    return cast(VectorValue, result)
+
+
+def view_vector(
+    rewriter: PatternRewriter,
+    insert_point: InsertPoint,
+    source: VectorValue,
+    vector_type: type[x86.registers.X86VectorRegisterType],
+) -> VectorValue:
+    """Read ``source`` as its register's ``vector_type`` part, at no cost."""
+    if isinstance(source.type, vector_type):
+        return source
+    result = rewriter.insert(
+        VectorViewOp(source, vector_type), insertion_point=insert_point
+    ).result
     return cast(VectorValue, result)
 
 

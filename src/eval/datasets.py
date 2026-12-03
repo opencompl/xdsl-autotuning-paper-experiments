@@ -52,6 +52,8 @@ NANOKERNEL_VARIANTS = (
     "libxsmm-skx-fsdbcst",
     "libxsmm-skx-nofsdbcst",
     "llvm-skx-narrow-fsdbcst",
+    "libxsmm-skx-nofsdbcst-narrowtail",
+    "libxsmm-skx-fsdbcst-zen4",
 )
 
 # How many times a dataset's samples are measured; anything unlisted once.

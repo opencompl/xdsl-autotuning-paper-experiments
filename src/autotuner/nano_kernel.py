@@ -116,6 +116,20 @@ class NanoKernel(ABC):
         """
         return isa_info.vector_type
 
+    def unmasked_tail(
+        self,
+        m: int,
+        datatype: FloatingPointType,
+        isa_info: ISAInfo,
+    ) -> bool:
+        """Return whether the partial last M vector of an ``m`` tile loads unmasked.
+
+        No by default: its lanes are loaded under the tile's mask. A kernel
+        answering yes loads its A tail with `load_vector_unmasked`, and the
+        schedule loads the C accumulators the same way.
+        """
+        return False
+
     @abstractmethod
     def supports(self, descriptor: GemmDescriptor, isa_info: ISAInfo) -> bool:
         """Return whether this kernel supports the GEMM configuration."""
