@@ -188,36 +188,41 @@ class SkxNanoKernel(NanoKernel):
 
 
 class SkxPlusNarrowNanoKernel(SkxNanoKernel):
-    """The SKX heuristic, with the narrow nano-kernel added to its choices.
+    """The SKX heuristic, with narrow-register nano-kernels added to its choices.
 
     LIBXSMM's heuristic knows two nano-kernels and picks between them on how
     many vectors one M tile spans: ``fsdbcst`` for one, ``nofsdbcst`` for more.
-    An M tile shorter than a whole vector still goes to ``fsdbcst``, which
-    computes it in a full-width register with the surplus lanes masked off --
-    an M of two f64 spends a 512-bit FMA on two useful lanes.  This heuristic
-    hands those tiles to ``llvm-skx-narrow-fsdbcst`` instead, which puts them in
-    the narrowest register type that covers them, the way LLVM does; on Zen
-    that is where ``libxtcmm`` has been beating ``compxsmm``.
+    Either computes the lanes a tile leaves over in its last vector in a
+    full-width register with the surplus lanes masked off -- an M of two f64
+    spends a 512-bit FMA on two useful lanes, and so does an M of ten.  When
+    that leftover fits in half a vector or less, this heuristic computes it in
+    the narrowest register type that covers it instead, the way LLVM and AOCL
+    do; on Zen 4, which splits a 512-bit operation into two 256-bit halves,
+    that is where ``libxtcmm`` and AOCL have been beating ``compxsmm``.  A tile
+    of one vector goes to ``llvm-skx-narrow-fsdbcst``, a longer one to
+    ``libxsmm-skx-nofsdbcst-narrowtail``, which keeps its full vectors zmm.
 
-    Nothing else moves.  The tile a short M lands in is exactly the one the
-    LIBXSMM heuristic would have chosen -- the two kernels agree on which M-by-N
-    tiles are legal and on how many registers one costs, so `compute_tiling_strategy`
+    Nothing else moves.  The tile an M lands in is exactly the one the LIBXSMM
+    heuristic would have chosen -- the kernels agree on which M-by-N tiles are
+    legal and on how many registers one costs, so `compute_tiling_strategy`
     returns the same M tile, the same N ranges and the same K blocking as
     ``libxsmm-skx`` does.  Only the instructions inside the tile change, which
     is what makes the two comparable in a figure.
 
-    From half a vector up the narrow kernel *is* the full-width one, so those M
-    keep LIBXSMM's choice, duplicated accumulator sets and all.
+    A leftover of more than half a vector, or none, needs a full-width register
+    anyway, so those M keep LIBXSMM's choice, duplicated accumulator sets and
+    all.
     """
 
     _narrow = SkxNarrowFsdbcstNanoKernel()
+    _narrow_tail = SkxNarrowTailNofsdbcstNanoKernel()
 
     @property
     def name(self) -> str:
         return "libxsmm-skx-plusnarrow"
 
-    # `supported_tile_sizes` is inherited: the narrow kernel takes over tiles
-    # the wide one already supports rather than adding any of its own.
+    # `supported_tile_sizes` is inherited: the narrow kernels take over tiles
+    # the wide ones already support rather than adding any of their own.
 
     @override
     def _select_nano_kernel(
@@ -226,10 +231,13 @@ class SkxPlusNarrowNanoKernel(SkxNanoKernel):
         datatype: FloatingPointType,
         isa_info: ISAInfo,
     ) -> NanoKernel:
-        """Prefer the narrow kernel when it would use a narrower register."""
-        if self._narrow.vector_type(m, datatype, isa_info) is not isa_info.vector_type:
-            return self._narrow
-        return super()._select_nano_kernel(m, datatype, isa_info)
+        """Prefer a narrow kernel when the tile's leftover fits a narrower register."""
+        wide = super()._select_nano_kernel(m, datatype, isa_info)
+        if self._narrow_tail.tail_vector_type(m, datatype, isa_info) is (
+            isa_info.vector_type
+        ):
+            return wide
+        return self._narrow if wide is self._fsdbcst else self._narrow_tail
 
 
 SKX_NANO_KERNELS: Mapping[str, NanoKernel] = {
