@@ -595,7 +595,8 @@ rule normalize_asm:
         rm {output}.o
         """
 
-# The differences between two variants' normalized assembly; empty if none.
+# The differences between two variants' normalized assembly, without context
+# lines, so that the diff does not depend on the code around each change.
 rule asm_diff:
     input:
         a=machine_file(ext='normalized.s'),
@@ -603,15 +604,26 @@ rule asm_diff:
     output: machine_file(ext='vs.{other}.diff')
     shell:
         # diff exits 1 when the files differ, which is a result here, not an error.
-        "diff -u {input.b} {input.a} > {output} || [ $? -eq 1 ]"
+        "diff -U0 --label {wildcards.other} --label {wildcards.variant} {input.b} {input.a} > {output} || [ $? -eq 1 ]"
 
-# Fails, printing the diff, unless the two variants assemble to the same code.
-rule asm_same:
-    input: machine_file(ext='vs.{other}.diff')
-    output: machine_file(ext='vs.{other}.same')
+# Fails, printing the diff of the diffs, unless xdsl_libxsmm differs from
+# libxsmm only the way the reference diff does: libxsmm's C wrapper saves every
+# callee-saved register, stores its arguments to the stack and reloads them,
+# and ends in vzeroupper.  Which registers xDSL saves depends on the kernel,
+# as do the hunks' line numbers, so those lines may differ from the reference.
+rule asm_same_as_libxsmm:
+    input:
+        diff=machine_file(variant='xdsl_libxsmm', ext='vs.libxsmm.diff'),
+        reference="tests/libxsmm/xdsl_libxsmm.vs.libxsmm.diff",
+    output: machine_file(variant='xdsl_libxsmm', ext='vs.libxsmm.same')
     shell:
-        """
-        if [ -s {input} ]; then cat {input}; exit 1; fi
+        r"""
+        unexpected=$(diff {input.reference} {input.diff} | grep '^[<>]' \
+            | grep -v '^[<>] \(@@\|-[[:space:]]*\(push\|pop\)[[:space:]]\)' || true)
+        if [ -n "$unexpected" ]; then
+            diff {input.reference} {input.diff} || true
+            exit 1
+        fi
         touch {output}
         """
 
@@ -698,6 +710,15 @@ LIBXTCMM_COMPILE_SMOKE = machine_file(
     variant="libxtcmm", dtype="f32", machine="tower", ext="S"
 )
 
+# xdsl_libxsmm must emit libxsmm's instructions.  Generating needs no AVX-512
+# host: full vector tiles, masked remainders, single elements, K loops, and N
+# blocking.
+SAME_AS_LIBXSMM = expand(
+    "build/tower/matmul_colmaj/{shape}/xdsl_libxsmm.{dtype}.vs.libxsmm.same",
+    shape=["1x1x1", "8x6x4", "3x5x7", "16x16x16", "17x13x9", "40x30x100", "5x50x3"],
+    dtype=["f32", "f64"],
+)
+
 TESTSET_MAC = [
     # Validate CI test set neon executables
     *testset_ci(machine="neon", ext="test.log"),
@@ -746,6 +767,7 @@ TESTSET_CI = [
         variant="transform_xdsl", dtype="f64", machine="tower", ext="S"
     ),
     LIBXTCMM_COMPILE_SMOKE,
+    *SAME_AS_LIBXSMM,
     # Validate CI test set x86 executables
     *testset_ci(machine="ci", ext="test.log"),
     machine_file(
