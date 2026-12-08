@@ -137,6 +137,17 @@ class SkxNanoKernel(NanoKernel):
         )
 
     @override
+    def unmasked_tail(
+        self,
+        m: int,
+        datatype: FloatingPointType,
+        isa_info: ISAInfo,
+    ) -> bool:
+        return self._select_nano_kernel(m, datatype, isa_info).unmasked_tail(
+            m, datatype, isa_info
+        )
+
+    @override
     def attach_mask(
         self,
         rewriter: PatternRewriter,
