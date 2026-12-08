@@ -16,7 +16,13 @@ from xdsl.rewriter import InsertPoint
 from xdsl.utils.exceptions import PassFailedException
 
 from autotuner.dialects.xsmm import MatmulIterator, MatmulOp, MatmulRegOp
-from autotuner.instructions import load_vector, store_vector
+from autotuner.instructions import (
+    MaskValue,
+    VectorValue,
+    load_vector,
+    load_vector_unmasked,
+    store_vector,
+)
 from autotuner.nano_kernel import GemmDescriptor, ISAInfo, NanoKernel
 from autotuner.schedules import (
     loop_matmul,
@@ -153,21 +159,41 @@ def _matmul_k_to_reg(
         for m in range(m_vectors)
     )
     accumulator_start = 32 - len(c_accesses)
-    accumulators = tuple(
-        load_vector(
+    unmasked_tail = nano_kernel.unmasked_tail(m_blocking, op.datatype, isa_info)
+
+    def load_accumulator(
+        index: int, offset: int, mask: MaskValue | None
+    ) -> VectorValue:
+        destination = vector_register(
+            accumulator_start + index, vector_type, disable_regalloc=disable_regalloc
+        )
+        if mask is not None and unmasked_tail:
+            return load_vector_unmasked(
+                rewriter,
+                insert_point,
+                op.datatype,
+                c_val,
+                offset,
+                destination,
+                # A is not loaded yet, so its first register is free.
+                vector_register(
+                    0, x86.registers.SSERegisterType, disable_regalloc=disable_regalloc
+                ),
+                lanes=m_blocking - (m_vectors - 1) * vector_length,
+            )
+        return load_vector(
             rewriter,
             insert_point,
             op.datatype,
             c_val,
             offset,
-            destination=vector_register(
-                accumulator_start + index,
-                vector_type,
-                disable_regalloc=disable_regalloc,
-            ),
+            destination,
             aligned=bool(op.aligned_c),
-            mask=access_mask,
+            mask=mask,
         )
+
+    accumulators = tuple(
+        load_accumulator(index, offset, access_mask)
         for index, (offset, access_mask) in enumerate(c_accesses)
     )
     matmul_reg = rewriter.insert(

@@ -1,22 +1,31 @@
 from collections.abc import Sequence
 from enum import StrEnum
+from typing import cast
 
 from xdsl.backend.register_allocatable import RegisterConstraints
+from xdsl.backend.register_allocator import BlockAllocator
 from xdsl.dialects.builtin import (
     BoolAttr,
     Float32Type,
     Float64Type,
+    IntAttr,
     IntegerAttr,
     StringAttr,
     i64,
 )
-from xdsl.dialects.x86.ops import DSS_Operation
+from xdsl.dialects.x86.ops import (
+    DM_Operation,
+    DSS_Operation,
+    DSSI_Operation,
+    X86AsmOperation,
+    X86HasRegisterConstraints,
+)
 from xdsl.dialects.x86.registers import (
     GeneralRegisterType,
     X86RegisterType,
     X86VectorRegisterType,
 )
-from xdsl.ir import Dialect, SSAValue
+from xdsl.ir import Dialect, OpResult, SSAValue
 from xdsl.irdl import (
     AttrSizedOperandSegments,
     AttrSizedResultSegments,
@@ -31,8 +40,9 @@ from xdsl.irdl import (
 )
 from xdsl.parser import Parser
 from xdsl.printer import Printer
-from xdsl.traits import MemoryReadEffect, MemoryWriteEffect
-from xdsl.utils.exceptions import VerifyException
+from xdsl.rewriter import Rewriter
+from xdsl.traits import MemoryReadEffect, MemoryWriteEffect, NoMemoryEffect
+from xdsl.utils.exceptions import DiagnosticException, VerifyException
 
 
 class MatmulIterator(StrEnum):
@@ -101,6 +111,108 @@ class AccumulatorAddpsOp(AccumulatorAddOp):
 
     def assembly_instruction_name(self) -> str:
         return "vaddps"
+
+
+# Instructions the x86 dialect does not define yet, for loading the lanes of a
+# partial vector without a mask.
+
+
+@irdl_op_definition
+class DM_VmovsdOp(DM_Operation[X86VectorRegisterType, GeneralRegisterType]):
+    """Load one f64 into the low lane of an xmm and zero the rest."""
+
+    name = "xsmm.dm.vmovsd"
+
+
+@irdl_op_definition
+class DM_VmovssOp(DM_Operation[X86VectorRegisterType, GeneralRegisterType]):
+    """Load one f32 into the low lane of an xmm and zero the rest."""
+
+    name = "xsmm.dm.vmovss"
+
+
+@irdl_op_definition
+class DSSI_Vinsertf32x4Op(
+    DSSI_Operation[X86VectorRegisterType, X86VectorRegisterType, X86VectorRegisterType]
+):
+    """Copy a zmm with the 128-bit chunk selected by the immediate replaced by an xmm."""
+
+    name = "xsmm.dssi.vinsertf32x4"
+
+
+@irdl_op_definition
+class VectorViewOp(X86AsmOperation, X86HasRegisterConstraints):
+    """A vector register read as a register of another width with the same index.
+
+    xmm3, ymm3 and zmm3 are the low 128 bits, the low 256 bits and the whole of
+    one register, so the view emits no instruction: it only retypes the value,
+    which lets a narrow instruction work on part of a value that lives in a
+    wider register. Widening a view does not restore the upper bits, so read
+    them only when the narrower value's producer defined them (a VEX or EVEX
+    write zeroes them).
+
+    The source is consumed: the result takes over its register, which the
+    register allocator assigns to both, so the source may not be read after
+    the view.
+    """
+
+    name = "xsmm.vector_view"
+
+    source = operand_def(X86VectorRegisterType)
+    result: OpResult[X86VectorRegisterType] = result_def(X86VectorRegisterType)
+
+    assembly_format = "$source attr-dict `:` type($source) `->` type($result)"
+
+    traits = traits_def(NoMemoryEffect())
+
+    def __init__(
+        self,
+        source: SSAValue[X86VectorRegisterType],
+        result_type: type[X86VectorRegisterType],
+    ):
+        source_type = source.type
+        super().__init__(
+            operands=[source],
+            result_types=[
+                result_type.from_index(source_type.index.data)
+                if isinstance(source_type.index, IntAttr)
+                else result_type.unallocated()
+            ],
+        )
+
+    def assembly_line(self) -> None:
+        return None
+
+    def get_register_constraints(self) -> RegisterConstraints:
+        return RegisterConstraints((), (), ((self.source, self.result),))
+
+    def allocate_registers(self, allocator: BlockAllocator) -> None:
+        # The allocator's own same-register rule gives every value one type, so
+        # the index is carried across the two widths here instead.
+        if not self.result.type.is_allocated:
+            allocator.allocate_value(self.result)
+        source, result = self.source, self.result.type
+        source_type = cast(X86VectorRegisterType, source.type)
+        if not source_type.is_allocated:
+            assert isinstance(result.index, IntAttr)
+            allocator.new_value_by_old_value[source] = (
+                Rewriter.replace_value_with_new_type(
+                    source, type(source_type).from_index(result.index.data)
+                )
+            )
+        elif source_type.index != result.index:
+            raise DiagnosticException(
+                f"Cannot view {source_type} as {result}: the registers differ"
+            )
+
+    def verify_(self) -> None:
+        source = cast(X86VectorRegisterType, self.source.type)
+        result = self.result.type
+        if source.is_allocated and result.is_allocated and source.index != result.index:
+            raise VerifyException(
+                f"{source} and {result} are different registers, so one cannot "
+                "be a view of the other"
+            )
 
 
 @irdl_op_definition
@@ -478,6 +590,15 @@ class MatmulRegOp(IRDLOperation):
 
 XSMM = Dialect(
     "xsmm",
-    [AccumulatorAddpdOp, AccumulatorAddpsOp, MatmulOp, MatmulRegOp],
+    [
+        AccumulatorAddpdOp,
+        AccumulatorAddpsOp,
+        DM_VmovsdOp,
+        DM_VmovssOp,
+        DSSI_Vinsertf32x4Op,
+        MatmulOp,
+        MatmulRegOp,
+        VectorViewOp,
+    ],
     [],
 )
