@@ -210,10 +210,12 @@ class SkxPlusNarrowNanoKernel(SkxNanoKernel):
     is what makes the two comparable in a figure.
 
     A leftover of more than half a vector, or none, needs a full-width register
-    anyway, so those M keep LIBXSMM's choice, duplicated accumulator sets and
-    all.
+    anyway, so those M keep LIBXSMM's kernels -- except that a one-vector tile
+    goes to ``libxsmm-skx-fsdbcst-zen4``, which duplicates fewer accumulators
+    and loads its tail lanes unmasked.
     """
 
+    _fsdbcst = SkxZen4FsdbcstNanoKernel()
     _narrow = SkxNarrowFsdbcstNanoKernel()
     _narrow_tail = SkxNarrowTailNofsdbcstNanoKernel()
 

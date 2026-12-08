@@ -1,10 +1,11 @@
 // RUN: xdsl-opt %s -p 'xsmm-apply-schedule{strategy=libxsmm-skx-fsdbcst-zen4}' | filecheck %s
+// RUN: xdsl-opt %s -p 'xsmm-apply-schedule{strategy=libxsmm-skx-plusnarrow}' | filecheck %s
 
-// Five f64 lanes of M in one zmm, as `libxsmm-skx-fsdbcst-zen4` computes them:
-// with only as many accumulator sets as it takes to have four FMA chains in
-// flight, where LIBXSMM keeps four sets below an N of six, and with the five
-// lanes of C and A loaded unmasked -- four in a ymm, the fifth in an xmm
-// inserted above them.  C is still stored masked.
+// Five f64 lanes of M need a full zmm, so `libxsmm-skx-plusnarrow` computes
+// them as `libxsmm-skx-fsdbcst-zen4` does: with only as many accumulator sets
+// as it takes to have four FMA chains in flight, where LIBXSMM keeps four sets
+// below an N of six, and with the five lanes of C and A loaded unmasked -- four
+// in a ymm, the fifth in an xmm inserted above them.  C is still stored masked.
 
 // CHECK:      x86_func.func @n4(%a: !x86.reg64<rdi>, %b: !x86.reg64<rsi>, %c: !x86.reg64<rdx>) {
 // CHECK-NEXT:   %0 = x86.di.mov 31 : () -> !x86.reg64<r15>
