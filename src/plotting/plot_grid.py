@@ -45,8 +45,8 @@ from matplotlib.lines import Line2D
 from xdsl.dialects.builtin import f64
 
 from autotuner.skx_nano_kernel import AVX512Info, SkxPlusNarrowNanoKernel
-from eval.datasets import NANOKERNEL_VARIANTS
 from plotting.plot_data import best_of_repeats
+from plotting.plot_squares_baselines import label_panel, panel_name
 from plotting.plot_style import (
     COLUMN_WIDTH,
     GRID,
@@ -57,21 +57,30 @@ from plotting.plot_style import (
     variant_style,
 )
 
-# The nano-kernels this figure puts side by side, in legend order.
-VARIANTS = NANOKERNEL_VARIANTS
+# The nano-kernels this figure puts side by side, in legend order.  The legend
+# fills its three columns top to bottom, two keys each, so the narrow tail goes
+# last to share the right column with the equally long pick key, keeping the
+# other two columns narrow enough for the legend to fit the column width.
+VARIANTS = (
+    "libxsmm-skx-fsdbcst",
+    "libxsmm-skx-nofsdbcst",
+    "llvm-skx-narrow-fsdbcst",
+    "libxsmm-skx-fsdbcst-zen4",
+    "libxsmm-skx-nofsdbcst-narrowtail",
+)
 
 # Behind the pinned curves, a wider solid track follows whichever of them
-# CompXSMM+narrow's heuristic picks for the panel's M, so the grid shows what
+# CompXSMM+extended's heuristic picks for the panel's M, so the grid shows what
 # that choice costs against the best pinned kernel.  It is drawn from the
 # pinned measurements rather than measured on its own.
-PICK_LABEL = "CompXSMM+narrow pick"
+PICK_LABEL = "CompXSMM+extended pick"
 PICK_COLOR = "#b2df8a"
 PICK_ALPHA = 0.5
 PICK_WIDTH_SCALE = 2.5
 
 
 def picked_variant(m: int) -> str:
-    """The nano-kernel CompXSMM+narrow lowers an f64 M tile of ``m`` to."""
+    """The nano-kernel CompXSMM+extended lowers an f64 M tile of ``m`` to."""
     return SkxPlusNarrowNanoKernel()._select_nano_kernel(m, f64, AVX512Info()).name
 
 
@@ -177,7 +186,7 @@ def draw_panel(
 ) -> None:
     """Draw one K sweep, ticked only if this is the panel that carries the key.
 
-    ``picked`` is the variant CompXSMM+narrow picks here, traced behind the
+    ``picked`` is the variant CompXSMM+extended picks here, traced behind the
     others.
     """
     ax.set_xlim(min(ks) - 0.5, max(ks) + 0.5)
@@ -379,6 +388,10 @@ def plot_grid(
             )
 
     label_grid(fig, axs, ms, ns)
+    # Which machine and data type, as in the baselines figure: right-aligned
+    # under the bottom-right panel, in the band between the grid and the
+    # legend that the K label leaves free.
+    label_panel(axs[-1, -1], panel_name(df), position=(1.0, -0.33), va="top")
     legend_below_grid(fig, variants)
 
     # No tight crop: the margins above were sized to the paper's text width.
