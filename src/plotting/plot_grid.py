@@ -42,8 +42,9 @@ import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
+from xdsl.dialects.builtin import f64
 
-from eval.datasets import NANOKERNEL_VARIANTS
+from autotuner.skx_nano_kernel import AVX512Info, SkxPlusNarrowNanoKernel
 from plotting.plot_data import best_of_repeats
 from plotting.plot_squares_baselines import label_panel, panel_name
 from plotting.plot_style import (
@@ -58,12 +59,31 @@ from plotting.plot_style import (
 
 # The nano-kernels this figure puts side by side, in legend order: the ones
 # this checkout can build, then two that committed datasets were measured with
-# on the branch that adds them.  A dataset draws the ones it has.
+# on the branch that adds them.  A dataset draws the ones it has.  The legend
+# fills its three columns top to bottom, two keys each, so the narrow tail goes
+# last to share the right column with the equally long pick key, keeping the
+# other two columns narrow enough for the legend to fit the column width.
 VARIANTS = (
-    *NANOKERNEL_VARIANTS,
-    "libxsmm-skx-nofsdbcst-narrowtail",
+    "libxsmm-skx-fsdbcst",
+    "libxsmm-skx-nofsdbcst",
+    "llvm-skx-narrow-fsdbcst",
     "libxsmm-skx-fsdbcst-zen4",
+    "libxsmm-skx-nofsdbcst-narrowtail",
 )
+
+# Behind the pinned curves, a wider solid track follows whichever of them
+# CompXSMM+extended's heuristic picks for the panel's M, so the grid shows what
+# that choice costs against the best pinned kernel.  It is drawn from the
+# pinned measurements rather than measured on its own.
+PICK_LABEL = "CompXSMM+extended pick"
+PICK_COLOR = "#b2df8a"
+PICK_ALPHA = 0.5
+PICK_WIDTH_SCALE = 2.5
+
+
+def picked_variant(m: int) -> str:
+    """The nano-kernel CompXSMM+extended lowers an f64 M tile of ``m`` to."""
+    return SkxPlusNarrowNanoKernel()._select_nano_kernel(m, f64, AVX512Info()).name
 
 
 # The largest M the grid draws a row for.  The dataset sweeps further; rows
@@ -162,12 +182,28 @@ def draw_panel(
     panel: pd.DataFrame,
     *,
     variants: Sequence[str],
+    picked: str,
     ks: Sequence[int],
     ticked: bool,
 ) -> None:
-    """Draw one K sweep, ticked only if this is the panel that carries the key."""
+    """Draw one K sweep, ticked only if this is the panel that carries the key.
+
+    ``picked`` is the variant CompXSMM+extended picks here, traced behind the
+    others.
+    """
     ax.set_xlim(min(ks) - 0.5, max(ks) + 0.5)
     ax.set_ylim(0, Y_TOP)
+
+    pick = panel[panel["variant"] == picked].sort_values("K")
+    ax.plot(
+        pick["K"],
+        pick["percent"],
+        color=PICK_COLOR,
+        alpha=PICK_ALPHA,
+        linewidth=LINE_WIDTH * PICK_WIDTH_SCALE,
+        solid_capstyle="round",
+        zorder=1,
+    )
 
     for variant in variants:
         group = panel[panel["variant"] == variant]
@@ -294,6 +330,16 @@ def legend_below_grid(fig: Figure, variants: Sequence[str]) -> None:
             )
         )
         labels.append(str(style["label"]))
+    handles.append(
+        Line2D(
+            [],
+            [],
+            color=PICK_COLOR,
+            alpha=PICK_ALPHA,
+            linewidth=LINE_WIDTH * PICK_WIDTH_SCALE * 1.5,
+        )
+    )
+    labels.append(PICK_LABEL)
 
     height = fig.get_size_inches()[1]
     fig.legend(
@@ -342,6 +388,7 @@ def plot_grid(
                 axs[row, column],
                 panel,
                 variants=variants,
+                picked=picked_variant(m),
                 ks=ks,
                 ticked=(row, column) == (len(ms) - 1, 0),
             )
