@@ -59,6 +59,7 @@ def test_skx_nano_kernel_names() -> None:
         "libxsmm-skx",
         "libxsmm-skx-plusnarrow",
         "libxsmm-skx-fsdbcst",
+        "libxsmm-skx-fsdbcst-zen4",
         "libxsmm-skx-nofsdbcst",
         "libxsmm-skx-nofsdbcst-narrowtail",
         "llvm-skx-narrow-fsdbcst",
@@ -74,9 +75,9 @@ def test_unknown_skx_nano_kernel() -> None:
     except ValueError as error:
         assert str(error) == (
             "unknown SKX nano-kernel 'unknown'; expected one of: "
-            "libxsmm-skx, libxsmm-skx-fsdbcst, libxsmm-skx-nofsdbcst, "
-            "libxsmm-skx-nofsdbcst-narrowtail, libxsmm-skx-plusnarrow, "
-            "llvm-skx-narrow-fsdbcst"
+            "libxsmm-skx, libxsmm-skx-fsdbcst, libxsmm-skx-fsdbcst-zen4, "
+            "libxsmm-skx-nofsdbcst, libxsmm-skx-nofsdbcst-narrowtail, "
+            "libxsmm-skx-plusnarrow, llvm-skx-narrow-fsdbcst"
         )
     else:
         raise AssertionError("expected an unknown nano-kernel to be rejected")
@@ -95,9 +96,9 @@ def test_unknown_xsmm_strategy() -> None:
     except ValueError as error:
         assert str(error) == (
             "unknown XSMM strategy 'unknown'; expected one of: "
-            "libxsmm-skx, libxsmm-skx-fsdbcst, libxsmm-skx-nofsdbcst, "
-            "libxsmm-skx-nofsdbcst-narrowtail, libxsmm-skx-plusnarrow, "
-            "llvm-skx-narrow-fsdbcst"
+            "libxsmm-skx, libxsmm-skx-fsdbcst, libxsmm-skx-fsdbcst-zen4, "
+            "libxsmm-skx-nofsdbcst, libxsmm-skx-nofsdbcst-narrowtail, "
+            "libxsmm-skx-plusnarrow, llvm-skx-narrow-fsdbcst"
         )
     else:
         raise AssertionError("expected an unknown strategy to be rejected")
