@@ -125,7 +125,7 @@ PANEL_WIDTH = AXES_WIDTH + MARGIN_LEFT + MARGIN_RIGHT
 # the backdrop; ours are dashed in greens between #b2df8a and #33a02c, each
 # with its own dash pattern.  All strokes are thin, so curves a fraction of a
 # percent apart still draw side by side rather than on top of each other.
-# CompXSMM+narrow, generally the fastest of ours, is the darkest green, the
+# CompXSMM+extended, generally the fastest of ours, is the darkest green, the
 # widest stroke, and drawn on top.
 STROKES: dict[str, tuple[str, LineStyle, float]] = {
     "libxsmm": ("#1f78b4", "-", 0.5),
@@ -228,22 +228,30 @@ def panel_name(df: pd.DataFrame) -> str:
     return f"{microarchitecture(df)} · {dtype(df)}"
 
 
-def label_panel(ax: Axes, text: str) -> None:
+def label_panel(
+    ax: Axes,
+    text: str,
+    *,
+    position: tuple[float, float] = LABEL_POSITION,
+    va: str = "bottom",
+) -> None:
     """Name the panel inside its own axes, in the corner the curves leave free.
 
     Four of these share one caption, so each has to say which machine and data
     type it is.  It goes in the axes rather than above them: a title over the
     frame costs the grid a band of height per row, and with the panels this
-    small that band is worth more to the curves.
+    small that band is worth more to the curves.  ``position`` (in axes
+    coordinates, the label's right edge) and ``va`` move it for a figure that
+    has room elsewhere.
     """
-    x, y = LABEL_POSITION
+    x, y = position
     ax.text(
         x,
         y,
         text,
         transform=ax.transAxes,
         ha="right",
-        va="bottom",
+        va=va,
         # Above the curves, so the patch covers them rather than the reverse.
         zorder=3,
         bbox={

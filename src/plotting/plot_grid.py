@@ -45,6 +45,7 @@ from matplotlib.lines import Line2D
 
 from eval.datasets import NANOKERNEL_VARIANTS
 from plotting.plot_data import best_of_repeats
+from plotting.plot_squares_baselines import label_panel, panel_name
 from plotting.plot_style import (
     COLUMN_WIDTH,
     GRID,
@@ -346,6 +347,10 @@ def plot_grid(
             )
 
     label_grid(fig, axs, ms, ns)
+    # Which machine and data type, as in the baselines figure: right-aligned
+    # under the bottom-right panel, in the band between the grid and the
+    # legend that the K label leaves free.
+    label_panel(axs[-1, -1], panel_name(df), position=(1.0, -0.33), va="top")
     legend_below_grid(fig, variants)
 
     # No tight crop: the margins above were sized to the paper's text width.

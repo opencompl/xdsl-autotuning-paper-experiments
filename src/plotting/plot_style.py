@@ -38,7 +38,7 @@ _STYLES: dict[str, tuple[str, str, str, LineStyle]] = {
     "compxsmm_estrin": ("CompXSMM / Estrin", "#e31a1c", "s", "--"),
     "libxtcmm": ("XTC", "#b15928", "p", (0, (3, 1, 1, 1))),
     "compxsmm_manual": ("CompXSMM-RA", "#cab2d6", "d", (0, (2, 1))),
-    "compxsmm_plusnarrow": ("CompXSMM+narrow", "#e31a1c", "v", (0, (4, 1))),
+    "compxsmm_plusnarrow": ("CompXSMM+extended", "#e31a1c", "v", (0, (4, 1))),
     "compxsmm_llvm": ("CompXSMM+llc", "#1b9e77", "o", (0, (1, 1))),
     # The nano-kernels, each pinned instead of chosen by the heuristic.  They
     # take the colors of LIBXSMM, XTC and AOCL in the squares baselines
