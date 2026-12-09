@@ -301,7 +301,17 @@ def toolchain(
         sdk = subprocess.check_output(
             ["xcrun", "--sdk", "macosx", "--show-sdk-path"], text=True
         ).strip()
-        native_flags = ("-mcpu=apple-m4", "-isysroot", sdk, "-mmacosx-version-min=15.0")
+        linker = subprocess.check_output(
+            ["xcrun", "--sdk", "macosx", "--find", "ld"], text=True
+        ).strip()
+        # Use the SDK's linker: Nix's linker may not understand newer SDK stubs.
+        native_flags = (
+            "-mcpu=apple-m4",
+            "-isysroot",
+            sdk,
+            "-mmacosx-version-min=15.0",
+            f"--ld-path={linker}",
+        )
         cc = settings.get("cc_asm", "clang-unwrapped")
 
     def per_isa(setting: str) -> str:
