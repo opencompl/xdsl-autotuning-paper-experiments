@@ -20,10 +20,10 @@ from autotuner.skx_nano_kernel import (
     get_skx_nano_kernel,
 )
 from autotuner.skx_narrow_fsdbcst_nano_kernel import SkxNarrowFsdbcstNanoKernel
-from autotuner.skx_nofsdbcst_nano_kernel import (
+from autotuner.skx_narrowtail_nofsdbcst_nano_kernel import (
     SkxNarrowTailNofsdbcstNanoKernel,
-    SkxNofsdbcstNanoKernel,
 )
+from autotuner.skx_nofsdbcst_nano_kernel import SkxNofsdbcstNanoKernel
 from autotuner.strategy import XSMM_STRATEGIES, get_xsmm_strategy
 from autotuner.tiling import BlockingRange, TilingStrategy, compute_tiling_strategy
 
