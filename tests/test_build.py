@@ -383,7 +383,17 @@ def test_header_and_driver_changes_rebuild_the_kernel(
             build.build([sample], machine, driver="test", jobs=1, quiet=True)
         else:
             subprocess.run(
-                [sys.executable, "-m", "snakemake", "--cores", "1", str(binary)],
+                # PuLP's bundled CBC (the ILP scheduler) is x86_64-only.
+                [
+                    sys.executable,
+                    "-m",
+                    "snakemake",
+                    "--cores",
+                    "1",
+                    "--scheduler",
+                    "greedy",
+                    str(binary),
+                ],
                 capture_output=True,
                 text=True,
                 check=True,
