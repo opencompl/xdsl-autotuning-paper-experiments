@@ -30,16 +30,11 @@ jobs:
       - name: Set up Python ${{ matrix.python-version }}
         run: uv python install ${{ matrix.python-version }}
 
-      - name: Install the project and activate its virtual environment
-        run: |
-          uv sync
-          echo "$PWD/.venv/bin" >> $GITHUB_PATH
+      - name: Install the project
+        run: uv sync
 
-      - name: Pyright
-        uses: jakebailey/pyright-action@v3
-        with:
-          version: PATH
-          venv-path: .venv
+      - name: Basedpyright
+        run: .venv/bin/basedpyright
 
       - name: Prune uv cache
         run: uv cache prune --ci

@@ -36,7 +36,7 @@ override-dependencies = ["xdsl[dev]"]
 
 [tool.uv.sources]
 xtc-tools = { git = "https://github.com/xtc-tools/xtc.git", rev = "bbf98bd4af3a68a3145a802d41f5debd8f95bf2b" }
-xdsl = { git = "https://github.com/xdslproject/xdsl.git", rev = "7fba22adaa453a5bc5e60308d6b1e9f617e07455" }
+xdsl = { git = "https://github.com/xdslproject/xdsl.git", rev = "da3aed074bc358c1bdec50997e6893de592ad69a" }
 tvm = { index = "corse" }
 
 [project.scripts]
@@ -63,7 +63,8 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/autotuner", "src/plotting", "src/eval"]
 
-[tool.pyright]
+[tool.basedpyright]
 include = ["src", "tests"]
+typeCheckingMode = "standard"
 # We need this for TypeForm, should remove it once that's in
 enableExperimentalFeatures = true
