@@ -24,10 +24,10 @@ jobs:
       - uses: actions/checkout@v6
 
       # GitHub Actions overrides the image ENTRYPOINT, so we must sync here (same as
-      # docker/entrypoint.sh) before running tests.
+      # docker/entrypoint.sh) before running tests, removing obsolete image dependencies.
       - name: Sync project into image venv
         working-directory: ${{ github.workspace }}
-        run: uv sync --locked --inexact
+        run: uv sync --locked
 
       - name: Run tests target
         working-directory: ${{ github.workspace }}
