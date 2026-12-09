@@ -38,6 +38,11 @@ filecheck:
 snakemake:
 	uv run snakemake tests $(RATE_FLAG) $(SCHEDULER_FLAG) --quiet all --cores all --forceall $(if $(MACHINE),--config machine=$(MACHINE),)
 
+# Lets tests run Snakemake with the scheduler configured here.
+.PHONY: print-scheduler-flag
+print-scheduler-flag:
+	@echo $(SCHEDULER_FLAG)
+
 .PHONY: tests
 tests: pytest filecheck snakemake
 	@echo "All tests passed successfully"
