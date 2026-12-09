@@ -118,7 +118,7 @@ class MirPrinter:
         prologue: list[str] = []
         for arg, default in zip(entry.args, GPR_ARGUMENTS, strict=False):
             assert isinstance(arg.type, GeneralRegisterType)
-            phys = arg.type.register_name.data or default
+            phys = arg.type.register_name or default
             liveins.append(f"${phys}")
             prologue.append(f"{self.define(arg)} = COPY ${phys}")
         # Other blocks' arguments are PHIs, which may read values defined later.
@@ -222,14 +222,17 @@ class MirPrinter:
 
         match op:
             # Loads
-            case x86.ops.DM_Operation() if isinstance(
-                op.destination.type, GeneralRegisterType
-            ):
-                mem = self.memory(op.memory, op.memory_offset)
-                return f"{self.define(op.destination)} = MOV64rm {mem}"
             case x86.ops.DM_Operation():
+                if op.memory is None:
+                    raise NotImplementedError(
+                        "RIP-relative loads are not supported in MIR"
+                    )
                 mem = self.memory(op.memory, op.memory_offset)
-                opcode = vector(op.destination, "rm")
+                opcode = (
+                    "MOV64rm"
+                    if isinstance(op.destination.type, GeneralRegisterType)
+                    else vector(op.destination, "rm")
+                )
                 return f"{self.define(op.destination)} = {opcode} {mem}"
             case x86.ops.DMK_Operation() if op.z is not None:
                 mem = self.memory(op.memory, op.memory_offset)
@@ -245,7 +248,7 @@ class MirPrinter:
             case x86.ops.MS_Operation():
                 mem = self.memory(op.memory, op.memory_offset)
                 return f"{vector(op.source, 'mr')} {mem}, {self.use(op.source)}"
-            case x86.ops.MSK_Operation() if op.z is None:
+            case x86.ops.MSK_Operation():
                 mem = self.memory(op.memory, op.memory_offset)
                 mask, source = self.use(op.mask_reg), self.use(op.source)
                 return f"{vector(op.source, 'mrk')} {mem}, {mask}, {source}"
@@ -255,10 +258,10 @@ class MirPrinter:
                 opcode = vector(op.register_out, "r")
                 dest = self.define(op.register_out)
                 return f"{dest} = {opcode} {acc}, {a}, {b}{implicit}"
-            case x86.ops.RSM_Operation() | x86.ops.RSMB_Operation():
+            case x86.ops.RSMB_Operation():
                 acc, a = self.use(op.register_in), self.use(op.source1)
                 mem = self.memory(op.memory, op.memory_offset)
-                broadcast = isinstance(op, x86.ops.RSMB_Operation) and op.broadcast
+                broadcast = op.broadcast
                 form = "mb" if broadcast else "m"
                 opcode = vector(op.register_out, form)
                 dest = self.define(op.register_out)
