@@ -22,7 +22,7 @@ x86_func.func @below_threshold(
 // CHECK:      builtin.module {
 // CHECK-NEXT:   x86_func.func @exact_tiles(%a: !x86.reg64<rdi>, %b: !x86.reg64<rsi>, %c: !x86.reg64<rdx>, %acc: !x86.avx512reg<zmm31>) {
 // CHECK-NEXT:     %0 = x86.di.mov 0 : () -> !x86.reg64
-// CHECK-NEXT:     %1, %a_out, %b_out, %acc_out = x86_scf.for %2 : !x86.reg64  = %0 to 24 : si32 step 4 : si32 iter_args(%3 = %a, %4 = %b, %5 = %acc) -> (!x86.reg64<rdi>, !x86.reg64<rsi>, !x86.avx512reg<zmm31>) {
+// CHECK-NEXT:     %1, %a_out, %b_out, %acc_out = x86_scf.for %2 : !x86.reg64 = %0 : !x86.reg64 to 24 : si32 step 4 : si32 iter_args(%3 = %a, %4 = %b, %5 = %acc) -> (!x86.reg64<rdi>, !x86.reg64<rsi>, !x86.avx512reg<zmm31>) {
 // CHECK-NEXT:       %6, %7, %8 = xsmm.matmul_reg %3, %4 {m = 8 : i64, n = 1 : i64, k = 4 : i64, lda = 8 : i64, ldb = 32 : i64, datatype = f64, aligned_a = true} outs(%5 : !x86.avx512reg<zmm31>) : (!x86.reg64<rdi>, !x86.reg64<rsi>)
 // CHECK-NEXT:       x86_scf.yield %6, %7, %8 : !x86.reg64<rdi>, !x86.reg64<rsi>, !x86.avx512reg<zmm31>
 // CHECK-NEXT:     }
@@ -45,7 +45,7 @@ x86_func.func @exact_tiles(
 // CHECK:      builtin.module {
 // CHECK-NEXT:   x86_func.func @tiles_and_remainder(%a: !x86.reg64<rdi>, %b: !x86.reg64<rsi>, %c: !x86.reg64<rdx>, %acc: !x86.avx512reg<zmm31>) {
 // CHECK-NEXT:     %0 = x86.di.mov 0 : () -> !x86.reg64
-// CHECK-NEXT:     %1, %2, %3, %4 = x86_scf.for %5 : !x86.reg64  = %0 to 24 : si32 step 4 : si32 iter_args(%6 = %a, %7 = %b, %8 = %acc) -> (!x86.reg64<rdi>, !x86.reg64<rsi>, !x86.avx512reg<zmm31>) {
+// CHECK-NEXT:     %1, %2, %3, %4 = x86_scf.for %5 : !x86.reg64 = %0 : !x86.reg64 to 24 : si32 step 4 : si32 iter_args(%6 = %a, %7 = %b, %8 = %acc) -> (!x86.reg64<rdi>, !x86.reg64<rsi>, !x86.avx512reg<zmm31>) {
 // CHECK-NEXT:       %9, %10, %11 = xsmm.matmul_reg %6, %7 {m = 8 : i64, n = 1 : i64, k = 4 : i64, lda = 8 : i64, ldb = 32 : i64, datatype = f64, aligned_a = true} outs(%8 : !x86.avx512reg<zmm31>) : (!x86.reg64<rdi>, !x86.reg64<rsi>)
 // CHECK-NEXT:       x86_scf.yield %9, %10, %11 : !x86.reg64<rdi>, !x86.reg64<rsi>, !x86.avx512reg<zmm31>
 // CHECK-NEXT:     }
@@ -69,7 +69,7 @@ x86_func.func @tiles_and_remainder(
 // CHECK:      builtin.module {
 // CHECK-NEXT:   x86_func.func @read_only_mask(%a: !x86.reg64<rdi>, %b: !x86.reg64<rsi>, %mask: !x86.avx512maskreg<k1>, %acc: !x86.avx512reg<zmm31>) {
 // CHECK-NEXT:     %0 = x86.di.mov 0 : () -> !x86.reg64
-// CHECK-NEXT:     %1, %a_out, %b_out, %acc_out = x86_scf.for %2 : !x86.reg64  = %0 to 24 : si32 step 4 : si32 iter_args(%3 = %a, %4 = %b, %5 = %acc) -> (!x86.reg64<rdi>, !x86.reg64<rsi>, !x86.avx512reg<zmm31>) {
+// CHECK-NEXT:     %1, %a_out, %b_out, %acc_out = x86_scf.for %2 : !x86.reg64 = %0 : !x86.reg64 to 24 : si32 step 4 : si32 iter_args(%3 = %a, %4 = %b, %5 = %acc) -> (!x86.reg64<rdi>, !x86.reg64<rsi>, !x86.avx512reg<zmm31>) {
 // CHECK-NEXT:       %6, %7, %8 = xsmm.matmul_reg %3, %4 {m = 7 : i64, n = 1 : i64, k = 4 : i64, lda = 7 : i64, ldb = 32 : i64, datatype = f64, aligned_a = false} ins(%mask : !x86.avx512maskreg<k1>) outs(%5 : !x86.avx512reg<zmm31>) : (!x86.reg64<rdi>, !x86.reg64<rsi>)
 // CHECK-NEXT:       x86_scf.yield %6, %7, %8 : !x86.reg64<rdi>, !x86.reg64<rsi>, !x86.avx512reg<zmm31>
 // CHECK-NEXT:     }

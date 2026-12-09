@@ -8,6 +8,8 @@ dependencies = [
     "jinja2>=3.1.6",
     "matplotlib>=3.10.3",
     "pandas>=2.3.1",
+    # CI invokes pyright; xDSL's dev extra now provides basedpyright instead.
+    "pyright>=1.1.411",
     "rich>=13.0",
     "snakemake>=9.0",
     "snakemake-logger-plugin-rich>=0.5.0",
@@ -36,7 +38,7 @@ override-dependencies = ["xdsl[dev]"]
 
 [tool.uv.sources]
 xtc-tools = { git = "https://github.com/xtc-tools/xtc.git", rev = "bbf98bd4af3a68a3145a802d41f5debd8f95bf2b" }
-xdsl = { git = "https://github.com/xdslproject/xdsl.git", rev = "7fba22adaa453a5bc5e60308d6b1e9f617e07455" }
+xdsl = { git = "https://github.com/xdslproject/xdsl.git", rev = "f5d7d80471d15916cf084444763d8fa972fa7329" }
 tvm = { index = "corse" }
 
 [project.scripts]
@@ -53,7 +55,9 @@ plot-grid = "plotting.plot_grid:main"
 plot-exp = "plotting.plot_exp:main"
 matmul-statistics = "plotting.matmul_statistics:main"
 libxsmm-gemm = "autotuner.libxsmm_gemm.libxsmm_generator_gemm_driver:main"
+libxsmm-exp = "autotuner.libxsmm_gemm.libxsmm_generator_exp_driver:main"
 compxsmm-gemm = "autotuner.compxsmm_gemm.compxsmm_generator_gemm_driver:main"
+compxsmm-exp = "autotuner.compxsmm_gemm.compxsmm_generator_exp_driver:main"
 libxtcmm-gemm = "autotuner.libxtcmm_gemm.libxtcmm_generator_gemm_driver:main"
 
 [build-system]

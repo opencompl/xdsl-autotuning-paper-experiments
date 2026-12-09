@@ -1,5 +1,5 @@
-// RUN: compxsmm-gemm dense %t matmul 16 5 64 16 64 16 1 1 1 1 skx nopf SP && xdsl-opt %t -f mlir -p COMPXSMM_MANUAL_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefixes CHECK-REGALLOC-STRUCTURE,CHECK-MANUAL-REGALLOC
-// RUN: compxsmm-gemm dense %t matmul 16 5 64 16 64 16 1 1 1 1 skx nopf SP --disable-regalloc && xdsl-opt %t -f mlir -p COMPXSMM_AUTO_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefix CHECK-REGALLOC-STRUCTURE
+// RUN: compxsmm-gemm dense %t matmul 16 5 64 16 64 16 1 1 1 1 skx nopf SP && xdsl-opt -f mlir < %t -p COMPXSMM_MANUAL_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefixes CHECK-REGALLOC-STRUCTURE,CHECK-MANUAL-REGALLOC
+// RUN: compxsmm-gemm dense %t matmul 16 5 64 16 64 16 1 1 1 1 skx nopf SP --disable-regalloc && xdsl-opt -f mlir < %t -p COMPXSMM_AUTO_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefix CHECK-REGALLOC-STRUCTURE
 
 // This exercises the unmasked single-precision fsdbcst path with four accumulator
 // sets and a K loop, including the vaddps accumulator reduction variant.

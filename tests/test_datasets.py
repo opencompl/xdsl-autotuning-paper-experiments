@@ -98,16 +98,36 @@ def test_a_machine_without_a_variant_list_yields_no_samples() -> None:
     assert dataset_samples("neon")["f64.nanokernel_grid"] == []
 
 
-def test_initial_exp_sweep_is_seven_full_vectors_with_native_libxsmm() -> None:
-    samples = dataset_samples("tower")["f32.exp"]
+@pytest.mark.parametrize("machine", ["tower", "rapper"])
+def test_initial_exp_sweep_compares_libxsmm_and_compxsmm(machine: str) -> None:
+    samples = dataset_samples(machine)["f32.exp"]
     assert samples == [
-        ExpSample(length, degree, "libxsmm", "f32")
+        ExpSample(length, degree, variant, "f32")
         for degree in (3, 5)
         for length in (16, 32, 64, 128, 256, 512, 1024)
+        for variant in ("libxsmm", "xdsl_libxsmm", "compxsmm_manual", "compxsmm")
     ]
-    assert len({s.path("tower", "time.o") for s in samples}) == 14
+    assert len({s.path(machine, "time.o") for s in samples}) == 56
     assert dataset_repeats("f32.exp") == 3
     assert dataset_samples("ci")["f32.exp"] == []
+
+
+@pytest.mark.parametrize("machine", ["tower", "rapper"])
+def test_exp_schedule_sweep_adds_only_quintic_estrin(machine: str) -> None:
+    samples = dataset_samples(machine)["f32.exp_schedules"]
+    assert samples == [
+        ExpSample(length, 5, variant, "f32")
+        for length in (16, 32, 64, 128, 256, 512, 1024)
+        for variant in (
+            "libxsmm",
+            "xdsl_libxsmm",
+            "compxsmm_manual",
+            "compxsmm",
+            "compxsmm_estrin",
+        )
+    ]
+    assert dataset_repeats("f32.exp_schedules") == 3
+    assert dataset_samples("ci")["f32.exp_schedules"] == []
 
 
 @pytest.mark.parametrize(

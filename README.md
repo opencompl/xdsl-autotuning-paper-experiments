@@ -112,8 +112,11 @@ records its machine, family, ISA, compiler `march`, and libxsmm architecture.
 
 ### Initial FP32 exp experiment
 
-`f32.exp` currently runs on `tower` and measures native LIBXSMM's degree-three
-and degree-five approximations at lengths 16, 32, 64, 128, 256, 512, and 1024.
+`f32.exp` currently runs on `tower` and compares native LIBXSMM, its literal
+Python/xDSL port (`xdsl_libxsmm`), manually allocated CompXSMM (`compxsmm_manual`,
+"CompXSMM - RA" in the plot), and allocator-driven CompXSMM (`compxsmm`).
+Both degree-three and degree-five approximations run at lengths
+16, 32, 64, 128, 256, 512, and 1024.
 Every shape is a packed column vector: `M=length`, `N=1`, `ldi=ldo=length`.
 The experiment deliberately excludes partial vectors, strided matrices, and
 streaming-sized buffers.
@@ -128,33 +131,201 @@ make plots/f32.exp.tower.pdf plots/tower/f32.exp.png
 
 The same Python builder and evaluator used for matmul write artifacts under
 `build/tower/exp/degree<3|5>/<length>/` and three measurement passes to
-`data/tower/f32.exp.jsonl` (42 rows). Each degree has separate binaries, timing
-caches, and process-local JIT dispatch. The plot shows one column per degree
-on shared cycles-per-element axes, taking each length's minimum of three runs
-with the same `best_of_repeats` helper as matmul. There is no speedup panel.
+`data/tower/f32.exp.jsonl` (168 rows). Each shape/degree has one
+`paired.f32.time.o` containing all implementations. Each pass measures one batch
+per implementation at offset zero in a page-aligned executable buffer. Variant
+order is forward, reverse, then forward across the three whole-dataset sweeps.
+All sides of each comparison therefore use exactly the same code address,
+caller, input, and output buffers; the absolute address can vary between runs.
+The JSONL retains every timing, placement, order, pass, and executable address,
+tagged `paired-fixed-v2` to distinguish this protocol from older measurements.
+Like matmul, the plot takes each implementation's minimum of the three runs,
+using the shared `best_of_repeats` helper. Speedup is the ratio of those minima
+at the **same degree**, never against a lower-accuracy approximation. Placement
+is predetermined, not selected independently for each implementation.
+Matched placement removes the JIT-versus-static address difference, not all
+microarchitectural state or measurement variation. Identical-code controls still
+vary in the smallest cases; these results establish approximate agreement, not
+reliable sub-percent speed differences.
 `make plots` includes exp wherever its data exists; it never launches
 measurements. To remeasure this experiment, remove only
-`build/tower/exp/degree*/*/libxsmm.f32.time*.txt` before rerunning `evaluate`.
+`build/tower/exp/degree*/*/paired.f32.time*.txt` before rerunning `evaluate`.
+Old separate-executable and multi-placement measurements are rejected by the
+exp plotter; they must be rerun, not relabelled.
+
+Current matmul builds and exp builds share the `flake.nix` LIBXSMM pin
+`3057b239c16994d307589e40e45f40857ad5f5b8`: matmul uses its standalone GEMM
+generator, while exp uses its unary JIT API. The committed tower square-matmul
+measurements predate that upgrade, when the pin was
+`10b7dc82b3c46157e76eb40e4e959555f895b24d`. Their JSONL does not record the
+library revision, so it cannot independently establish binary provenance.
+Rerun those datasets before claiming a uniform-version matmul/exp comparison.
 
 LIBXSMM dispatch runs once before warmup, with the machine's explicit `skx`
 target. `LIBXSMM_X86_HINT_USE_HIGH_PREC_ELTWISE_APPROX` is forced to `0` for
 degree three and `1` for degree five, independently of the ambient environment.
-Reference fallbacks are rejected. `exp_init()` returns the native unary
-function pointer; the timed loop calls it with a prefilled
+Reference fallbacks are rejected. All kernels use the same unary function-pointer
+ABI; one non-inlined timed loop calls them with a prefilled
 `libxsmm_meltw_unary_param`. Input and output are separate, 64-byte-aligned,
-cache-resident arrays. Initialization, 1,000 warmup calls, and the final output
-checksum are outside timing. The timing loop processes 268,435,456 elements
-per pass, using tower's PAPI cycle counter. This native-only experiment calls
-the JIT kernel directly, without code relocation or placement comparisons.
-It uses the same LIBXSMM revision pinned in `flake.nix` as current matmul builds.
+cache-resident arrays. Initialization, code copying, permission changes, 1,000
+warmup calls, and output validation are outside timing. Each reading processes
+268,435,456 elements using tower's PAPI cycle counter. The relocated output is
+checked bit-for-bit against the original kernel, with input and output guards.
+Code pages alternate between writable and executable, never both at once.
 
 Inputs are deterministic fractional FP32 values in `[-10,10)` with seed 42.
-Validation also uses seed 43, compares against double-precision `exp` with a
+Validation uses that same input vector and compares against double-precision `exp` with a
 maximum relative error of `1e-3` for degree three and `1e-6` for degree five,
 and rejects nonfinite outputs, input writes, and writes to output guards.
 These are finite-domain contracts, not claims of correctly rounded `expf` or
 identical behavior for subnormal results outside the tested input range.
-The literal xDSL port and CompXSMM are not yet included.
+All generated variants also have a native-JIT differential test with mixed underflow, overflow,
+NaN, and infinity lanes, including lengths around unroll and region boundaries.
+
+Generate assembly independently, as with `libxsmm-gemm`:
+
+```sh
+uv run libxsmm-exp /tmp/exp.mlir exp_kernel 256 --degree 5 --arch skx
+uv run xdsl-opt /tmp/exp.mlir -p x86-prologue-epilogue-insertion -t x86-asm -o /tmp/exp.S
+```
+
+The entry point accepts packed full-vector FP32 columns on SKX and rejects
+other shapes/targets. The port shares the existing `libxsmm_gemm` package's
+instruction helpers and keeps upstream's separation of register setup,
+M-region blocking, register-block load/compute/store, and per-vector polynomial
+emission. It preserves coefficients, register assignments, the 16-vector unroll
+cap, and the per-constant jump/inline-data/load startup sequence. Loop entry uses
+SSA fallthrough, emitting no instruction, as in LIBXSMM and the matmul port.
+Machine instructions, including RIP-relative constant loads, come from the pinned
+xDSL revision. Only the LIBXSMM-specific jump/inline-data packet remains in
+`autotuner.dialects.x86_ext`.
+
+CompXSMM emits `xsmm.exp`, then lowers it to the same blocking through
+`x86_scf.for` loops and `xsmm.polynomial`. The polynomial contains an ordinary
+array of scalar FP32 constants and read-only bindings to the existing
+`xsmm.polynomial_constants` results. Local expansion chooses a recurrence;
+`xsmm.horner` expands one fused step at a time. The manual and allocated Horner
+versions differ only in register assignment. To emit either version's assembly:
+
+```sh
+# Manual assignment, matching LIBXSMM's registers.
+uv run compxsmm-exp /tmp/exp.mlir exp_kernel 256 --degree 5
+uv run xdsl-opt /tmp/exp.mlir \
+  -p x86-regalloc-verify-liveness,xsmm-apply-exp-schedule,x86-regalloc-verify-liveness,xsmm-expand-polynomial,x86-regalloc-verify-liveness,xsmm-expand-horner,xsmm-expand-polynomial-constants,x86-regalloc-verify-liveness,convert-x86-scf-to-x86,x86-prologue-epilogue-insertion \
+  -t x86-asm -o /tmp/exp-manual.S
+# Leave all non-ABI registers unallocated, then run xDSL's allocator.
+uv run compxsmm-exp /tmp/exp.mlir exp_kernel 256 --degree 5 --disable-regalloc
+uv run xdsl-opt /tmp/exp.mlir \
+  -p 'x86-set-arch{arch=avx512},x86-regalloc-verify-liveness,xsmm-apply-exp-schedule{disable-regalloc=true},x86-regalloc-verify-liveness,xsmm-expand-polynomial,x86-regalloc-verify-liveness,xsmm-expand-horner,xsmm-expand-polynomial-constants,x86-regalloc-verify-liveness,x86-allocate-registers,x86-regalloc-verify-liveness,convert-x86-scf-to-x86,x86-prologue-epilogue-insertion' \
+  -t x86-asm -o /tmp/exp-allocated.S
+```
+
+For the fixed quintic Estrin schedule, replace `xsmm-expand-polynomial` in the
+allocated pipeline with `xsmm-expand-polynomial{schedule=estrin5}`. Everything
+else, including coefficients, range reduction and loop blocking, stays the same.
+The expansion emits `r2 = r*r`, the pairs `q0 = fma(r,c1,c0)` and
+`q1 = fma(r,c3,c2)`, then `s = fma(q1,r2,q0)`, `q2 = fma(r,c5,c4)`,
+`r4 = r2*r2` and `p = fma(q2,r4,s)`. Delaying q2 and r4 limits overlapping
+temporary lifetimes. The explicit `reassoc, contract` permissions allow this
+different rounded evaluation tree; it retains the `1e-6` exp accuracy bound,
+not bitwise equality with Horner. There is no schedule search.
+
+The focused `f32.exp_schedules` dataset measures degree five at the same seven
+lengths. Its plot shows native LIBXSMM, allocated CompXSMM/Horner and allocated
+CompXSMM/Estrin; the literal port and manual Horner remain measured controls.
+The quintic paired executable always includes all five implementations, so it
+has one timing cache even when a dataset selects fewer curves. Degree three
+retains four implementations. Both datasets use three passes at offset zero,
+alternating execution order, with the same minimum-of-three aggregation.
+`data/tower/f32.exp_schedules.jsonl` retains all 105 readings.
+
+```sh
+uv run validate-dataset --machine tower f32.exp_schedules
+taskset -c 2 uv run evaluate --machine tower f32.exp_schedules
+make plots/f32.exp_schedules.tower.pdf plots/tower/f32.exp_schedules.png
+```
+
+`x86-set-arch{arch=avx512}` selects xDSL's AVX-512 register pool, including
+`k1`–`k7` for the quintic's blend (`k0` cannot encode a writemask). The standard
+`x86-allocate-registers` pass handles all three register banks; allocation is
+followed by liveness verification.
+
+`kernels/exp/init.c` returns the assembled callback for correctness tests. The
+timing harness instead relocates the JIT bytes and assembled kernels into its shared
+buffer. This is valid for these self-contained kernels: all branches and
+RIP-relative constant references stay within the copied code. The generator
+exports an end label to delimit each kernel without adding instructions. Equivalent
+assembler encoding differences remain; relocation does not rewrite instructions.
+
+#### Expansion contracts and capacity
+
+All four XSMM exp/polynomial operations expose register constraints before
+lowering. Initialized `horner` has read-only argument/coefficient `ins` and one
+`(accumulator, result)` inout; uninitialized `horner` instead has a fresh `out`.
+`polynomial` has read-only argument/bindings and one `out`;
+`polynomial_constants` has only `outs`. They expose preassigned register effects
+as well as the constant loads' memory reads. Type equality alone is not a web.
+
+`exp` has two pointer inouts. Its results contain the **original addresses**,
+not advanced cursors; the input and output memory ranges must not overlap.
+Following uses and enclosing-loop yields must use its results:
+
+```mlir
+%input_after, %output_after = xsmm.exp %input, %output length 528 : i64 degree 5 : i64
+    : (!x86.reg64, !x86.reg64) -> (!x86.reg64, !x86.reg64)
+```
+
+Expansion threads both webs through loop initialization, block arguments,
+yields, results and pointer adjustments. Loop restoration returns to a region's
+base; a final subtraction also undoes advances between regions. Constant setup
+stays at the expansion site, including inside an enclosing loop, and separate
+exp operations get distinct constant labels. The benchmark ABI has no later
+pointer uses, so it can discard these results.
+
+The preservation argument is local to each replacement:
+
+- **S:** definitions precede their uses; new loops have one block and use the
+  existing structured-loop form. No surrounding operation is moved or rewritten.
+- **W/T:** each destructive FMA consumes the current accumulator and produces its
+  successor. Uninitialized evaluation starts with a fresh copy; zero-step
+  continuation returns its existing web. Pointer arithmetic and complete loop
+  tuples likewise extend, rather than split or merge, the declared pointer webs.
+- **P:** external assignments are retained along each web. Fresh temporaries in
+  the allocated schedule remain unassigned until allocation. Seeded polynomial
+  outputs cannot be preassigned to read-only input registers. The manual LIBXSMM
+  template requires its fixed registers to be reserved by the caller; it is a
+  whole-kernel baseline, not an arbitrary-context preassignment strategy.
+- **L:** coefficients and polynomial arguments remain read-only loop live-ins.
+  Exp pointers and initialized accumulators must be explicitly carried when used
+  in enclosing loops; consuming a loop live-in or reusing a consumed SSA operand
+  is rejected by liveness validation. Multi-step Horner forbids accumulator/input
+  aliases; a single initialized FMA can read an aliased operand before writing.
+
+**R is a separate bound, not a consequence of these interfaces.** With at most
+16 loaded vectors, cubic Horner needs at most 6 constant + 16 data + 2 temporary
+ZMMs = 24; quintic Horner needs 12 + 16 + 2 = 30; the chosen quintic Estrin order
+needs 12 + 16 + 4 = 32. The figures count range-reduction/reconstruction state,
+not just polynomial arithmetic. Quintic uses one mask (of k1–k7). Looped kernels
+need two GP cursors and one counter; an enclosing loop adds its counter. The ABI
+register and other preassignments/exclusions are removed from the available pool.
+Additional live-through values must be budgeted: one extra live ZMM makes the
+16-vector Estrin block require 33, so that context needs smaller blocking. The
+current standalone generator has no such extra live vectors; it does not search
+for or automatically select a smaller compositional schedule.
+
+`tests/test_xsmm.py` checks the high-level interfaces and invalid aliases/uses.
+`tests/test_schedules.py` checks individual Horner steps, intermediate expansion
+stages, external web membership and preassignments, enclosing loops, and native
+execution with returned pointers at lengths 16, 64, 256, 272, 512, 528, 1024 and
+1040. The pinned liveness checker catches stale/duplicate inouts and consumed loop
+live-ins; it is not a complete dominance, preassignment-interference or gap-free
+web verifier. Targeted assertions and capacity reasoning supplement it, rather
+than treating final allocator success as proof of all the paper's conditions.
+
+The register-contract fixes leave all 63 assembly files in the current seven-size
+benchmark sweep unchanged. Multi-region sizes such as 528 and 1040 gain two final
+pointer subtractions; any previous CompXSMM timings for those sizes would require
+remeasurement. Neither size is in the current plotted datasets.
 
 ### AOCL-BLAS baseline
 

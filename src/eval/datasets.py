@@ -14,6 +14,8 @@ KERNEL = "matmul_colmaj"
 # A deliberately small, full-vector FP32 exp sweep.
 EXP_LENGTHS = (16, 32, 64, 128, 256, 512, 1024)
 EXP_DEGREES = (3, 5)
+EXP_VARIANTS = ("libxsmm", "xdsl_libxsmm", "compxsmm_manual", "compxsmm")
+EXP_SCHEDULE_VARIANTS = (*EXP_VARIANTS, "compxsmm_estrin")
 
 # Sizes swept by the two square sweeps, one per data type, which set
 # M = N = K to each of them.
@@ -50,15 +52,15 @@ NANOKERNEL_VARIANTS = (
 )
 
 # How many times a dataset's samples are measured; anything unlisted once.
-# These sweeps run for tens of cycles a point, short enough that whatever else
-# the machine is doing lands in the number.  That noise only ever makes a
-# kernel look slower, so they are swept several times and the plots keep the
-# fastest pass of each sample -- see `plot_data.best_of_repeats`.
+# Sweep repeatedly to reduce the influence of occasional slowdowns, retaining
+# the fastest pass of each sample -- see `plot_data.best_of_repeats`.
+# Exp uses one fixed, matched code placement for all three passes.
 DATASET_REPEATS = {
     "f64.nanokernel_grid": 3,
     "f32.squares": 3,
     "f64.squares": 3,
     "f32.exp": 3,
+    "f32.exp_schedules": 3,
 }
 
 
@@ -84,7 +86,8 @@ VARIANTS = {
         "f64.nanokernel_grid": [],
     },
     "tower": {
-        "f32.exp": ["libxsmm"],
+        "f32.exp": list(EXP_VARIANTS),
+        "f32.exp_schedules": list(EXP_SCHEDULE_VARIANTS),
         "ttile": [
             "libxsmm",
             "mkl",
@@ -144,6 +147,8 @@ VARIANTS = {
         "f64.nanokernel_grid": [],
     },
     "rapper": {
+        "f32.exp": list(EXP_VARIANTS),
+        "f32.exp_schedules": list(EXP_SCHEDULE_VARIANTS),
         "ttile": [
             "libxsmm",
             "mkl",
@@ -349,6 +354,11 @@ def dataset_samples(machine: str) -> dict[str, list[Sample]]:
             for degree in EXP_DEGREES
             for length in EXP_LENGTHS
             for variant in variants.get("f32.exp", [])
+        ],
+        "f32.exp_schedules": [
+            ExpSample(length, 5, variant, "f32")
+            for length in EXP_LENGTHS
+            for variant in variants.get("f32.exp_schedules", [])
         ],
         "f32.ttile": by_variant(
             "f32", [(128, n, 128) for n in TTILE_F32_RANGE], "ttile"
