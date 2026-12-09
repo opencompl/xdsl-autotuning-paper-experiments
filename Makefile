@@ -1,6 +1,10 @@
 # On macs, the default machine is "neon"
 ifeq ($(shell uname -s),Darwin)
 MACHINE := neon
+# SIP strips DYLD_* when /usr/bin/make and /bin/sh start, so the flake's
+# DYLD_LIBRARY_PATH never reaches Python and XTC can't find libomp. Set it
+# again in the recipe itself.
+DYLD_ENV = DYLD_LIBRARY_PATH=$(LIBRARY_PATH)
 endif
 
 ifneq ("$(wildcard .env)","")
@@ -28,15 +32,15 @@ RATE_FLAG = --max-jobs-per-timespan 100000/1s
 
 .PHONY: pytest
 pytest:
-	uv run pytest -W error
+	$(DYLD_ENV) uv run pytest -W error
 
 .PHONY: filecheck
 filecheck:
-	uv run lit -v --order=smart tests/filecheck
+	$(DYLD_ENV) uv run lit -v --order=smart tests/filecheck
 
 .PHONY: snakemake
 snakemake:
-	uv run snakemake tests $(RATE_FLAG) $(SCHEDULER_FLAG) --quiet all --cores all --forceall $(if $(MACHINE),--config machine=$(MACHINE),)
+	$(DYLD_ENV) uv run snakemake tests $(RATE_FLAG) $(SCHEDULER_FLAG) --quiet all --cores all --forceall $(if $(MACHINE),--config machine=$(MACHINE),)
 
 .PHONY: tests
 tests: pytest filecheck snakemake
