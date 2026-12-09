@@ -1,6 +1,6 @@
-// RUN: libxsmm-gemm dense %t matmul 16 3 24 16 32 16 1 1 1 1 skx nopf DP && xdsl-opt %t -f mlir | filecheck %s
-// RUN: libxsmm-gemm dense %t matmul 16 3 24 16 32 16 1 1 1 1 skx nopf DP && xdsl-opt %t -f mlir -p x86-prologue-epilogue-insertion -t x86-asm | filecheck %s --check-prefixes CHECK-MANUAL,CHECK-LIBXSMM
-// RUN: compxsmm-gemm dense %t matmul 16 3 24 16 32 16 1 1 1 1 skx nopf DP && xdsl-opt %t -f mlir -p COMPXSMM_MANUAL_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefixes CHECK-MANUAL,CHECK-COMPXSMM
+// RUN: libxsmm-gemm dense %t.mlir matmul 16 3 24 16 32 16 1 1 1 1 skx nopf DP && xdsl-opt %t.mlir | filecheck %s
+// RUN: libxsmm-gemm dense %t.mlir matmul 16 3 24 16 32 16 1 1 1 1 skx nopf DP && xdsl-opt %t.mlir -p x86-prologue-epilogue-insertion -t x86-asm | filecheck %s --check-prefixes CHECK-MANUAL,CHECK-LIBXSMM
+// RUN: compxsmm-gemm dense %t.mlir matmul 16 3 24 16 32 16 1 1 1 1 skx nopf DP && xdsl-opt %t.mlir -p COMPXSMM_MANUAL_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefixes CHECK-MANUAL,CHECK-COMPXSMM
 
 // CHECK-MANUAL:       .intel_syntax noprefix
 // CHECK-MANUAL-NEXT:  .text

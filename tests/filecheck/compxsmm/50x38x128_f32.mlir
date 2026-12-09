@@ -1,5 +1,5 @@
-// RUN: compxsmm-gemm dense %t matmul 50 38 128 50 128 50 1 1 1 1 skx nopf SP && cat %t | filecheck %s
-// RUN: compxsmm-gemm dense %t matmul 50 38 128 50 128 50 1 1 1 1 skx nopf SP --disable-regalloc && xdsl-opt %t -f mlir -p COMPXSMM_AUTO_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefix CHECK-REGALLOC
+// RUN: compxsmm-gemm dense %t.mlir matmul 50 38 128 50 128 50 1 1 1 1 skx nopf SP && cat %t.mlir | filecheck %s
+// RUN: compxsmm-gemm dense %t.mlir matmul 50 38 128 50 128 50 1 1 1 1 skx nopf SP --disable-regalloc && xdsl-opt %t.mlir -p COMPXSMM_AUTO_REGALLOC_PIPELINE -t x86-asm | filecheck %s --check-prefix CHECK-REGALLOC
 
 // CHECK:       x86_func.func public @matmul(%0: !x86.reg64<rdi>, %1: !x86.reg64<rsi>, %2: !x86.reg64<rdx>) {
 // CHECK-NEXT:    %3, %4, %5 = xsmm.matmul %0, %1, %2 {m = 50 : i64, n = 38 : i64, k = 128 : i64, lda = 50 : i64, ldb = 128 : i64, ldc = 50 : i64, datatype = f32, aligned_a = false, aligned_c = false, iterator = "n"} : (!x86.reg64<rdi>, !x86.reg64<rsi>, !x86.reg64<rdx>)
