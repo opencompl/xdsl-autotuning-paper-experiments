@@ -63,7 +63,8 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/autotuner", "src/plotting", "src/eval"]
 
-[tool.pyright]
+[tool.basedpyright]
 include = ["src", "tests"]
+typeCheckingMode = "standard"
 # We need this for TypeForm, should remove it once that's in
 enableExperimentalFeatures = true
