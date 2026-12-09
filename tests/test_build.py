@@ -378,27 +378,20 @@ def test_header_and_driver_changes_rebuild_the_kernel(
     binary = Path(sample.path(machine, "test.o"))
     asm = Path(sample.path(machine, "S"))
 
-    # Schedule like `make snakemake`, which reads the checkout's .env.
-    scheduler_flag = subprocess.run(
-        ["make", "-s", "--no-print-directory", "print-scheduler-flag"],
-        cwd=Path(__file__).parents[1],
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.split()
-
     def rebuild() -> None:
         if builder == "python":
             build.build([sample], machine, driver="test", jobs=1, quiet=True)
         else:
             subprocess.run(
+                # PuLP's bundled CBC (the ILP scheduler) is x86_64-only.
                 [
                     sys.executable,
                     "-m",
                     "snakemake",
                     "--cores",
                     "1",
-                    *scheduler_flag,
+                    "--scheduler",
+                    "greedy",
                     str(binary),
                 ],
                 capture_output=True,
