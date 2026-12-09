@@ -13,12 +13,11 @@ dependencies = [
     "snakemake-logger-plugin-rich>=0.5.0",
     "tvm==0.19.0.2025010903",
     "xdsl[dev]",
+    # Uses Nix/Docker LLVM/MLIR.
     "xtc-tools",
-    # XTC's MLIR backend is split across three wheels without dependency metadata.
-    # Its executables are bypassed in favour of the Nix/Docker toolchain, but the
-    # LLVM shared library and native Python extensions are all required at import.
+    # Provides the LLVM shared library required by the MLIR Python bindings.
     "xtc-llvm-tools==22.1.8.2",
-    "xtc-mlir-extra-tools==22.1.8.7",
+    # Provides the Python bindings that XTC uses to construct MLIR.
     "xtc-mlir-python-bindings==22.1.8.3",
 ]
 
@@ -35,7 +34,7 @@ explicit = true
 override-dependencies = ["xdsl[dev]"]
 
 [tool.uv.sources]
-xtc-tools = { git = "https://github.com/xtc-tools/xtc.git", rev = "bbf98bd4af3a68a3145a802d41f5debd8f95bf2b" }
+xtc-tools = { git = "https://github.com/xtc-tools/xtc.git", rev = "d4b3e89aa6002af51e4ece698c8a3d27c27f9aa5" }
 xdsl = { git = "https://github.com/xdslproject/xdsl.git", rev = "da3aed074bc358c1bdec50997e6893de592ad69a" }
 tvm = { index = "corse" }
 
