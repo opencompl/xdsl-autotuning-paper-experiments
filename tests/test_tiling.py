@@ -354,7 +354,7 @@ def test_skx_plusnarrow_keeps_the_libxsmm_tiling() -> None:
     ) == libxsmm.supported_tile_sizes(builtin.f64, isa_info)
 
     for datatype in (builtin.f32, builtin.f64):
-        for size in (1, 2, 3, 4, 5, 8, 9, 16, 33, 64):
+        for size in (1, 2, 3, 4, 5, 8, 9, 12, 16, 33, 36, 44, 64):
             descriptor = _descriptor(m=size, n=size, k=size, datatype=datatype)
             tile = TileSizes(size, min(size, 28), size)
             assert kernel.supports_tile(
