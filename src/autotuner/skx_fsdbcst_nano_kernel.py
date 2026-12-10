@@ -1,24 +1,17 @@
 from typing_extensions import override
 from xdsl.dialects import builtin
-from xdsl.dialects.x86.registers import (
-    AVX512MaskRegisterType,
-    GeneralRegisterType,
-    SSERegisterType,
-)
+from xdsl.dialects.x86.registers import AVX512MaskRegisterType, GeneralRegisterType
 from xdsl.pattern_rewriter import PatternRewriter
 from xdsl.rewriter import InsertPoint
 from xdsl.utils.exceptions import PassFailedException
 
 from autotuner.dialects.xsmm import MatmulOp, MatmulRegOp
 from autotuner.instructions import (
-    PointerValue,
     VectorValue,
     add_accumulator_vectors,
     add_vectors,
     advance_pointer,
-    can_load_unmasked,
     load_vector,
-    load_vector_unmasked,
     multiply_add_memory,
     zero_vector,
 )
@@ -180,50 +173,53 @@ class SkxFsdbcstNanoKernel(NanoKernel):
                     rewriter, insert_point, register
                 )
 
-        unmasked = values.mask is not None and self.unmasked_tail(
-            tile.m, op.datatype, isa_info
-        )
-
-        def load_a_column(a: PointerValue, k: int) -> VectorValue:
-            """Load the A column for K step ``k`` into its rotating register."""
-            offset = op.lda.value.data * k * element_size
-            destination = vector_register(
-                k % 2, vector_type, disable_regalloc=disable_regalloc
-            )
-            if unmasked:
-                return load_vector_unmasked(
-                    rewriter,
-                    insert_point,
-                    op.datatype,
-                    a,
-                    offset,
-                    destination,
-                    # The first register neither A column nor an accumulator uses.
-                    vector_register(
-                        2, SSERegisterType, disable_regalloc=disable_regalloc
-                    ),
-                    lanes=tile.m,
-                )
-            return load_vector(
-                rewriter,
-                insert_point,
-                op.datatype,
-                a,
-                offset,
-                destination,
-                aligned=bool(op.aligned_a.value.data),
-                mask=values.mask,
-            )
-
         a_vectors: dict[int, VectorValue] = {}
         a = values.a
         for k in range(tile.k):
             if k == 0:
-                a_vectors[0] = load_a_column(a, 0)
+                register_index = 0
+                a_vectors[register_index] = load_vector(
+                    rewriter,
+                    insert_point,
+                    op.datatype,
+                    a,
+                    0,
+                    vector_register(
+                        register_index, vector_type, disable_regalloc=disable_regalloc
+                    ),
+                    aligned=bool(op.aligned_a.value.data),
+                    mask=values.mask,
+                )
                 if tile.k > 1:
-                    a_vectors[1] = load_a_column(a, 1)
+                    register_index = 1
+                    a_vectors[register_index] = load_vector(
+                        rewriter,
+                        insert_point,
+                        op.datatype,
+                        a,
+                        op.lda.value.data * element_size,
+                        vector_register(
+                            register_index,
+                            vector_type,
+                            disable_regalloc=disable_regalloc,
+                        ),
+                        aligned=bool(op.aligned_a.value.data),
+                        mask=values.mask,
+                    )
             elif k < tile.k - 1:
-                a_vectors[(k + 1) % 2] = load_a_column(a, k + 1)
+                register_index = (k + 1) % 2
+                a_vectors[register_index] = load_vector(
+                    rewriter,
+                    insert_point,
+                    op.datatype,
+                    a,
+                    op.lda.value.data * (k + 1) * element_size,
+                    vector_register(
+                        register_index, vector_type, disable_regalloc=disable_regalloc
+                    ),
+                    aligned=bool(op.aligned_a.value.data),
+                    mask=values.mask,
+                )
 
             if k == tile.k - 1:
                 a = advance_pointer(
@@ -283,49 +279,3 @@ class SkxFsdbcstNanoKernel(NanoKernel):
             ),
         )
         rewriter.replace(op, [], result.vals)
-
-
-class SkxZen4FsdbcstNanoKernel(SkxFsdbcstNanoKernel):
-    """``fsdbcst`` with two changes that pay off on Zen 4.
-
-    LIBXSMM keeps up to four sets of the N accumulators, alternated over K, so
-    that enough independent FMA chains hide the FMA latency on SKX. Zen 4 runs
-    one 512-bit FMA per cycle at a latency of four, so this kernel keeps only
-    the sets it takes to have four chains: more add zeroing, a reduction tree
-    and register pressure, which for a 5x5x5 f64 GEMM fill the FP scheduler.
-
-    And it loads the lanes of a partial A or C vector without a mask, the way
-    LLVM does -- a ymm, then an xmm or a scalar inserted -- because on Zen 4
-    the masked load is what holds that GEMM at about 36 cycles a call where
-    ``libxtcmm`` takes 31. The C stores stay masked; they cost nothing extra.
-    """
-
-    @property
-    def name(self) -> str:
-        return "libxsmm-skx-fsdbcst-zen4"
-
-    @staticmethod
-    def _accumulator_sets(tile: TileSizes) -> int:
-        return min(-(-4 // tile.n), tile.k)
-
-    @override
-    def unmasked_tail(
-        self,
-        m: int,
-        datatype: FloatingPointType,
-        isa_info: ISAInfo,
-    ) -> bool:
-        vector_length = isa_info.vector_type.bitwidth() // datatype.bitwidth
-        return m % vector_length != 0 and can_load_unmasked(m, datatype)
-
-    @override
-    def register_usage(
-        self,
-        descriptor: GemmDescriptor,
-        tile: TileSizes,
-        isa_info: ISAInfo,
-    ) -> RegisterCount:
-        usage = super().register_usage(descriptor, tile, isa_info)
-        # The unmasked loads assemble the tail in one more xmm.
-        scratch = self.unmasked_tail(tile.m, descriptor.datatype, isa_info)
-        return RegisterCount(usage.general, usage.vector + scratch, usage.mask)

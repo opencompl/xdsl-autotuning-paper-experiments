@@ -23,10 +23,7 @@ from autotuner.nano_kernel import (
     SupportedTile,
     TileSizes,
 )
-from autotuner.skx_fsdbcst_nano_kernel import (
-    SkxFsdbcstNanoKernel,
-    SkxZen4FsdbcstNanoKernel,
-)
+from autotuner.skx_fsdbcst_nano_kernel import SkxFsdbcstNanoKernel
 from autotuner.skx_nano_kernel_utils import (
     descriptor_from_op,
     tile_sizes_from_op,
@@ -36,6 +33,7 @@ from autotuner.skx_narrowtail_nofsdbcst_nano_kernel import (
     SkxNarrowTailNofsdbcstNanoKernel,
 )
 from autotuner.skx_nofsdbcst_nano_kernel import SkxNofsdbcstNanoKernel
+from autotuner.skx_zen4_fsdbcst_nano_kernel import SkxZen4FsdbcstNanoKernel
 
 
 @dataclass(frozen=True)
