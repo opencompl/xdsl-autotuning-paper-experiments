@@ -29,7 +29,11 @@ from autotuner.skx_nano_kernel_utils import (
     tile_sizes_from_op,
 )
 from autotuner.skx_narrow_fsdbcst_nano_kernel import SkxNarrowFsdbcstNanoKernel
+from autotuner.skx_narrowtail_nofsdbcst_nano_kernel import (
+    SkxNarrowTailNofsdbcstNanoKernel,
+)
 from autotuner.skx_nofsdbcst_nano_kernel import SkxNofsdbcstNanoKernel
+from autotuner.skx_zen4_fsdbcst_nano_kernel import SkxZen4FsdbcstNanoKernel
 
 
 @dataclass(frozen=True)
@@ -131,6 +135,17 @@ class SkxNanoKernel(NanoKernel):
         )
 
     @override
+    def unmasked_tail(
+        self,
+        m: int,
+        datatype: FloatingPointType,
+        isa_info: ISAInfo,
+    ) -> bool:
+        return self._select_nano_kernel(m, datatype, isa_info).unmasked_tail(
+            m, datatype, isa_info
+        )
+
+    @override
     def attach_mask(
         self,
         rewriter: PatternRewriter,
@@ -223,8 +238,10 @@ SKX_NANO_KERNELS: Mapping[str, NanoKernel] = {
         SkxNanoKernel(),
         SkxPlusNarrowNanoKernel(),
         SkxFsdbcstNanoKernel(),
+        SkxZen4FsdbcstNanoKernel(),
         SkxNofsdbcstNanoKernel(),
         SkxNarrowFsdbcstNanoKernel(),
+        SkxNarrowTailNofsdbcstNanoKernel(),
     )
 }
 
