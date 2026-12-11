@@ -193,7 +193,9 @@ def draw_panel(
     ax.set_xlim(min(ks) - 0.5, max(ks) + 0.5)
     ax.set_ylim(0, Y_TOP)
 
-    pick = panel[panel["variant"] == picked].sort_values("K")
+    pick = panel[panel["variant"] == picked]
+    assert isinstance(pick, pd.DataFrame)
+    pick = pick.sort_values("K")
     ax.plot(
         pick["K"],
         pick["percent"],
