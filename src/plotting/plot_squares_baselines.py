@@ -3,10 +3,9 @@
     uv run plot-squares-baselines data/rapper/f64.squares.jsonl \\
         --output plots/f64.squares_baselines.rapper.pdf
 
-This is the squares figure (``plot_squares``) with MKL and AOCL drawn alongside
-the kernels we generate, so one panel answers both questions at once: what the
-register allocator costs against LIBXSMM, and where all of that lands against
-the vendor libraries.
+It draws MKL and AOCL alongside the kernels we generate, so one panel answers
+both questions at once: what the register allocator costs against LIBXSMM, and
+where all of that lands against the vendor libraries.
 
 The paper puts four of these -- f32 and f64 of two machines -- in a 2x2 grid
 spanning the page width, and the four carry axes of exactly the same size.
@@ -56,8 +55,8 @@ from plotting.plot_throughput import result_machine_label
 
 # The implementations this figure puts side by side, in legend order: LIBXSMM
 # first, then everything we generate from its schedule, then the two vendor
-# libraries.  It is ``plot_squares``' list with MKL and AOCL appended, and the
-# legend that goes under the grid is built from exactly this order.
+# libraries.  The legend that goes under the grid is built from exactly this
+# order.
 VARIANTS = (
     "libxsmm",
     "xdsl_libxsmm",
