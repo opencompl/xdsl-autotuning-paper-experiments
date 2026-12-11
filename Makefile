@@ -210,7 +210,7 @@ plots/squares_baselines.legend.pdf: $(SQUARES_BASELINES_SRC)
 # column wide.  A PDF rather than a PNG so LaTeX gets the vector
 # text at that size.  A paper figure, so like the squares plot it goes straight
 # in plots/ with the machine last in the name; here `%` is the machine alone.
-plots/f64.nanokernel_grid.%.pdf: data/%/f64.nanokernel_grid.jsonl src/plotting/plot_grid.py src/plotting/plot_squares_baselines.py src/plotting/plot_style.py
+plots/f64.nanokernel_grid.%.pdf: data/%/f64.nanokernel_grid.jsonl src/plotting/plot_grid.py src/plotting/plot_squares_baselines.py src/plotting/plot_style.py src/autotuner/skx_nano_kernel.py
 	uv run plot-grid $< --output $@
 
 EXP_SRC = src/plotting/plot_exp.py src/plotting/plot_style.py src/plotting/plot_data.py src/eval/datasets.py
