@@ -31,14 +31,24 @@ jobs:
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@main
 
+      # The installer always takes the newest Nix, and a release can change the
+      # store database's tables.  Merging a store cached by an older Nix into
+      # such a database fails, so the cache key includes the schema, and a
+      # format change starts a fresh cache instead.
+      - name: Hash Nix store database schema
+        id: nix-db
+        shell: bash
+        run: echo "schema=$(sudo sqlite3 -readonly /nix/var/nix/db/db.sqlite .schema | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
       - name: Restore and save Nix store
         uses: nix-community/cache-nix-action@v7
         with:
           # Invalidate the cache when the Nix dependencies change.
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
+          primary-key: nix-${{ runner.os }}-${{ steps.nix-db.outputs.schema }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
 
-          # If the lockfile changes, fall back to the most recent cache for this OS.
-          restore-prefixes-first-match: nix-${{ runner.os }}-
+          # If the lockfile changes, fall back to the most recent cache for this
+          # OS and store schema.
+          restore-prefixes-first-match: nix-${{ runner.os }}-${{ steps.nix-db.outputs.schema }}-
 
           # Only save the cache on the main branch. This prevents PRs from
           # writing unchanged (or newly bloated) caches that evict main's
