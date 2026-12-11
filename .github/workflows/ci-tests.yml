@@ -31,21 +31,14 @@ jobs:
       - name: Install Nix
         uses: DeterminateSystems/determinate-nix-action@v3.24.5
 
-      - name: Identify Nix cache version
-        id: nix-version
-        # Avoid entering the dev shell before restoring the store.
-        shell: bash
-        run: echo "version=$(nix --version | tr ' ' '-')" >> "$GITHUB_OUTPUT"
-
       - name: Restore and save Nix store
-        uses: nix-community/cache-nix-action@v7
+        uses: nix-community/cache-nix-action@v7.0.2
         with:
-          # The full Nix version includes its implementation; store database
-          # schemas can differ between releases. Also track package changes.
-          primary-key: nix-${{ runner.os }}-${{ steps.nix-version.outputs.version }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
+          # Invalidate the cache when the Nix dependencies change.
+          primary-key: nix-${{ runner.os }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
 
-          # Reuse older package caches only for the same OS and Nix version.
-          restore-prefixes-first-match: nix-${{ runner.os }}-${{ steps.nix-version.outputs.version }}-
+          # If the lockfile changes, fall back to the most recent cache for this OS.
+          restore-prefixes-first-match: nix-${{ runner.os }}-
 
           # Only save the cache on the main branch. This prevents PRs from
           # writing unchanged (or newly bloated) caches that evict main's
