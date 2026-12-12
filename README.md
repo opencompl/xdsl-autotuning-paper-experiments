@@ -110,6 +110,57 @@ records its machine, family, ISA, compiler `march`, and libxsmm architecture.
 
 [T-tile chart generation.](https://gitlab.inria.fr/ntollena/ics-experiments/-/tree/main/paper_versions/asplos/small_mm_figure_Gui?ref_type=heads)
 
+### Imported matmul figures
+
+The f32/f64 square sweeps and f64 nano-kernel grids for `rapper`, `chartreuse7`,
+and `larochette` under `data/matmul-paper/` are copied unchanged from
+[`jm/plots-and-grid5000` at b20bd16](https://github.com/opencompl/xdsl-autotuning-paper-experiments/commit/b20bd16006d4154af3e7eafab6caf203512c962e).
+That revision identifies the source snapshot, not a claim that every dataset
+was measured at that revision. Its Git history records the individual runs.
+These are experimental results: this checkout can render them, but its matmul
+generator does not yet reproduce the new Zen 4 and narrow-tail kernels.
+Grid'5000 tooling and the experimental exp code, data, and plots are not imported.
+
+Run `make plots` to render the available figures without running benchmarks.
+The squares, baselines, and grid targets prefer `data/matmul-paper/<machine>/`
+when present, falling back to `data/<machine>/` for other machines. The original
+benchmark datasets and `make dataset` remain unchanged; benchmark reruns cannot
+overwrite the paper snapshot. The exploratory small-matrix plots still use the
+original datasets, not the imported square sweeps.
+The combined squares/baselines figure is four PDFs plus a shared legend:
+
+```sh
+make plots/f32.squares_baselines.rapper.pdf plots/f64.squares_baselines.rapper.pdf \
+     plots/f32.squares_baselines.chartreuse7.pdf plots/f64.squares_baselines.chartreuse7.pdf \
+     plots/squares_baselines.legend.pdf
+make plots/f64.nanokernel_grid.rapper.pdf plots/f64.nanokernel_grid.chartreuse7.pdf
+```
+
+Arrange Rapper left, Chartreuse7 right, f32 above f64, and the legend below.
+Include panels at their natural size, not equal outer widths: hidden axis labels
+reduce the margins while keeping the axes the same size. For a standalone panel,
+`uv run plot-squares-baselines data/matmul-paper/chartreuse7/f64.squares.jsonl --output panel.pdf`
+keeps both axes. Labels use the dataset's recorded family, so rendering does not
+require configuring that machine for evaluation.
+
+The grids draw known variants present in each dataset, in a fixed legend order.
+They default to M <= 12; `plot-grid --max-m 32` restores the full measured sweep.
+Rapper and Chartreuse7 have sibling `f64.nanokernel_grid.plot.json` files recording
+the source revision, the dataset's SHA-256, and the selected variant for every M.
+Those selections were evaluated with the source snapshot's f64 AVX-512
+`SkxPlusNarrowNanoKernel` heuristic. The highlight follows the selected kernel's
+pinned measurements; it is not another measured curve. Plotting never imports or
+executes the current generator's heuristic.
+
+Older grids, including Tower and Larochette, have no selection snapshot and draw
+only their measured curves, without a selection highlight or its legend entry.
+If measurements change, a stale selection snapshot is rejected rather than
+silently applied. Remove it to plot measurements alone, or regenerate it with
+the matching experiment's heuristic and record the new hash and source revision.
+To plot a fresh benchmark rather than the paper snapshot, pass its
+`data/<machine>/...jsonl` path directly to the plot command. The current generator
+cannot regenerate the imported experiments.
+
 ### Initial FP32 exp experiment
 
 `f32.exp` currently runs on `tower` and measures native LIBXSMM's degree-three

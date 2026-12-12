@@ -1,0 +1,22 @@
+{
+  "source_revision": "b20bd16006d4154af3e7eafab6caf203512c962e",
+  "data_sha256": "2b20e64da5ec20f151e901e4641ed95994f693452540d048a5b28530b444b488",
+  "picks": {
+    "2": "llvm-skx-narrow-fsdbcst",
+    "4": "llvm-skx-narrow-fsdbcst",
+    "6": "libxsmm-skx-fsdbcst-zen4",
+    "8": "libxsmm-skx-fsdbcst-zen4",
+    "10": "libxsmm-skx-nofsdbcst-narrowtail",
+    "12": "libxsmm-skx-nofsdbcst-narrowtail",
+    "14": "libxsmm-skx-nofsdbcst",
+    "16": "libxsmm-skx-nofsdbcst",
+    "18": "libxsmm-skx-nofsdbcst-narrowtail",
+    "20": "libxsmm-skx-nofsdbcst-narrowtail",
+    "22": "libxsmm-skx-nofsdbcst",
+    "24": "libxsmm-skx-nofsdbcst",
+    "26": "libxsmm-skx-nofsdbcst-narrowtail",
+    "28": "libxsmm-skx-nofsdbcst-narrowtail",
+    "30": "libxsmm-skx-nofsdbcst",
+    "32": "libxsmm-skx-nofsdbcst"
+  }
+}
