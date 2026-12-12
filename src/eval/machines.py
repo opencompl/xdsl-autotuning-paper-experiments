@@ -1,5 +1,7 @@
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -108,11 +110,35 @@ M4 = Machine(
     env={},
 )
 
-MACHINES: Mapping[str, Machine] = {
+# The machines the paper reports, written out by hand.
+STATIC_MACHINES: Mapping[str, Machine] = {
     "m4": M4,
     "neon": NEON,
     "ci": CI,
     "tower": TOWER,
     "pinocchio": PINOCCHIO,
     "rapper": RAPPER,
+}
+
+
+def load_profiles(directory: Path) -> dict[str, Machine]:
+    """Read the `machine` object of every `<name>.json` profile in `directory`.
+
+    The profiles describe machines measured elsewhere, such as a Grid'5000
+    node, and are committed next to the data they produced.
+    """
+    profiles: dict[str, Machine] = {}
+    for path in sorted(directory.glob("*.json")):
+        if path.stem in STATIC_MACHINES:
+            raise ValueError(f"{path} would shadow the built-in machine {path.stem!r}")
+        data = json.loads(path.read_text())["machine"]
+        profiles[path.stem] = Machine(
+            **(data | {"libs": tuple(data["libs"]), "env": dict(data["env"])})
+        )
+    return profiles
+
+
+MACHINES: Mapping[str, Machine] = {
+    **STATIC_MACHINES,
+    **load_profiles(Path(__file__).resolve().parents[2] / "machines"),
 }
