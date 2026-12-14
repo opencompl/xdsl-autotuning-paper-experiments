@@ -9,9 +9,11 @@ where all of that lands against the vendor libraries.
 
 The paper puts four of these -- f32 and f64 of two machines -- in a 2x2 grid
 spanning the page width, and the four carry axes of exactly the same size.
-Which axes a panel labels is the caller's to say (``--no-ylabel`` for the right
-column, ``--no-xlabel`` for the top row): an unlabelled axis drops both its
-name and its tick labels, since its neighbour in the grid already carries them.
+``GRID_COLUMNS`` and ``GRID_ROWS`` say where each panel sits, and a panel works
+out from its own machine and data type which axes it labels: only the left
+column labels the y axis and only the bottom row the x axis.  An unlabelled
+axis drops both its name and its tick labels, since its neighbour in the grid
+already carries them.  A panel outside the grid stands alone and labels both.
 The legend is a figure of its own (``--legend-only``) to be set underneath all
 four.
 
@@ -82,6 +84,11 @@ OURS = (
 # The patch behind them: just darker than the page, so it groups without
 # boxing.
 OURS_PATCH = "#efeeea"
+
+# The paper's grid: the machines across, left to right, and the data types
+# down, top to bottom.
+GRID_COLUMNS = ("rapper", "chartreuse7")
+GRID_ROWS = ("f32", "f64")
 
 # Width of a panel's axes, in inches.  Two panels side by side, with their
 # labels and the gap between them, take up the page width.
@@ -222,6 +229,19 @@ def dtype(df: pd.DataFrame) -> str:
     return str(value)
 
 
+def grid_labels(df: pd.DataFrame) -> tuple[bool, bool] | None:
+    """Which axes the panel labels in the paper's grid, as (x, y).
+
+    The bottom row labels the x axis and the left column the y axis; the rest
+    inherit them from their neighbours.  ``None`` for a panel outside the grid.
+    """
+    machine, _ = result_machine_label(df)
+    row = dtype(df)
+    if machine not in GRID_COLUMNS or row not in GRID_ROWS:
+        return None
+    return row == GRID_ROWS[-1], machine == GRID_COLUMNS[0]
+
+
 def panel_name(df: pd.DataFrame) -> str:
     """What the panel measured: the microarchitecture and the data type."""
     return f"{microarchitecture(df)} · {dtype(df)}"
@@ -346,17 +366,27 @@ def plot_squares_baselines(
     *,
     variants: Sequence[str] = VARIANTS,
     width: float = PANEL_WIDTH,
-    xlabel: bool = True,
-    ylabel: bool = True,
+    xlabel: bool | None = None,
+    ylabel: bool | None = None,
     title: bool = True,
     output_path: Path | None = None,
 ) -> None:
-    """Plot % of peak against square problem size, one curve per variant."""
+    """Plot % of peak against square problem size, one curve per variant.
+
+    ``xlabel`` and ``ylabel`` default to the panel's place in the paper's grid,
+    or to both for a panel outside it.
+    """
     # The minimum is taken after the measured rows are picked out, so an
     # unmeasured 0 cannot win a sample's minimum.
     df = best_of_repeats(percent_of_peak(df))
+    labels = grid_labels(df)
+    grid_x, grid_y = labels or (True, True)
+    xlabel = grid_x if xlabel is None else xlabel
+    ylabel = grid_y if ylabel is None else ylabel
+    # A grid panel missing a curve would leave the paper's figure incomplete;
+    # a panel on its own draws whichever of them its machine measured.
     missing = [v for v in variants if v not in set(df["variant"])]
-    if missing:
+    if missing and labels is not None:
         raise ValueError(f"the dataset has no samples for {missing}")
 
     fig, ax = panel_figure(width=width, xlabel=xlabel, ylabel=ylabel)
@@ -519,14 +549,14 @@ def main():
     parser.add_argument(
         "--xlabel",
         action=argparse.BooleanOptionalAction,
-        default=True,
-        help="Label the size axis and its ticks (drop them on the top row of the grid)",
+        default=None,
+        help="Label the size axis and its ticks (default: bottom row of the grid)",
     )
     parser.add_argument(
         "--ylabel",
         action=argparse.BooleanOptionalAction,
-        default=True,
-        help="Label the %% of peak axis and its ticks (drop them on the right column)",
+        default=None,
+        help="Label the %% of peak axis and its ticks (default: left column)",
     )
     parser.add_argument(
         "--title",

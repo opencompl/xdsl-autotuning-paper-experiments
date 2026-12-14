@@ -28,6 +28,10 @@ from plotting.plot_style import (
     variant_style,
 )
 
+# The machines of the paper's schedule figure, one panel each, left to right.
+# ``--schedules`` takes any number of datasets and draws only these.
+SCHEDULE_MACHINES = ("rapper", "chartreuse7")
+
 
 def exp_metrics(
     df: pd.DataFrame, *, degrees: tuple[int, ...] = EXP_DEGREES
@@ -248,7 +252,10 @@ def main() -> None:
         "input",
         type=Path,
         nargs="+",
-        help="FP32 exp JSONL measurements; with --schedules, one panel each",
+        help=(
+            "FP32 exp JSONL measurements; with --schedules, one panel for each of "
+            f"{', '.join(SCHEDULE_MACHINES)}, ignoring other machines"
+        ),
     )
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument(
@@ -259,7 +266,13 @@ def main() -> None:
     args = parser.parse_args()
     dfs = [pd.read_json(path, lines=True) for path in args.input]
     if args.schedules:
-        plot_exp_schedules(dfs, output_path=args.output)
+        by_machine = {str(df["machine"].iloc[0]): df for df in dfs}
+        missing = [m for m in SCHEDULE_MACHINES if m not in by_machine]
+        if missing:
+            parser.error(f"no schedule measurements for {', '.join(missing)}")
+        plot_exp_schedules(
+            [by_machine[m] for m in SCHEDULE_MACHINES], output_path=args.output
+        )
     elif len(dfs) == 1:
         plot_exp(dfs[0], output_path=args.output)
     else:
