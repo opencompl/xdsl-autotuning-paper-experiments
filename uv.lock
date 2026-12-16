@@ -236,7 +236,7 @@ requires-dist = [
     { name = "xdsl", extras = ["dev"], git = "https://github.com/xdslproject/xdsl.git?rev=da3aed074bc358c1bdec50997e6893de592ad69a" },
     { name = "xtc-llvm-tools", specifier = "==22.1.8.2" },
     { name = "xtc-mlir-python-bindings", specifier = "==22.1.8.3" },
-    { name = "xtc-tools", git = "https://github.com/xtc-tools/xtc.git?rev=d4b3e89aa6002af51e4ece698c8a3d27c27f9aa5" },
+    { name = "xtc-tools", git = "https://github.com/xtc-tools/xtc.git?rev=e254509be8e90d20700d43b2203a58f9fd4dec12" },
 ]
 
 [[package]]
@@ -3617,8 +3617,8 @@ wheels = [
 
 [[package]]
 name = "xtc-tools"
-version = "0.3.3.dev93"
-source = { git = "https://github.com/xtc-tools/xtc.git?rev=d4b3e89aa6002af51e4ece698c8a3d27c27f9aa5#d4b3e89aa6002af51e4ece698c8a3d27c27f9aa5" }
+version = "0.3.3.dev98"
+source = { git = "https://github.com/xtc-tools/xtc.git?rev=e254509be8e90d20700d43b2203a58f9fd4dec12#e254509be8e90d20700d43b2203a58f9fd4dec12" }
 dependencies = [
     { name = "jinja2" },
     { name = "matplotlib" },
