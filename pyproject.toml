@@ -30,11 +30,11 @@ url = "https://gitlab.inria.fr/api/v4/groups/corse/-/packages/pypi/simple"
 explicit = true
 
 [tool.uv]
-# xtc requires `xdsl~=0.57.1`; this project tracks a much newer xdsl revision.
+# XTC requires `xdsl~=0.73.0`. This project tracks a newer xDSL revision.
 override-dependencies = ["xdsl[dev]"]
 
 [tool.uv.sources]
-xtc-tools = { git = "https://github.com/xtc-tools/xtc.git", rev = "d4b3e89aa6002af51e4ece698c8a3d27c27f9aa5" }
+xtc-tools = { git = "https://github.com/xtc-tools/xtc.git", rev = "e254509be8e90d20700d43b2203a58f9fd4dec12" }
 xdsl = { git = "https://github.com/xdslproject/xdsl.git", rev = "da3aed074bc358c1bdec50997e6893de592ad69a" }
 tvm = { index = "corse" }
 
