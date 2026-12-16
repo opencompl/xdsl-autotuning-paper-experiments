@@ -74,101 +74,71 @@ matmul-statistics:
 data/$(MACHINE)/f64.bars.jsonl:
 	uv run snakemake $(RATE_FLAG) $(SCHEDULER_FLAG) --cores 1 $@ --config machine=$(MACHINE)
 
+# `make plots` draws the paper's three figures: the nano-kernel grid, the
+# square sweeps against the baselines, and exp.  Each PDF, which LaTeX
+# includes, has a PNG twin for looking at outside the paper.  The twin comes
+# from the same command with only the output's extension changed, so the two
+# share every size, font and label; a figure for one machine puts its PNG in
+# that machine's directory, a figure spanning machines puts it beside its PDF.
 PLOTS =
-
-# PLOTS += plots/neon/f64.ttile_squares.png
-# PLOTS += plots/neon/f64.ttile_combined.png
-# PLOTS += plots/neon/f64.heatmap.png
-
-PLOTS += plots/tower/f64.ttile_squares.png
-PLOTS += plots/tower/f64.ttile_combined.png
-PLOTS += plots/tower/f64.heatmap.png
-
-# PLOTS += plots/pinocchio/f64.ttile_squares.png
-# PLOTS += plots/pinocchio/f64.ttile_combined.png
-# PLOTS += plots/pinocchio/f64.heatmap.png
-
-PLOTS += plots/rapper/f64.ttile_squares.png
-PLOTS += plots/rapper/f64.ttile_combined.png
-PLOTS += plots/rapper/f64.heatmap.png
 
 # The grid is not committed until a machine has actually run it, so plot
 # whichever machines have the data.  Naming them outright breaks `make plots`
 # everywhere else: a pattern rule whose prerequisite cannot be built is
 # "No rule to make target".
-PLOTS += $(foreach m,$(patsubst data/%/f64.nanokernel_grid.jsonl,%,$(wildcard data/*/f64.nanokernel_grid.jsonl)),plots/f64.nanokernel_grid.$(m).pdf)
+GRID_MACHINES = $(patsubst data/%/f64.nanokernel_grid.jsonl,%,$(wildcard data/*/f64.nanokernel_grid.jsonl))
+PLOTS += $(foreach m,$(GRID_MACHINES),plots/f64.nanokernel_grid.$(m).pdf plots/$(m)/f64.nanokernel_grid.png)
 
 # Only draw exp for machines that have collected its initial seven lengths.
 EXP_MACHINES = $(patsubst data/%/f32.exp.jsonl,%,$(wildcard data/*/f32.exp.jsonl))
 PLOTS += $(foreach m,$(EXP_MACHINES),plots/f32.exp.$(m).pdf plots/$(m)/f32.exp.png)
+# The paper's schedule figure: one panel per machine, side by side in a column.
+# Which machines is plot_exp.py's to say, so it gets every machine's data.
+EXP_SCHEDULE_DATA = $(wildcard data/*/f32.exp_schedules.jsonl)
+PLOTS += plots/f32.exp_schedules.pdf plots/f32.exp_schedules.png
 
-# The squares figure, both data types, for the machines whose sweep has
-# actually been run with every implementation it draws.  Same reason the grid
-# is globbed rather than named -- a target whose data is absent stops `make
-# plots` everywhere -- except that here the file can also be present and stale:
-# the sweeps gained CompXSMM + LLVM RA after some machines last ran them, and
-# `plot-squares` refuses a dataset missing a variant rather than quietly drawing
-# a thinner figure.  So this tests the contents, not the name, and a machine
-# joins the list once it has re-run `make dataset`.
-squares_ready = $(patsubst data/%/$(1).squares.jsonl,%,\
-    $(shell grep -l compxsmm_llvm data/*/$(1).squares.jsonl 2>/dev/null))
-PLOTS += $(foreach d,f32 f64,$(foreach m,$(call squares_ready,$(d)),plots/$(d).squares.$(m).pdf))
+SQUARES_BASELINES_SRC = src/plotting/plot_squares_baselines.py src/plotting/plot_style.py
 
-# One paper figure per machine, its two data types side by side, with the
-# machine in the file name rather than in the figure.  The PDF is what LaTeX
-# includes; the PNG is the same figure, in the machine's directory with the
-# other PNGs, for looking at outside the paper.
-PLOTS += plots/baselines.tower.pdf
-PLOTS += plots/tower/baselines.png
-PLOTS += plots/baselines.rapper.pdf
-PLOTS += plots/rapper/baselines.png
+# The paper's 2x2 grid: the square sweeps with MKL and AOCL in them, one panel
+# per (machine, data type), plus the legend they share as a fifth file to be
+# set underneath them.  Which machines make up the grid, and so which axes each
+# panel labels, is plot_squares_baselines.py's to say; plot every machine that
+# has the data, as for the nano-kernel grid above.  The panels are not all the
+# same size, so include all four at their natural size and they line up.
+SQUARES_MACHINES = $(patsubst data/%/f32.squares.jsonl,%,$(wildcard data/*/f32.squares.jsonl))
+PLOTS += $(foreach m,$(SQUARES_MACHINES),\
+    plots/f32.squares_baselines.$(m).pdf plots/f64.squares_baselines.$(m).pdf \
+    plots/$(m)/f32.squares_baselines.png plots/$(m)/f64.squares_baselines.png)
+PLOTS += plots/squares_baselines.legend.pdf plots/squares_baselines.legend.png
 
-BASELINES_SRC = src/plotting/plot_baselines.py src/plotting/plot_style.py
+plots/f32.squares_baselines.%.pdf: data/%/f32.squares.jsonl $(SQUARES_BASELINES_SRC)
+	uv run plot-squares-baselines $< --output $@
 
-# A paper figure, so a PDF rather than a PNG, straight in plots/ with the
-# machine last in the name; here `%` is the machine on its own.  One machine per
-# figure: its two data types are the two panels, each a square sweep.
-plots/baselines.%.pdf: data/%/f32.squares.jsonl data/%/f64.squares.jsonl $(BASELINES_SRC)
-	uv run plot-baselines data/$*/f32.squares.jsonl data/$*/f64.squares.jsonl --output $@
+plots/%/f32.squares_baselines.png: data/%/f32.squares.jsonl $(SQUARES_BASELINES_SRC)
+	uv run plot-squares-baselines $< --output $@
 
-# The same figure as a PNG, which is not a paper file, so it goes in the
-# machine's directory the way the other PNGs do; here `%` is the machine.
-plots/%/baselines.png: data/%/f32.squares.jsonl data/%/f64.squares.jsonl $(BASELINES_SRC)
-	uv run plot-baselines data/$*/f32.squares.jsonl data/$*/f64.squares.jsonl --output $@
+plots/f64.squares_baselines.%.pdf: data/%/f64.squares.jsonl $(SQUARES_BASELINES_SRC)
+	uv run plot-squares-baselines $< --output $@
 
-plots/%.ttile_squares.png: data/%.small_matrices.jsonl src/plotting/plot_ttile_squares.py
-	uv run plot-ttile-squares $< --output $@
+plots/%/f64.squares_baselines.png: data/%/f64.squares.jsonl $(SQUARES_BASELINES_SRC)
+	uv run plot-squares-baselines $< --output $@
 
-plots/%.ttile_combined.png: data/%.small_matrices.jsonl src/plotting/plot_ttile_combined.py
-	uv run plot-ttile-combined $< --output $@
+# The legend of the grid above, on its own so it can sit under all four panels.
+# It draws from the palette rather than from a dataset, so it has no data
+# prerequisite.
+plots/squares_baselines.legend.pdf plots/squares_baselines.legend.png: plots/squares_baselines.legend.%: $(SQUARES_BASELINES_SRC)
+	uv run plot-squares-baselines --legend-only --output $@
 
-plots/%.heatmap.png: data/%.small_matrices.jsonl src/plotting/plot_heatmap.py
-	uv run plot-heatmap $< --output $@
+GRID_SRC = src/plotting/plot_grid.py src/plotting/plot_squares_baselines.py src/plotting/plot_style.py src/autotuner/skx_nano_kernel.py
 
-SQUARES_SRC = src/plotting/plot_squares.py src/plotting/plot_style.py
+# A grid of K sweeps over the nano-kernels: six M values down the rows against
+# seven N values across, so M keeps the y axis and the figure comes out one
+# column wide.  A paper figure, so it goes straight in plots/ with the machine
+# last in the name; here `%` is the machine alone.
+plots/f64.nanokernel_grid.%.pdf: data/%/f64.nanokernel_grid.jsonl $(GRID_SRC)
+	uv run plot-grid $< --output $@
 
-# A paper figure, so a PDF rather than a PNG: LaTeX gets the vector text.  It
-# goes straight in plots/ with the machine last in the name, the way the paper
-# includes it; here `%` is the machine on its own.  One rule per data type
-# rather than one shared rule: a pattern rule gets a single `%`, and the
-# machine has it, so the dtype has to be spelled out in the target.
-plots/f64.squares.%.pdf: data/%/f64.squares.jsonl $(SQUARES_SRC)
-	uv run plot-squares $< --output $@
-
-# The f32 counterpart, drawing the same seven curves against the f32 peak, which
-# the dataset carries per row.  `plot-squares` refuses a dataset missing one of
-# them rather than quietly drawing a thinner figure, so this target fails until
-# the machine has swept with CompXSMM + LLVM RA in it -- which is what the
-# readiness test above keeps out of `make plots`.
-plots/f32.squares.%.pdf: data/%/f32.squares.jsonl $(SQUARES_SRC)
-	uv run plot-squares $< --output $@
-
-# A grid of K sweeps over the nano-kernels: sixteen M values down the rows
-# against seven N values across, so M keeps the y axis and the figure comes out
-# one column wide and tall.  A PDF rather than a PNG so LaTeX gets the vector
-# text at that size.  A paper figure, so like the squares plot it goes straight
-# in plots/ with the machine last in the name; here `%` is the machine alone.
-plots/f64.nanokernel_grid.%.pdf: data/%/f64.nanokernel_grid.jsonl src/plotting/plot_grid.py src/plotting/plot_style.py
+plots/%/f64.nanokernel_grid.png: data/%/f64.nanokernel_grid.jsonl $(GRID_SRC)
 	uv run plot-grid $< --output $@
 
 EXP_SRC = src/plotting/plot_exp.py src/plotting/plot_style.py src/plotting/plot_data.py src/eval/datasets.py
@@ -178,6 +148,9 @@ plots/f32.exp.%.pdf: data/%/f32.exp.jsonl $(EXP_SRC)
 
 plots/%/f32.exp.png: data/%/f32.exp.jsonl $(EXP_SRC)
 	uv run plot-exp $< --output $@
+
+plots/f32.exp_schedules.pdf plots/f32.exp_schedules.png: plots/f32.exp_schedules.%: $(EXP_SCHEDULE_DATA) $(EXP_SRC) src/plotting/plot_squares_baselines.py
+	uv run plot-exp --schedules $(filter %.jsonl,$^) --output $@
 
 .PHONY: plots
 plots: $(PLOTS)

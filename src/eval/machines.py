@@ -108,6 +108,21 @@ M4 = Machine(
     env={},
 )
 
+CHARTREUSE7 = Machine(
+    family="sapphirerapids",
+    isa="avx512",
+    display_name="Intel Xeon Platinum 8458P (chartreuse7)",
+    target_triple="x86_64-unknown-linux-gnu",
+    march="sapphirerapids",
+    mtune="sapphirerapids",
+    libxsmm_arch="skx",
+    freq=2.7,
+    peak_f32=64,
+    libs=("papi",),
+    linker_flag="-fuse-ld=lld",
+    env={},
+)
+
 MACHINES: Mapping[str, Machine] = {
     "m4": M4,
     "neon": NEON,
@@ -115,4 +130,5 @@ MACHINES: Mapping[str, Machine] = {
     "tower": TOWER,
     "pinocchio": PINOCCHIO,
     "rapper": RAPPER,
+    "chartreuse7": CHARTREUSE7,
 }
